@@ -1,0 +1,1763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Smart Diary</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#B23A2E">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Smart Diary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F7F2E7; --paper2:#FCF9F1; --ink:#23324D; --ink-soft:#5B6785;
+  --line:#DED2B0; --accent:#B23A2E; --accent-ink:#FFF7EF;
+  --green:#4C6B54; --gold:#C7A44A; --shadow: rgba(35,50,77,0.14);
+  --radius: 14px; --share-bg: linear-gradient(135deg, #B23A2E 0%, #E25A4E 45%, #F2A65A 100%);
+  --card-shadow: 0 1px 2px rgba(35,50,77,.08), 0 12px 26px rgba(35,50,77,.14);
+  --card-inset: inset 0 1px 0 rgba(255,255,255,.65);
+  --press-shadow: 0 2px 0 rgba(0,0,0,.18), 0 6px 14px rgba(0,0,0,.16), inset 0 1px 0 rgba(255,255,255,.35);
+  --press-shadow-active: 0 1px 2px rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.2);
+}
+[data-theme="dark"]{
+  --paper:#1C1D22; --paper2:#25262C; --ink:#EEE7D6; --ink-soft:#A9A190;
+  --line:#3B3C44; --accent-ink:#1C1D22; --shadow: rgba(0,0,0,0.45);
+  --card-shadow: 0 1px 2px rgba(0,0,0,.35), 0 14px 28px rgba(0,0,0,.5);
+  --card-inset: inset 0 1px 0 rgba(255,255,255,.06);
+  --press-shadow: 0 2px 0 rgba(0,0,0,.4), 0 6px 16px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.12);
+  --press-shadow-active: 0 1px 2px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.06);
+}
+[data-accent="green"]{ --accent:#4C6B54; --share-bg: linear-gradient(135deg, #2F5233 0%, #4C6B54 45%, #8FBF9F 100%); }
+[data-accent="gold"]{ --accent:#A9832C; --share-bg: linear-gradient(135deg, #8A5A1C 0%, #C7912F 45%, #F2D06B 100%); }
+[data-accent="navy"]{ --accent:#2A3F6B; --share-bg: linear-gradient(135deg, #1B2947 0%, #2A3F6B 45%, #6E8FC7 100%); }
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--paper); color:var(--ink); font-family:'Inter',sans-serif;
+  min-height:100vh; -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3{font-family:'Fraunces',serif; margin:0 0 6px 0; letter-spacing:.2px; color:var(--accent);}
+.mono{font-family:'IBM Plex Mono',monospace;}
+button{font-family:'Inter',sans-serif; cursor:pointer;}
+input,select,textarea{font-family:'Inter',sans-serif;}
+
+/* ---------- Lock screen ---------- */
+#lockScreen{
+  position:fixed; inset:0; background:var(--paper); z-index:999;
+  display:none; align-items:center; justify-content:center; flex-direction:column;
+}
+.stamp{
+  width:120px; height:120px; border-radius:50%;
+  border:3px double var(--accent); display:flex; align-items:center; justify-content:center;
+  color:var(--accent); font-family:'Fraunces',serif; font-size:15px; text-align:center;
+  transform:rotate(-8deg); margin-bottom:22px; user-select:none;
+  box-shadow:0 8px 20px rgba(0,0,0,.15), inset 0 1px 0 rgba(255,255,255,.4);
+}
+#pinInput{ letter-spacing:8px; font-size:22px; text-align:center; width:180px; padding:10px;
+  border:2px solid var(--line); border-radius:10px; background:var(--paper2); color:var(--ink);}
+.lockBtn{
+  margin-top:14px; padding:10px 22px; border:none; border-radius:10px; background:var(--accent); color:var(--accent-ink); font-weight:600;
+  box-shadow:var(--press-shadow); transition:transform .08s, box-shadow .08s;
+}
+.lockBtn:active{ transform:translateY(2px); box-shadow:var(--press-shadow-active); }
+
+/* ---------- Shell / binding ---------- */
+#app{display:none; min-height:100vh;}
+.shell{display:flex; min-height:100vh;}
+.binding{
+  width:26px; flex-shrink:0; background:linear-gradient(180deg,var(--paper2),var(--paper));
+  border-right:1px solid var(--line);
+  background-image: radial-gradient(circle, var(--line) 2.5px, transparent 2.6px);
+  background-size: 26px 34px; background-position: 6px 10px;
+}
+@media (max-width:720px){ .binding{display:none;} }
+
+nav.rail{
+  width:78px; flex-shrink:0; background:var(--paper2); border-right:1px solid var(--line);
+  display:flex; flex-direction:column; align-items:center; padding:16px 0; gap:4px;
+}
+@media (max-width:720px){
+  nav.rail{ position:fixed; top:0; right:0; bottom:0; left:auto; width:64px; flex-direction:column;
+    justify-content:center; padding:10px 2px; z-index:50; border-right:none; border-left:1px solid var(--line); gap:8px;}
+}
+.railBtn{
+  width:56px; height:56px; border:none; background:transparent; border-radius:12px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  color:var(--ink-soft); font-size:20px; transition:transform .1s;
+}
+.railBtn:active{ transform:scale(.92); }
+@media (max-width:720px){
+  .railBtn{ width:52px; height:52px; font-size:18px; }
+}
+.railBtn span{font-size:9px; font-weight:600; letter-spacing:.3px;}
+.railBtn.active{ background:var(--accent); color:var(--accent-ink); box-shadow:0 4px 12px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.3); }
+.railBtn.active span{color:var(--accent-ink);}
+
+main{flex:1; min-width:0;}
+@media (max-width:720px){
+  main{ padding-right:66px; padding-bottom:0; }
+}
+.topbar{
+  display:flex; align-items:center; justify-content:space-between; padding:18px 26px;
+  border-bottom:1px solid var(--line); background:var(--paper2);
+}
+@media (max-width:720px){ .topbar{ padding-right:76px; } }
+.topbar h1{
+  font-size:22px; font-weight:900; color:var(--accent); white-space:nowrap;
+  text-transform:uppercase; letter-spacing:.5px;
+  text-shadow:
+    1px 1px 0 rgba(0,0,0,.20),
+    2px 2px 0 rgba(0,0,0,.16),
+    3px 3px 0 rgba(0,0,0,.12),
+    4px 4px 1px rgba(0,0,0,.08),
+    5px 6px 8px rgba(0,0,0,.30);
+}
+@media (max-width:400px){ .topbar h1{ font-size:16px; letter-spacing:.3px; } }
+.topbar .sub{color:var(--ink-soft); font-size:12.5px; margin-top:2px;}
+.topbar .right{display:flex; align-items:center; gap:10px;}
+.iconBtn{
+  background:none; border:1px solid var(--line); border-radius:10px; padding:8px 10px; color:var(--ink); font-size:16px;
+  box-shadow:0 2px 5px rgba(0,0,0,.08), inset 0 1px 0 rgba(255,255,255,.4); transition:transform .08s;
+}
+.iconBtn:active{ transform:translateY(1px); box-shadow:0 1px 2px rgba(0,0,0,.1); }
+
+.page{padding:22px 26px; max-width:920px; margin:0 auto;}
+.hide{display:none !important;}
+
+.card{
+  background:var(--paper2); border:1px solid var(--line); border-radius:var(--radius);
+  padding:18px; margin-bottom:16px; border-top:4px solid var(--accent);
+  box-shadow: var(--card-shadow), var(--card-inset);
+}
+.torn{ border-bottom:1px dashed var(--line); margin:14px 0; }
+
+/* Dashboard */
+.dateHero{ display:flex; align-items:baseline; gap:14px; flex-wrap:wrap;}
+.dateHero .big{font-size:clamp(20px, 6vw, 30px); font-family:'Fraunces',serif; font-weight:700; line-height:1.15;}
+.dateHero .clock{font-family:'IBM Plex Mono',monospace; color:var(--ink-soft); font-size:15px;}
+.quickGrid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:10px; margin-top:16px;}
+.quickBtn{
+  background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:14px 8px;
+  display:flex; flex-direction:column; align-items:center; gap:6px; font-size:12px; font-weight:600; color:var(--ink);
+  box-shadow: 0 2px 6px rgba(0,0,0,.06), inset 0 1px 0 rgba(255,255,255,.5);
+  transition: all .15s;
+}
+.quickBtn:hover{border-color:var(--accent); background:var(--paper2); transform:translateY(-2px); box-shadow:0 8px 16px rgba(0,0,0,.12), inset 0 1px 0 rgba(255,255,255,.5);}
+.quickBtn:active{ transform:translateY(0) scale(.97); box-shadow:0 1px 3px rgba(0,0,0,.1); }
+.quickBtn .em{font-size:22px;}
+.newNoteStamp{
+  width:76px; height:76px; border-radius:50%; border:3px double var(--accent); color:var(--accent);
+  display:flex; align-items:center; justify-content:center; font-size:26px; background:var(--paper2);
+  transform:rotate(-6deg); transition:transform .15s;
+}
+.newNoteStamp:hover{transform:rotate(0deg) scale(1.04);}
+
+.banner{ padding:12px 14px; border-radius:10px; margin-bottom:10px; font-size:13.5px; display:flex; align-items:center; gap:8px;}
+.banner.warn{ background:#F3D9C7; color:#6B2E17; }
+[data-theme="dark"] .banner.warn{ background:#4A2E1F; color:#F3D9C7;}
+.banner.info{ background:#DCE6DE; color:#2C4432;}
+[data-theme="dark"] .banner.info{ background:#26332B; color:#DCE6DE;}
+
+/* Calendar */
+.calHead{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;}
+.calHead button{
+  background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:6px 12px;
+  box-shadow:0 2px 5px rgba(0,0,0,.08), inset 0 1px 0 rgba(255,255,255,.4); transition:transform .08s;
+}
+.calHead button:active{ transform:translateY(1px); box-shadow:0 1px 2px rgba(0,0,0,.1); }
+.calGrid{display:grid; grid-template-columns:repeat(7,1fr); gap:6px;}
+.calGrid .dow{text-align:center; font-size:11px; color:var(--ink-soft); font-weight:600; padding-bottom:4px;}
+.calCell{
+  aspect-ratio:1; border:1px solid var(--line); border-radius:10px; background:var(--paper);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:13px; position:relative;
+}
+.calCell.today{ border-color:var(--accent); border-width:2px; font-weight:700;}
+.calCell.hasEntry::after{ content:''; position:absolute; bottom:6px; width:5px; height:5px; border-radius:50%; background:var(--accent);}
+.calCell.empty{ background:transparent; border:none;}
+.calCell:not(.empty):hover{ background:var(--paper2); cursor:pointer;}
+
+/* Diary */
+.field{margin-bottom:14px;}
+.field label{display:block; font-size:11.5px; font-weight:600; color:var(--accent); text-transform:uppercase; letter-spacing:.4px; margin-bottom:5px;}
+.field input[type=text], .field input[type=date], .field textarea, .field select{
+  width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:var(--paper); color:var(--ink); font-size:14px;
+}
+.field input:focus, .field textarea:focus, .field select:focus{ outline:none; border-color:var(--accent); }
+.field textarea{min-height:110px; resize:vertical;}
+.chipRow{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px;}
+.chip{background:var(--accent); color:var(--accent-ink); border-radius:20px; padding:5px 12px; font-size:12px; display:flex; align-items:center; gap:6px; box-shadow:0 2px 5px rgba(0,0,0,.15), inset 0 1px 0 rgba(255,255,255,.3);}
+.chip button{background:none; border:none; color:var(--accent-ink); font-size:13px;}
+.priorityRow{display:flex; gap:8px;}
+.priBtn{flex:1; padding:9px; border-radius:10px; border:1px solid var(--line); background:var(--paper); font-size:13px; font-weight:600; transition:all .12s; box-shadow:0 2px 5px rgba(0,0,0,.06), inset 0 1px 0 rgba(255,255,255,.4);}
+.priBtn:active{ transform:translateY(1px); }
+.priBtn.sel[data-p="High"]{background:#C7503F; color:#fff; border-color:#C7503F; box-shadow:var(--press-shadow);}
+.priBtn.sel[data-p="Medium"]{background:var(--gold); color:#3A2E08; border-color:var(--gold); box-shadow:var(--press-shadow);}
+.priBtn.sel[data-p="Low"]{background:var(--green); color:#fff; border-color:var(--green); box-shadow:var(--press-shadow);}
+.checklist{display:flex; flex-direction:column; gap:6px;}
+.checkItem{display:flex; align-items:center; gap:8px; background:var(--paper); border:1px solid var(--line); border-radius:8px; padding:7px 10px; box-shadow:0 1px 3px rgba(0,0,0,.05);}
+.checkItem input[type=checkbox]{width:16px; height:16px; accent-color:var(--accent);}
+.checkItem span.txt{flex:1; font-size:13.5px;}
+.checkItem.done span.txt{text-decoration:line-through; color:var(--ink-soft);}
+.checkItem button{background:none; border:none; color:var(--ink-soft);}
+.addRow{display:flex; gap:8px;}
+.addRow input{flex:1;}
+.addRow button, .primaryBtn{
+  background:var(--accent); color:var(--accent-ink); border:none; border-radius:10px; padding:9px 14px; font-weight:600; font-size:13px;
+  box-shadow:var(--press-shadow); transition:transform .08s, box-shadow .08s;
+}
+.addRow button:active, .primaryBtn:active{ transform:translateY(2px); box-shadow:var(--press-shadow-active); }
+.ghostBtn{
+  background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:9px 14px; font-size:13px; color:var(--ink); font-weight:600;
+  box-shadow:0 2px 5px rgba(0,0,0,.06), inset 0 1px 0 rgba(255,255,255,.5); transition:transform .08s;
+}
+.ghostBtn:active{ transform:translateY(1px); }
+.detectBox{background:var(--paper); border:1px dashed var(--line); border-radius:10px; padding:10px; margin-top:8px;}
+.detectRow{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 0; border-bottom:1px solid var(--line); font-size:13px;}
+.detectRow:last-child{border-bottom:none;}
+.detectActions a, .detectActions button{
+  margin-left:6px; text-decoration:none; font-size:12px; background:var(--paper2); border:1px solid var(--line); padding:5px 9px; border-radius:8px; color:var(--ink);
+  box-shadow:0 2px 4px rgba(0,0,0,.08); transition:transform .08s; display:inline-block;
+}
+.detectActions a:active, .detectActions button:active{ transform:translateY(1px); }
+.thumbRow{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;}
+.thumb{width:64px; height:64px; border-radius:8px; overflow:hidden; position:relative; border:1px solid var(--line); box-shadow:0 3px 8px rgba(0,0,0,.15);}
+.thumb img{width:100%; height:100%; object-fit:cover;}
+.thumb .rm{position:absolute; top:2px; right:2px; background:rgba(0,0,0,.6); color:#fff; border:none; border-radius:50%; width:18px; height:18px; font-size:11px;}
+.saveState{font-size:11.5px; color:var(--ink-soft); margin-top:4px;}
+
+/* Lists (payments/reminders/search) */
+.listItem{ background:var(--paper); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:8px; box-shadow:0 1px 3px rgba(0,0,0,.05), 0 4px 10px rgba(0,0,0,.04);}
+.listItem .row1{display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;}
+.listItem .name{font-weight:700; font-size:14.5px;}
+.listItem .meta{font-size:12px; color:var(--ink-soft); margin-top:2px;}
+.tag{font-size:10.5px; padding:3px 8px; border-radius:20px; font-weight:700;}
+.tag.paid{background:var(--green); color:#fff;}
+.tag.unpaid{background:#C7503F; color:#fff;}
+.overdue{border-color:#C7503F;}
+.actionsRow{display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;}
+.actionsRow a, .actionsRow button{
+  font-size:11.5px; padding:5px 10px; border-radius:8px; border:1px solid var(--line); background:var(--paper2); color:var(--ink); text-decoration:none;
+  box-shadow:0 2px 4px rgba(0,0,0,.08); transition:transform .08s; display:inline-block;
+}
+.actionsRow a:active, .actionsRow button:active{ transform:translateY(1px); }
+
+/* Tabs sub-nav */
+.tabRow{display:flex; gap:6px; margin-bottom:16px; flex-wrap:wrap;}
+.tabRow button{
+  padding:7px 14px; border-radius:20px; border:1px solid var(--line); background:var(--paper); font-size:12.5px; font-weight:600; color:var(--ink);
+  box-shadow:0 2px 5px rgba(0,0,0,.06); transition:transform .08s, box-shadow .08s;
+}
+.tabRow button:active{ transform:translateY(1px); }
+.tabRow button.on{ box-shadow:var(--press-shadow); }
+.tabRow button.on{background:var(--accent); color:var(--accent-ink); border-color:var(--accent);}
+
+/* settings */
+.swatch{width:35px; height:35px; border-radius:50%; border:2px solid var(--line); cursor:pointer; transition:transform .2s; box-shadow:0 3px 8px rgba(0,0,0,.15), inset 0 1px 0 rgba(255,255,255,.4);}
+.swatch:hover{ transform:scale(1.1); }
+.swatchRow{display:flex; gap:10px; margin-top:6px;}
+.switchLine{display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid var(--line);}
+.switchLine:last-child{border-bottom:none;}
+.toggle{width:42px; height:24px; border-radius:20px; background:var(--line); position:relative; border:none; box-shadow:inset 0 1px 4px rgba(0,0,0,.25);}
+.toggle.on{background:var(--accent);}
+.toggle::after{content:''; position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.35); transition:left .15s;}
+.toggle.on::after{left:21px;}
+
+.empty{ text-align:center; color:var(--ink-soft); padding:30px 10px; font-size:13.5px;}
+.futureTag{ background:var(--paper2); border:1px dashed var(--line); border-radius:10px; padding:10px 12px; font-size:12.5px; color:var(--ink-soft); margin-top:8px;}
+
+/* ---- interactive 3D tilt (Diary card + Share slip) ---- */
+.tilt3d{
+  transform-style:preserve-3d; transition:transform .5s cubic-bezier(.22,1,.36,1);
+  will-change:transform; touch-action:pan-y;
+}
+.tilt3d.dragging{ transition:none; }
+.tiltGlare{
+  position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  opacity:0; transition:opacity .35s; mix-blend-mode:overlay;
+  background:radial-gradient(circle at 50% 30%, rgba(255,255,255,.55), transparent 55%);
+}
+.tilt3d.dragging .tiltGlare{ opacity:1; }
+
+.shareCardWrap{ display:flex; justify-content:center; padding:18px 0 14px; position:relative; }
+.shareCardWrap::before, .shareCardWrap::after{
+  content:''; position:absolute; width:100%; max-width:420px; height:100%; border-radius:16px;
+  background:var(--share-bg); opacity:.55; z-index:0;
+}
+.shareCardWrap::before{ transform:rotate(-6deg) translateY(4px); opacity:.35; }
+.shareCardWrap::after{ transform:rotate(4deg) translateY(2px); opacity:.5; }
+.shareCard{
+  width:100%; max-width:420px; border-radius:16px; padding:24px 22px 20px;
+  background: var(--share-bg); color:#FFF7EF; position:relative; overflow:hidden; z-index:1;
+  font-family:'IBM Plex Mono',monospace;
+  box-shadow:
+    0 2px 0 rgba(0,0,0,.18),
+    0 6px 0 rgba(0,0,0,.10),
+    0 18px 34px rgba(0,0,0,.38),
+    inset 0 1px 0 rgba(255,255,255,.4),
+    inset 0 -34px 44px -24px rgba(0,0,0,.28);
+}
+.shareCard::before{
+  content:"MEMORIES"; position:absolute; right:-10px; bottom:-18px; font-size:54px;
+  font-family:'Fraunces',serif; font-weight:700; opacity:.10; letter-spacing:2px; line-height:1;
+}
+.shareCard::after{
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background-image:
+    linear-gradient(120deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,0) 28%, rgba(255,255,255,0) 72%, rgba(255,255,255,.10) 100%),
+    radial-gradient(circle, rgba(255,255,255,.55) 3px, transparent 3.5px),
+    radial-gradient(circle, rgba(255,255,255,.35) 2px, transparent 2.5px),
+    radial-gradient(circle, rgba(255,255,255,.45) 2.5px, transparent 3px);
+  background-size: 100% 100%, 140px 140px, 90px 90px, 110px 110px;
+  background-position: 0 0, 10% 15%, 80% 75%, 60% 10%;
+  opacity:.6;
+}
+.scTop{ display:flex; justify-content:space-between; align-items:center; position:relative; z-index:1; font-size:11px; letter-spacing:.5px;}
+.scBadge{ background:rgba(255,255,255,0.16); padding:5px 10px; border-radius:20px;}
+.scStamp{
+  width:40px; height:40px; border-radius:50%; border:2px solid rgba(255,255,255,0.5);
+  display:flex; align-items:center; justify-content:center; font-size:16px;
+}
+.scTitle{ font-family:'Fraunces',serif; font-size:22px; font-weight:700; margin:16px 0 8px; position:relative; z-index:1; line-height:1.25;}
+.scNotes{ font-size:13px; line-height:1.6; opacity:.95; position:relative; z-index:1; white-space:pre-wrap; max-height:150px; overflow:hidden;}
+.scDivider{ border-top:1px dashed rgba(255,255,255,0.35); margin:16px 0; position:relative; z-index:1;}
+.scRow{ display:flex; justify-content:space-between; align-items:center; position:relative; z-index:1; margin-bottom:10px;}
+.scProgressTrack{ flex:1; height:6px; border-radius:10px; background:rgba(255,255,255,0.2); margin-right:10px; overflow:hidden;}
+.scProgressFill{ height:100%; background:#FFF7EF; border-radius:10px; }
+.scTags{ display:flex; flex-wrap:wrap; gap:6px; position:relative; z-index:1;}
+.scTag{ font-size:10px; padding:4px 10px; border-radius:20px; font-weight:700; color:#3A2A1E; }
+.scTag:nth-child(6n+1){ background:#FFD166; }
+.scTag:nth-child(6n+2){ background:#8FE0C4; }
+.scTag:nth-child(6n+3){ background:#FF9F9F; }
+.scTag:nth-child(6n+4){ background:#B9A6FF; }
+.scTag:nth-child(6n+5){ background:#7FD1F0; }
+.scTag:nth-child(6n+6){ background:#FFB4D6; }
+.scFooter{ margin-top:16px; font-size:10px; letter-spacing:1.5px; opacity:.75; text-align:center; position:relative; z-index:1;}
+.scPriority{ font-size:10px; font-weight:700; padding:4px 10px; border-radius:20px; background:rgba(255,255,255,0.22);}
+
+@media print{
+  nav.rail, .binding, .topbar, .tabRow, #fabRow, .noPrint{display:none !important;}
+  main{padding:0;}
+  .page{max-width:100%;}
+}
+</style>
+</head>
+<body>
+
+<!-- LOCK SCREEN -->
+<div id="lockScreen">
+  <div class="stamp">MY<br>SMART<br>DIARY</div>
+  <div id="pinPrompt" style="font-size:13px;color:var(--ink-soft);margin-bottom:10px;">Enter your PIN</div>
+  <input id="pinInput" type="password" inputmode="numeric" maxlength="6" placeholder="••••">
+  <button class="lockBtn" onclick="tryUnlock()">Unlock</button>
+  <div id="lockMsg" style="color:#C7503F;font-size:12px;margin-top:8px;"></div>
+</div>
+
+<!-- APP -->
+<div id="app">
+<div class="shell">
+  <div class="binding"></div>
+  <nav class="rail" id="railNav">
+    <button class="railBtn" data-tab="dashboard"><span class="em">🏠</span><span>Home</span></button>
+    <button class="railBtn" data-tab="calendar"><span class="em">📅</span><span>Calendar</span></button>
+    <button class="railBtn" data-tab="diary"><span class="em">📝</span><span>Diary</span></button>
+    <button class="railBtn" data-tab="import"><span class="em">📥</span><span>Import</span></button>
+    <button class="railBtn" data-tab="payments"><span class="em">💰</span><span>Payments</span></button>
+    <button class="railBtn" data-tab="reminders"><span class="em">⏰</span><span>Remind</span></button>
+    <button class="railBtn" data-tab="search"><span class="em">🔍</span><span>Search</span></button>
+    <button class="railBtn" data-tab="share"><span class="em">📤</span><span>Share</span></button>
+    <button class="railBtn" data-tab="settings"><span class="em">⚙️</span><span>Settings</span></button>
+  </nav>
+
+  <main>
+    <div class="topbar">
+      <div>
+        <h1>My Smart Diary</h1>
+        <div class="sub" id="topSub">—</div>
+      </div>
+      <div class="right noPrint">
+        <button class="iconBtn" onclick="setTheme(getSettings().theme==='dark'?'light':'dark')" id="themeToggleBtn">🌓</button>
+        <button class="iconBtn" onclick="lockNow()">🔒</button>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <section class="page" id="tab-dashboard">
+      <div class="card">
+        <div class="dateHero">
+          <div class="big" id="heroDate">—</div>
+          <div class="clock mono" id="heroClock">—</div>
+        </div>
+        <div id="dashBanners"></div>
+        <div class="quickGrid">
+          <button class="quickBtn" onclick="goDiaryToday()"><span class="em">➕</span>New Note</button>
+          <button class="quickBtn" onclick="showTab('import')"><span class="em">📥</span>From WhatsApp</button>
+          <button class="quickBtn" onclick="showTab('calendar')"><span class="em">📅</span>Calendar</button>
+          <button class="quickBtn" onclick="showTab('reminders')"><span class="em">⏰</span>Reminders</button>
+          <button class="quickBtn" onclick="showTab('payments')"><span class="em">💰</span>Payments</button>
+          <button class="quickBtn" onclick="showTab('search')"><span class="em">🔍</span>Search</button>
+          <button class="quickBtn" onclick="showTab('share')"><span class="em">📤</span>Share</button>
+        </div>
+      </div>
+      <div class="card" id="onThisDayCard" style="display:none;">
+        <h3>📖 On this day</h3>
+        <div id="onThisDayList"></div>
+      </div>
+      <div class="card">
+        <h3>Upcoming reminders</h3>
+        <div id="dashReminders"></div>
+      </div>
+      <div class="card">
+        <h3>Unpaid payments</h3>
+        <div id="dashPayments"></div>
+      </div>
+      <div class="card">
+        <h3>✨ Your stats</h3>
+        <div id="statsBox" class="quickGrid"></div>
+      </div>
+    </section>
+
+    <!-- CALENDAR -->
+    <section class="page hide" id="tab-calendar">
+      <div class="card">
+        <div class="calHead">
+          <button onclick="calShift(-1)">‹ Prev</button>
+          <h3 id="calLabel">—</h3>
+          <button onclick="calShift(1)">Next ›</button>
+        </div>
+        <div class="calGrid" id="calGrid"></div>
+        <div class="futureTag">Tap any date — past (5+ years back) or future (unlimited) — to open its diary page.</div>
+      </div>
+    </section>
+
+    <!-- DIARY -->
+    <section class="page hide" id="tab-diary">
+      <div class="card tilt3d" id="diaryCard3d">
+        <div class="banner info" style="margin-bottom:14px;">
+          📝 You're viewing/editing the entry for the date below. Change the date to open any other day — past or future — its own separate entry, title, checklist and attachments.
+        </div>
+        <div class="field">
+          <label>Date</label>
+          <input type="date" id="diaryDate" onchange="loadDiary(diaryDate.value)">
+        </div>
+        <div class="actionsRow noPrint" style="margin:-4px 0 14px;">
+          <button onclick="duplicateEntryPrompt()">📋 Duplicate to another date</button>
+          <button onclick="clearEntryPrompt()">🧹 Clear this entry</button>
+          <button onclick="deleteEntryPrompt()">🗑️ Delete this entry</button>
+        </div>
+        <div class="field noPrint">
+          <label>Quick templates</label>
+          <div class="actionsRow">
+            <button onclick="applyTemplate('gratitude')">🙏 Gratitude</button>
+            <button onclick="applyTemplate('work')">💼 Work log</button>
+            <button onclick="applyTemplate('travel')">✈️ Travel log</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Mood</label>
+          <div class="actionsRow" id="moodRow">
+            <button data-mood="😄" onclick="setMood('😄')">😄</button>
+            <button data-mood="🙂" onclick="setMood('🙂')">🙂</button>
+            <button data-mood="😐" onclick="setMood('😐')">😐</button>
+            <button data-mood="😔" onclick="setMood('😔')">😔</button>
+            <button data-mood="😡" onclick="setMood('😡')">😡</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Title</label>
+          <input type="text" id="dTitle" placeholder="A headline for the day">
+        </div>
+        <div class="field">
+          <label>Notes</label>
+          <textarea id="dNotes" placeholder="Write anything — phone numbers and addresses are detected automatically…"></textarea>
+          <div id="detectBox"></div>
+        </div>
+        <div class="field">
+          <label>Priority</label>
+          <div class="priorityRow" id="priRow">
+            <button class="priBtn" data-p="High" onclick="setPriority('High')">High</button>
+            <button class="priBtn" data-p="Medium" onclick="setPriority('Medium')">Medium</button>
+            <button class="priBtn" data-p="Low" onclick="setPriority('Low')">Low</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Tags</label>
+          <input type="text" id="dTagInput" placeholder="Type a tag and press Enter">
+          <div class="chipRow" id="tagChips"></div>
+        </div>
+        <div class="field">
+          <label>Checklist</label>
+          <div class="checklist" id="checklist"></div>
+          <div class="addRow" style="margin-top:8px;">
+            <input type="text" id="checkInput" placeholder="Add a checklist item">
+            <button onclick="addCheckItem()">Add</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>Photos</label>
+          <input type="file" id="photoInput" accept="image/*" multiple onchange="addPhotos(this.files)">
+          <div class="thumbRow" id="photoThumbs"></div>
+        </div>
+        <div class="field">
+          <label>Documents</label>
+          <input type="file" id="docInput" multiple onchange="addDocs(this.files)">
+          <div id="docList" style="margin-top:6px;"></div>
+        </div>
+        <div class="field">
+          <label>Voice notes</label>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button class="ghostBtn" id="recBtn" onclick="toggleRecording()">🎙️ Record</button>
+            <span id="recStatus" class="saveState"></span>
+          </div>
+          <div id="voiceList" style="margin-top:8px;"></div>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center;">
+          <button class="primaryBtn" onclick="saveDiary(true)">Save entry</button>
+          <span class="saveState" id="saveState"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAYMENTS -->
+    <section class="page hide" id="tab-payments">
+      <div class="card">
+        <h3>📊 Expense overview</h3>
+        <canvas id="expenseChart" width="600" height="180" style="width:100%; height:140px;"></canvas>
+        <div id="topPayees" class="saveState" style="margin-top:8px;"></div>
+      </div>
+      <div class="card">
+        <h3>Add payment</h3>
+        <div class="field"><label>Name</label><input type="text" id="pName"></div>
+        <div class="field"><label>Mobile</label><input type="text" id="pMobile" placeholder="+91 98765 43210"></div>
+        <div class="field"><label>Amount</label><input type="text" id="pAmount" placeholder="₹"></div>
+        <div class="field"><label>Due date</label><input type="date" id="pDue"></div>
+        <div class="field"><label>Notes</label><input type="text" id="pNotes"></div>
+        <button class="primaryBtn" onclick="addPayment()">Add payment</button>
+      </div>
+      <div class="tabRow" id="paymentFilterRow">
+        <button class="on" data-f="all">All</button>
+        <button data-f="unpaid">Unpaid</button>
+        <button data-f="paid">Paid</button>
+      </div>
+      <div id="paymentList"></div>
+    </section>
+
+    <!-- REMINDERS -->
+    <section class="page hide" id="tab-reminders">
+      <div class="card">
+        <h3>Add reminder</h3>
+        <div class="field"><label>Title</label><input type="text" id="rTitle"></div>
+        <div class="field"><label>Type</label>
+          <select id="rType">
+            <option>Daily</option><option>Weekly</option><option>Monthly</option><option>Yearly</option>
+            <option>Custom</option><option>Birthday</option><option>Anniversary</option>
+          </select>
+        </div>
+        <div class="field"><label>Date</label><input type="date" id="rDate"></div>
+        <div class="field"><label>Time</label><input type="text" id="rTime" placeholder="e.g. 09:00"></div>
+        <div class="field"><label>Notes</label><input type="text" id="rNotes"></div>
+        <button class="primaryBtn" onclick="addReminder()">Add reminder</button>
+      </div>
+      <div id="reminderList"></div>
+    </section>
+
+    <!-- SEARCH -->
+    <section class="page hide" id="tab-search">
+      <div class="card">
+        <div class="field"><label>Search everything</label>
+          <input type="text" id="searchInput" placeholder="Date, name, mobile, address, payment, keyword…" oninput="runSearch()">
+        </div>
+      </div>
+      <div id="searchResults"></div>
+    </section>
+
+    <!-- SHARE -->
+    <section class="page hide" id="tab-share">
+      <div class="card">
+        <h3>Share today's diary</h3>
+        <div class="shareCardWrap">
+          <div class="shareCard tilt3d" id="shareCardVisual">
+            <div class="scTop">
+              <span class="scBadge" id="scDate">—</span>
+              <span class="scStamp">📔</span>
+            </div>
+            <div class="scTitle" id="scTitle">—</div>
+            <div class="scNotes" id="scNotes">—</div>
+            <div class="scDivider"></div>
+            <div class="scRow" id="scChecklistRow" style="display:none;">
+              <div class="scProgressTrack"><div class="scProgressFill" id="scProgressFill" style="width:0%;"></div></div>
+              <span id="scChecklistLabel" style="font-size:11.5px;font-weight:600;">0/0</span>
+            </div>
+            <div class="scRow" style="justify-content:flex-start; gap:8px;">
+              <span class="scPriority hide" id="scPriority"></span>
+              <div class="scTags" id="scTags"></div>
+            </div>
+            <div class="scFooter">MY SMART DIARY</div>
+          </div>
+        </div>
+        <div class="actionsRow noPrint" style="margin-top:14px; justify-content:center;">
+          <button onclick="shareAsImage()">📸 Share as image</button>
+          <button onclick="downloadShareImage()">⬇️ Download image</button>
+        </div>
+        <div class="torn noPrint"></div>
+        <div class="saveState noPrint" style="margin-bottom:8px;">Or share as plain text:</div>
+        <div class="actionsRow noPrint">
+          <a id="shareWA" target="_blank">🟢 WhatsApp</a>
+          <a id="shareSMS">💬 SMS</a>
+          <a id="shareEmail">✉️ Email</a>
+          <button onclick="window.print()">📄 PDF (Print)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- IMPORT (paste from WhatsApp) -->
+    <section class="page hide" id="tab-import">
+      <div class="card">
+        <h3>📥 Paste from WhatsApp</h3>
+        <div class="saveState" style="margin-bottom:10px;">
+          Copy a message from WhatsApp, paste it below, and this app will pick out dates, amounts, phone numbers and addresses — then offer one‑tap ways to save it.
+        </div>
+        <div class="field">
+          <textarea id="importText" placeholder="Paste the WhatsApp message here…" style="min-height:120px;"></textarea>
+        </div>
+        <button class="primaryBtn" onclick="analyzeImport()">Analyze message</button>
+      </div>
+      <div id="importResults"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="page hide" id="tab-settings">
+      <div class="card">
+        <h3>📲 Install</h3>
+        <button id="installBtn" class="primaryBtn hide" onclick="triggerInstall()">Install app to Home Screen</button>
+        <div class="saveState" style="margin-top:6px;">If this button doesn't appear, your browser may need the app to be hosted online first — see the note in chat.</div>
+      </div>
+      <div class="card">
+        <h3>🔔 Reminder notifications</h3>
+        <div class="switchLine">
+          <div>Notify me when reminders are due<div class="saveState" id="notifStatus">Only works while this app/tab is open</div></div>
+          <button class="toggle" id="notifToggle" onclick="toggleNotifications()"></button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>🔒 Security</h3>
+        <div class="switchLine">
+          <div>App lock (PIN)<div class="saveState">Basic protection for this device</div></div>
+          <button class="toggle" id="pinToggle" onclick="togglePin()"></button>
+        </div>
+        <div id="pinSetRow" class="field hide" style="margin-top:10px;">
+          <label>Set PIN (4–6 digits)</label>
+          <input type="password" id="newPin" maxlength="6" inputmode="numeric">
+          <button class="ghostBtn" style="margin-top:6px;" onclick="savePin()">Save PIN</button>
+        </div>
+        <div class="switchLine">
+          <div>Biometric unlock<div class="saveState" id="bioStatus">Checking device…</div></div>
+          <button class="toggle" id="bioToggle" onclick="toggleBio()"></button>
+        </div>
+        <div class="torn"></div>
+        <div class="switchLine">
+          <div>Backup all data<div class="saveState">Download as JSON — optionally password-protected</div></div>
+          <button class="ghostBtn" onclick="downloadBackup()">Download</button>
+        </div>
+        <div class="switchLine">
+          <div>Restore backup<div class="saveState">Upload a previously saved JSON file</div></div>
+          <input type="file" id="restoreFile" accept="application/json" style="max-width:150px;" onchange="restoreBackup(this.files[0])">
+        </div>
+      </div>
+      <div class="card">
+        <h3>🎨 Theme</h3>
+        <div class="switchLine">
+          <div>Dark mode</div>
+          <button class="toggle" id="themeToggle" onclick="setTheme(getSettings().theme==='dark'?'light':'dark')"></button>
+        </div>
+        <div>
+          <label style="font-size:11.5px;font-weight:600;color:var(--ink-soft);">Accent color</label>
+          <div class="swatchRow">
+            <div class="swatch" style="background:#B23A2E;" onclick="setAccent('red')"></div>
+            <div class="swatch" style="background:#4C6B54;" onclick="setAccent('green')"></div>
+            <div class="swatch" style="background:#A9832C;" onclick="setAccent('gold')"></div>
+            <div class="swatch" style="background:#2A3F6B;" onclick="setAccent('navy')"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>✨ Coming in Version 2.0</h3>
+        <div class="saveState" style="line-height:1.7;">
+          Voice‑to‑text diary · AI summary of your day · Smart reminders based on your notes · Expense analysis · Calendar suggestions
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+/* ---------------- storage helpers (browser localStorage) ---------------- */
+/* All data lives under a single namespaced prefix so it doesn't collide with
+   anything else on the page it's hosted on. Functions stay async so the rest
+   of the app code (which awaits them) doesn't need to change. */
+const DB_PREFIX = 'smartDiary:';
+
+async function dbGet(key, fallback){
+  try{
+    const raw = localStorage.getItem(DB_PREFIX + key);
+    return raw !== null ? JSON.parse(raw) : fallback;
+  }catch(e){ console.error('storage read error', e); return fallback; }
+}
+async function dbSet(key, value){
+  try{
+    localStorage.setItem(DB_PREFIX + key, JSON.stringify(value));
+  }catch(e){
+    console.error('storage write error', e);
+    // Most likely quota exceeded (large photos/voice notes) — let the user know.
+    if(e && e.name === 'QuotaExceededError'){
+      alert('Storage is full. Try removing some photos or voice notes, or download a backup and clear old entries.');
+    }
+  }
+}
+async function dbDelete(key){
+  try{ localStorage.removeItem(DB_PREFIX + key); }catch(e){ console.error('storage delete error', e); }
+}
+async function dbListKeys(prefix){
+  try{
+    const out = [];
+    for(let i=0; i<localStorage.length; i++){
+      const fullKey = localStorage.key(i);
+      if(fullKey && fullKey.startsWith(DB_PREFIX + prefix)){
+        out.push(fullKey.slice(DB_PREFIX.length));
+      }
+    }
+    return out;
+  }catch(e){ console.error('storage list error', e); return []; }
+}
+
+function pad(n){ return n<10 ? '0'+n : ''+n; }
+function fmtDate(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function todayStr(){ return fmtDate(new Date()); }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+
+/* ---------------- settings ---------------- */
+let SETTINGS = { theme:'light', accent:'red', pinEnabled:false, pin:'', bioEnabled:false, notificationsEnabled:false };
+function getSettings(){ return SETTINGS; }
+async function loadSettings(){
+  SETTINGS = await dbGet('settings', SETTINGS);
+  applyTheme();
+}
+async function saveSettings(){ await dbSet('settings', SETTINGS); }
+function applyTheme(){
+  document.documentElement.setAttribute('data-theme', SETTINGS.theme);
+  document.body.setAttribute('data-theme', SETTINGS.theme);
+  document.body.setAttribute('data-accent', SETTINGS.accent);
+  document.getElementById('themeToggle') && document.getElementById('themeToggle').classList.toggle('on', SETTINGS.theme==='dark');
+}
+async function setTheme(t){ SETTINGS.theme = t; applyTheme(); await saveSettings(); }
+async function setAccent(a){ SETTINGS.accent = a; applyTheme(); await saveSettings(); }
+
+/* ---------------- lock ---------------- */
+async function initLock(){
+  if(SETTINGS.pinEnabled && SETTINGS.pin){
+    document.getElementById('lockScreen').style.display='flex';
+    document.getElementById('app').style.display='none';
+  } else {
+    document.getElementById('lockScreen').style.display='none';
+    document.getElementById('app').style.display='block';
+  }
+}
+function lockNow(){
+  if(SETTINGS.pinEnabled && SETTINGS.pin){
+    document.getElementById('lockScreen').style.display='flex';
+    document.getElementById('app').style.display='none';
+    document.getElementById('pinInput').value='';
+  }
+}
+function tryUnlock(){
+  const v = document.getElementById('pinInput').value;
+  if(v === SETTINGS.pin){
+    document.getElementById('lockScreen').style.display='none';
+    document.getElementById('app').style.display='block';
+    document.getElementById('lockMsg').textContent='';
+  } else {
+    document.getElementById('lockMsg').textContent='Incorrect PIN, try again.';
+  }
+}
+document.getElementById('pinInput').addEventListener('keydown', e=>{ if(e.key==='Enter') tryUnlock(); });
+
+async function togglePin(){
+  SETTINGS.pinEnabled = !SETTINGS.pinEnabled;
+  document.getElementById('pinToggle').classList.toggle('on', SETTINGS.pinEnabled);
+  document.getElementById('pinSetRow').classList.toggle('hide', !SETTINGS.pinEnabled);
+  if(!SETTINGS.pinEnabled){ SETTINGS.pin=''; }
+  await saveSettings();
+}
+async function savePin(){
+  const v = document.getElementById('newPin').value.trim();
+  if(v.length<4 || v.length>6){ alert('PIN must be 4–6 digits'); return; }
+  SETTINGS.pin = v;
+  await saveSettings();
+  document.getElementById('newPin').value='';
+  alert('PIN saved.');
+}
+async function toggleBio(){
+  if(!window.PublicKeyCredential){ return; }
+  SETTINGS.bioEnabled = !SETTINGS.bioEnabled;
+  document.getElementById('bioToggle').classList.toggle('on', SETTINGS.bioEnabled);
+  await saveSettings();
+}
+async function checkBio(){
+  const el = document.getElementById('bioStatus');
+  if(window.PublicKeyCredential && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable){
+    const avail = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+    el.textContent = avail ? 'Available on this device (falls back to PIN)' : 'Not available on this device — use PIN';
+    document.getElementById('bioToggle').style.opacity = avail ? '1':'0.4';
+  } else {
+    el.textContent = 'Not supported in this browser — use PIN';
+    document.getElementById('bioToggle').style.opacity='0.4';
+  }
+}
+
+/* ---------------- reminder notifications ---------------- */
+async function toggleNotifications(){
+  if(!('Notification' in window)){
+    document.getElementById('notifStatus').textContent = 'Not supported in this browser.';
+    return;
+  }
+  if(!SETTINGS.notificationsEnabled){
+    const perm = await Notification.requestPermission();
+    if(perm !== 'granted'){
+      document.getElementById('notifStatus').textContent = 'Permission denied — enable notifications for this site in your browser settings.';
+      return;
+    }
+  }
+  SETTINGS.notificationsEnabled = !SETTINGS.notificationsEnabled;
+  document.getElementById('notifToggle').classList.toggle('on', SETTINGS.notificationsEnabled);
+  document.getElementById('notifStatus').textContent = SETTINGS.notificationsEnabled
+    ? 'On — only fires while this app/tab is open'
+    : 'Only works while this app/tab is open';
+  await saveSettings();
+}
+async function checkDueReminders(){
+  if(!SETTINGS.notificationsEnabled || Notification.permission!=='granted') return;
+  const reminders = await dbGet('reminders', []);
+  const now = new Date();
+  const nowHM = pad(now.getHours())+':'+pad(now.getMinutes());
+  let changed = false;
+  for(const r of reminders){
+    if(r.date === todayStr() && r.time && r.time <= nowHM && r.notifiedOn !== todayStr()){
+      new Notification('⏰ '+r.title, { body: (r.notes||'') + (r.type? ' · '+r.type : ''), tag: r.id });
+      r.notifiedOn = todayStr();
+      changed = true;
+    }
+  }
+  if(changed) await dbSet('reminders', reminders);
+}
+
+
+/* ---------------- tabs ---------------- */
+function showTab(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.add('hide'));
+  document.getElementById('tab-'+name).classList.remove('hide');
+  document.querySelectorAll('.railBtn').forEach(b=>b.classList.toggle('active', b.dataset.tab===name));
+  if(name==='dashboard') renderDashboard();
+  if(name==='calendar') renderCalendar();
+  if(name==='payments') renderPayments();
+  if(name==='reminders') renderReminders();
+  if(name==='share') renderShare();
+}
+document.getElementById('railNav').addEventListener('click', e=>{
+  const b = e.target.closest('.railBtn'); if(b) showTab(b.dataset.tab);
+});
+function goDiaryToday(){
+  document.getElementById('diaryDate').value = todayStr();
+  showTab('diary'); loadDiary(todayStr());
+}
+
+/* ---------------- clock / dashboard ---------------- */
+function tickClock(){
+  const now = new Date();
+  const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('heroDate').textContent = days[now.getDay()]+', '+now.getDate()+' '+months[now.getMonth()];
+  document.getElementById('heroClock').textContent = pad(now.getHours())+':'+pad(now.getMinutes())+':'+pad(now.getSeconds());
+  document.getElementById('topSub').textContent = days[now.getDay()]+' · '+fmtDate(now);
+}
+setInterval(tickClock, 1000);
+
+async function renderDashboard(){
+  tickClock();
+  const payments = await dbGet('payments', []);
+  const unpaid = payments.filter(p=>p.status==='Unpaid');
+  const overdue = unpaid.filter(p=>p.dueDate && p.dueDate < todayStr());
+  const banners = document.getElementById('dashBanners');
+  banners.innerHTML='';
+  if(overdue.length){
+    banners.innerHTML += `<div class="banner warn">⚠️ ${overdue.length} payment(s) overdue</div>`;
+  }
+  const reminders = await dbGet('reminders', []);
+  const upcoming = reminders.filter(r=>!r.date || r.date >= todayStr()).sort((a,b)=>(a.date||'').localeCompare(b.date||'')).slice(0,3);
+  document.getElementById('dashReminders').innerHTML = upcoming.length
+    ? upcoming.map(r=>`<div class="listItem"><div class="row1"><span class="name">${esc(r.title)}</span><span class="meta">${r.type}</span></div><div class="meta">${r.date||''} ${r.time||''}</div></div>`).join('')
+    : '<div class="empty">No upcoming reminders yet.</div>';
+  document.getElementById('dashPayments').innerHTML = unpaid.length
+    ? unpaid.slice(0,4).map(p=>paymentCard(p)).join('')
+    : '<div class="empty">All payments settled 🎉</div>';
+
+  await renderOnThisDay();
+  await renderStats();
+}
+
+async function renderOnThisDay(){
+  const now = new Date();
+  const mmdd = pad(now.getMonth()+1)+'-'+pad(now.getDate());
+  const hits = [];
+  for(let y=1; y<=7; y++){
+    const yr = now.getFullYear()-y;
+    const key = 'diary:'+yr+'-'+mmdd;
+    const entry = await dbGet(key, null);
+    if(entry && (entry.title || entry.notes)) hits.push({year:yr, entry});
+  }
+  const card = document.getElementById('onThisDayCard');
+  if(!hits.length){ card.style.display='none'; return; }
+  card.style.display='block';
+  document.getElementById('onThisDayList').innerHTML = hits.map(h=>`
+    <div class="listItem">
+      <div class="row1"><span class="name">${h.year}</span>${h.entry.mood?`<span style="font-size:16px;">${h.entry.mood}</span>`:''}</div>
+      <div class="meta">${esc(h.entry.title||'')}</div>
+      ${h.entry.notes?`<div class="meta">${esc(h.entry.notes.slice(0,120))}${h.entry.notes.length>120?'…':''}</div>`:''}
+    </div>`).join('');
+}
+
+async function renderStats(){
+  const keys = await dbListKeys('diary:');
+  const dates = keys.map(k=>k.replace('diary:','')).sort();
+  let streak = 0;
+  let cursor = new Date();
+  const dateSet = new Set(dates);
+  // count backwards from today (or yesterday if today has no entry yet)
+  if(!dateSet.has(fmtDate(cursor))) cursor.setDate(cursor.getDate()-1);
+  while(dateSet.has(fmtDate(cursor))){ streak++; cursor.setDate(cursor.getDate()-1); }
+
+  const tagCounts = {};
+  let total = 0;
+  for(const k of keys){
+    const e = await dbGet(k, null);
+    if(!e) continue;
+    if(e.title || e.notes || (e.checklist&&e.checklist.length)) total++;
+    (e.tags||[]).forEach(t=> tagCounts[t] = (tagCounts[t]||0)+1);
+  }
+  const topTags = Object.entries(tagCounts).sort((a,b)=>b[1]-a[1]).slice(0,3).map(t=>t[0]);
+
+  document.getElementById('statsBox').innerHTML = `
+    <div class="quickBtn" style="cursor:default;"><span class="em">🔥</span>${streak} day streak</div>
+    <div class="quickBtn" style="cursor:default;"><span class="em">📚</span>${total} entries</div>
+    <div class="quickBtn" style="cursor:default;"><span class="em">🏷️</span>${topTags.length? topTags.map(t=>'#'+t).join(' ') : 'No tags yet'}</div>
+  `;
+}
+
+function esc(s){ return (s||'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+/* ---------------- calendar ---------------- */
+let calDate = new Date();
+let entryDates = new Set();
+async function refreshEntryDates(){
+  const keys = await dbListKeys('diary:');
+  entryDates = new Set(keys.map(k=>k.replace('diary:','')));
+}
+async function renderCalendar(){
+  await refreshEntryDates();
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('calLabel').textContent = months[calDate.getMonth()]+' '+calDate.getFullYear();
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML='';
+  ['Su','Mo','Tu','We','Th','Fr','Sa'].forEach(d=>{
+    const el=document.createElement('div'); el.className='dow'; el.textContent=d; grid.appendChild(el);
+  });
+  const first = new Date(calDate.getFullYear(), calDate.getMonth(), 1);
+  const startDow = first.getDay();
+  const daysInMonth = new Date(calDate.getFullYear(), calDate.getMonth()+1, 0).getDate();
+  for(let i=0;i<startDow;i++){ const e=document.createElement('div'); e.className='calCell empty'; grid.appendChild(e); }
+  for(let d=1; d<=daysInMonth; d++){
+    const dateObj = new Date(calDate.getFullYear(), calDate.getMonth(), d);
+    const ds = fmtDate(dateObj);
+    const cell = document.createElement('div');
+    cell.className='calCell'+(ds===todayStr()?' today':'')+(entryDates.has(ds)?' hasEntry':'');
+    cell.textContent = d;
+    cell.onclick = ()=>{ document.getElementById('diaryDate').value = ds; showTab('diary'); loadDiary(ds); };
+    grid.appendChild(cell);
+  }
+}
+function calShift(n){ calDate = new Date(calDate.getFullYear(), calDate.getMonth()+n, 1); renderCalendar(); }
+
+/* ---------------- diary ---------------- */
+let currentDiaryDate = todayStr();
+let currentEntry = { title:'', notes:'', checklist:[], priority:'', tags:[], photos:[], docs:[], voice:[], mood:'' };
+let detectTimer=null;
+
+async function loadDiary(dateStr){
+  currentDiaryDate = dateStr || todayStr();
+  document.getElementById('diaryDate').value = currentDiaryDate;
+  currentEntry = await dbGet('diary:'+currentDiaryDate, { title:'', notes:'', checklist:[], priority:'', tags:[], photos:[], docs:[], voice:[] });
+  document.getElementById('dTitle').value = currentEntry.title||'';
+  document.getElementById('dNotes').value = currentEntry.notes||'';
+  renderPriority(); renderMood(); renderTags(); renderChecklist(); renderPhotos(); renderDocs(); renderVoice(); runDetect();
+  document.getElementById('saveState').textContent='';
+}
+function setPriority(p){ currentEntry.priority = (currentEntry.priority===p? '' : p); renderPriority(); }
+function renderPriority(){
+  document.querySelectorAll('.priBtn').forEach(b=>b.classList.toggle('sel', b.dataset.p===currentEntry.priority));
+}
+function renderMood(){
+  document.querySelectorAll('#moodRow button').forEach(b=>{
+    b.style.background = (b.dataset.mood===currentEntry.mood) ? 'var(--accent)' : '';
+    b.style.transform = (b.dataset.mood===currentEntry.mood) ? 'scale(1.15)' : '';
+  });
+}
+function setMood(m){ currentEntry.mood = (currentEntry.mood===m ? '' : m); renderMood(); }
+function applyTemplate(kind){
+  const templates = {
+    gratitude: { title:'Gratitude', notes:'Three things I\'m grateful for today:\n1. \n2. \n3. ', checklist:[] },
+    work: { title:'Work log', notes:'Tasks completed:\n\nBlockers:\n\nTomorrow\'s priority:', checklist:[{text:'Follow up on open items', done:false}] },
+    travel: { title:'Travel log', notes:'Where I went:\n\nHighlights:\n\nExpenses to note:', checklist:[{text:'Save receipts', done:false}] }
+  };
+  const t = templates[kind];
+  if(!t) return;
+  if((document.getElementById('dTitle').value || document.getElementById('dNotes').value) && !confirm('This will replace the current title/notes for this entry. Continue?')) return;
+  document.getElementById('dTitle').value = t.title;
+  document.getElementById('dNotes').value = t.notes;
+  currentEntry.checklist = JSON.parse(JSON.stringify(t.checklist));
+  renderChecklist(); runDetect();
+}
+function renderTags(){
+  document.getElementById('tagChips').innerHTML = (currentEntry.tags||[]).map((t,i)=>
+    `<span class="chip">${esc(t)}<button onclick="removeTag(${i})">✕</button></span>`).join('');
+}
+document.getElementById('dTagInput').addEventListener('keydown', e=>{
+  if(e.key==='Enter' && e.target.value.trim()){
+    currentEntry.tags = currentEntry.tags||[];
+    currentEntry.tags.push(e.target.value.trim());
+    e.target.value=''; renderTags();
+  }
+});
+function removeTag(i){ currentEntry.tags.splice(i,1); renderTags(); }
+
+function renderChecklist(){
+  document.getElementById('checklist').innerHTML = (currentEntry.checklist||[]).map((c,i)=>
+    `<div class="checkItem ${c.done?'done':''}">
+      <input type="checkbox" ${c.done?'checked':''} onchange="toggleCheck(${i})">
+      <span class="txt">${esc(c.text)}</span>
+      <button onclick="removeCheck(${i})">✕</button>
+    </div>`).join('') || '<div class="empty">No checklist items yet.</div>';
+}
+function addCheckItem(){
+  const inp = document.getElementById('checkInput');
+  if(!inp.value.trim()) return;
+  currentEntry.checklist = currentEntry.checklist||[];
+  currentEntry.checklist.push({text:inp.value.trim(), done:false});
+  inp.value=''; renderChecklist();
+}
+function toggleCheck(i){ currentEntry.checklist[i].done = !currentEntry.checklist[i].done; renderChecklist(); }
+function removeCheck(i){ currentEntry.checklist.splice(i,1); renderChecklist(); }
+
+/* photos - resized to keep storage small */
+function addPhotos(files){
+  [...files].forEach(f=>{
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      const img = new Image();
+      img.onload = ()=>{
+        const canvas = document.createElement('canvas');
+        const maxW = 700;
+        const scale = Math.min(1, maxW/img.width);
+        canvas.width = img.width*scale; canvas.height = img.height*scale;
+        canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
+        currentEntry.photos = currentEntry.photos||[];
+        currentEntry.photos.push(dataUrl);
+        renderPhotos();
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(f);
+  });
+}
+function renderPhotos(){
+  document.getElementById('photoThumbs').innerHTML = (currentEntry.photos||[]).map((p,i)=>
+    `<div class="thumb"><img src="${p}"><button class="rm" onclick="removePhoto(${i})">✕</button></div>`).join('');
+}
+function removePhoto(i){ currentEntry.photos.splice(i,1); renderPhotos(); }
+
+/* docs - name/size only (browser storage keeps text, not large binaries) */
+function addDocs(files){
+  currentEntry.docs = currentEntry.docs||[];
+  [...files].forEach(f=> currentEntry.docs.push({name:f.name, size:Math.round(f.size/1024)+' KB'}));
+  renderDocs();
+}
+function renderDocs(){
+  document.getElementById('docList').innerHTML = (currentEntry.docs||[]).map((d,i)=>
+    `<div class="listItem" style="padding:8px 12px;"><div class="row1"><span class="meta">📄 ${esc(d.name)} · ${d.size}</span><button onclick="removeDoc(${i})" style="background:none;border:none;color:var(--ink-soft);">✕</button></div></div>`).join('');
+}
+function removeDoc(i){ currentEntry.docs.splice(i,1); renderDocs(); }
+
+/* voice notes */
+let mediaRecorder=null, recChunks=[];
+async function toggleRecording(){
+  const btn = document.getElementById('recBtn');
+  if(mediaRecorder && mediaRecorder.state==='recording'){
+    mediaRecorder.stop(); btn.textContent='🎙️ Record'; return;
+  }
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    mediaRecorder = new MediaRecorder(stream);
+    recChunks=[];
+    mediaRecorder.ondataavailable = e=> recChunks.push(e.data);
+    mediaRecorder.onstop = ()=>{
+      const blob = new Blob(recChunks, {type:'audio/webm'});
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        currentEntry.voice = currentEntry.voice||[];
+        currentEntry.voice.push(reader.result);
+        renderVoice();
+      };
+      reader.readAsDataURL(blob);
+      document.getElementById('recStatus').textContent='';
+      stream.getTracks().forEach(t=>t.stop());
+    };
+    mediaRecorder.start();
+    btn.textContent='⏹ Stop';
+    document.getElementById('recStatus').textContent='Recording…';
+  }catch(e){
+    document.getElementById('recStatus').textContent='Microphone unavailable in this browser.';
+  }
+}
+function renderVoice(){
+  document.getElementById('voiceList').innerHTML = (currentEntry.voice||[]).map((v,i)=>
+    `<div class="listItem" style="padding:8px 12px;"><audio controls src="${v}" style="width:100%;"></audio><button onclick="removeVoice(${i})" style="margin-top:4px;" class="ghostBtn">Remove</button></div>`).join('');
+}
+function removeVoice(i){ currentEntry.voice.splice(i,1); renderVoice(); }
+
+/* smart detection */
+document.getElementById('dNotes').addEventListener('input', ()=>{
+  clearTimeout(detectTimer);
+  detectTimer = setTimeout(runDetect, 400);
+});
+function runDetect(){
+  const text = document.getElementById('dNotes').value;
+  const box = document.getElementById('detectBox');
+  let html='';
+  const phones = [...new Set((text.match(/(\+?\d[\d\s-]{8,14}\d)/g)||[]).map(s=>s.trim()))];
+  if(phones.length){
+    html += '<div class="detectBox"><strong style="font-size:12px;">📞 Contacts detected</strong>';
+    phones.forEach(p=>{
+      const digits = p.replace(/[^\d+]/g,'');
+      html += `<div class="detectRow"><span>${esc(p)}</span><span class="detectActions">
+        <a href="tel:${digits}">📞 Call</a><a href="sms:${digits}">💬 SMS</a><a href="https://wa.me/${digits.replace('+','')}" target="_blank">🟢 WhatsApp</a>
+      </span></div>`;
+    });
+    html += '</div>';
+  }
+  const addrKeywords = /(road|street|st\.|nagar|colony|sector|block|lane|avenue|marg|chowk|society|apartment|floor|near)/i;
+  const lines = text.split(/\n|,(?=\s*[A-Z])/).map(l=>l.trim()).filter(Boolean);
+  const addrLines = [...new Set(lines.filter(l=> addrKeywords.test(l) || /\b\d{6}\b/.test(l)))];
+  if(addrLines.length){
+    html += '<div class="detectBox"><strong style="font-size:12px;">📍 Address detected</strong>';
+    addrLines.forEach(a=>{
+      const q = encodeURIComponent(a);
+      html += `<div class="detectRow"><span>${esc(a)}</span><span class="detectActions">
+        <a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank">Open Map</a>
+        <a href="https://www.google.com/maps/dir/?api=1&destination=${q}" target="_blank">Navigate</a>
+      </span></div>`;
+    });
+    html += '</div>';
+  }
+  box.innerHTML = html;
+}
+
+async function saveDiary(manual){
+  currentEntry.title = document.getElementById('dTitle').value;
+  currentEntry.notes = document.getElementById('dNotes').value;
+  await dbSet('diary:'+currentDiaryDate, currentEntry);
+  entryDates.add(currentDiaryDate);
+  document.getElementById('saveState').textContent = manual ? 'Saved just now ✓' : 'Auto-saved ✓';
+}
+
+/* ---------------- payments ---------------- */
+let paymentFilter='all';
+async function addPayment(){
+  const name = document.getElementById('pName').value.trim();
+  if(!name){ alert('Name is required'); return; }
+  const payments = await dbGet('payments', []);
+  payments.push({
+    id: uid(), name,
+    mobile: document.getElementById('pMobile').value.trim(),
+    amount: document.getElementById('pAmount').value.trim(),
+    dueDate: document.getElementById('pDue').value,
+    status: 'Unpaid',
+    notes: document.getElementById('pNotes').value.trim()
+  });
+  await dbSet('payments', payments);
+  ['pName','pMobile','pAmount','pDue','pNotes'].forEach(id=>document.getElementById(id).value='');
+  renderPayments();
+}
+function paymentCard(p){
+  const overdue = p.status==='Unpaid' && p.dueDate && p.dueDate < todayStr();
+  const digits = (p.mobile||'').replace(/[^\d+]/g,'');
+  return `<div class="listItem ${overdue?'overdue':''}">
+    <div class="row1"><span class="name">${esc(p.name)}</span><span class="tag ${p.status==='Paid'?'paid':'unpaid'}">${p.status}</span></div>
+    <div class="meta">${p.amount?('₹'+esc(p.amount)+' · '):''}${p.dueDate?('due '+p.dueDate):'no due date'}${overdue?' · OVERDUE':''}</div>
+    ${p.notes?`<div class="meta">${esc(p.notes)}</div>`:''}
+    <div class="actionsRow">
+      ${digits?`<a href="tel:${digits}">📞 Call</a><a href="https://wa.me/${digits.replace('+','')}" target="_blank">🟢 WhatsApp</a>`:''}
+      <button onclick="togglePaid('${p.id}')">Mark ${p.status==='Paid'?'Unpaid':'Paid'}</button>
+      <button onclick="deletePayment('${p.id}')">Delete</button>
+    </div>
+  </div>`;
+}
+async function renderPayments(){
+  const payments = await dbGet('payments', []);
+  let list = payments;
+  if(paymentFilter==='unpaid') list = payments.filter(p=>p.status==='Unpaid');
+  if(paymentFilter==='paid') list = payments.filter(p=>p.status==='Paid');
+  document.getElementById('paymentList').innerHTML = list.length ? list.map(paymentCard).join('') : '<div class="empty">No payments here.</div>';
+  drawExpenseChart(payments);
+}
+function drawExpenseChart(payments){
+  const canvas = document.getElementById('expenseChart');
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const monthly = {};
+  payments.forEach(p=>{
+    const amt = parseFloat((p.amount||'0').replace(/[^\d.]/g,'')) || 0;
+    const monthKey = (p.dueDate || todayStr()).slice(0,7);
+    monthly[monthKey] = (monthly[monthKey]||0) + amt;
+  });
+  const months = Object.keys(monthly).sort().slice(-6);
+  if(!months.length){
+    ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--ink-soft');
+    ctx.font = '13px Inter'; ctx.fillText('Add payments to see spending trends', 10, 90);
+    document.getElementById('topPayees').innerHTML = '';
+    return;
+  }
+  const max = Math.max(...months.map(m=>monthly[m]), 1);
+  const w = canvas.width, h = canvas.height, barW = w/months.length;
+  const accent = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#B23A2E';
+  months.forEach((m,i)=>{
+    const val = monthly[m];
+    const barH = (val/max) * (h-40);
+    const x = i*barW + barW*0.2, y = h-30-barH;
+    ctx.fillStyle = accent;
+    ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(x, y, barW*0.6, barH, 6) : ctx.rect(x,y,barW*0.6,barH);
+    ctx.fill();
+    ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--ink-soft');
+    ctx.font = '11px IBM Plex Mono';
+    ctx.textAlign = 'center';
+    ctx.fillText(m.slice(5), x+barW*0.3, h-12);
+    ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--ink');
+    ctx.font = '11px Inter';
+    ctx.fillText(Math.round(val), x+barW*0.3, y-6);
+  });
+  const payeeTotals = {};
+  payments.forEach(p=>{
+    const amt = parseFloat((p.amount||'0').replace(/[^\d.]/g,'')) || 0;
+    if(p.name) payeeTotals[p.name] = (payeeTotals[p.name]||0) + amt;
+  });
+  const topPayees = Object.entries(payeeTotals).sort((a,b)=>b[1]-a[1]).slice(0,3);
+  document.getElementById('topPayees').innerHTML = topPayees.length
+    ? 'Top: ' + topPayees.map(([n,v])=>esc(n)+' (₹'+Math.round(v)+')').join(', ')
+    : '';
+}
+document.getElementById('paymentFilterRow').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  document.querySelectorAll('#paymentFilterRow button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); paymentFilter = b.dataset.f; renderPayments();
+});
+async function togglePaid(id){
+  const payments = await dbGet('payments', []);
+  const p = payments.find(x=>x.id===id); if(p) p.status = p.status==='Paid'?'Unpaid':'Paid';
+  await dbSet('payments', payments); renderPayments();
+}
+async function deletePayment(id){
+  let payments = await dbGet('payments', []);
+  payments = payments.filter(x=>x.id!==id);
+  await dbSet('payments', payments); renderPayments();
+}
+
+/* ---------------- reminders ---------------- */
+async function addReminder(){
+  const title = document.getElementById('rTitle').value.trim();
+  if(!title){ alert('Title is required'); return; }
+  const reminders = await dbGet('reminders', []);
+  reminders.push({
+    id: uid(), title, type: document.getElementById('rType').value,
+    date: document.getElementById('rDate').value, time: document.getElementById('rTime').value.trim(),
+    notes: document.getElementById('rNotes').value.trim()
+  });
+  await dbSet('reminders', reminders);
+  ['rTitle','rDate','rTime','rNotes'].forEach(id=>document.getElementById(id).value='');
+  renderReminders();
+}
+async function renderReminders(){
+  const reminders = await dbGet('reminders', []);
+  reminders.sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  document.getElementById('reminderList').innerHTML = reminders.length ? reminders.map(r=>`
+    <div class="listItem">
+      <div class="row1"><span class="name">${esc(r.title)}</span><span class="tag" style="background:var(--paper2);color:var(--ink);border:1px solid var(--line);">${r.type}</span></div>
+      <div class="meta">${r.date||'—'} ${r.time||''}</div>
+      ${r.notes?`<div class="meta">${esc(r.notes)}</div>`:''}
+      <div class="actionsRow"><button onclick="deleteReminder('${r.id}')">Delete</button></div>
+    </div>`).join('') : '<div class="empty">No reminders yet.</div>';
+}
+async function deleteReminder(id){
+  let reminders = await dbGet('reminders', []);
+  reminders = reminders.filter(x=>x.id!==id);
+  await dbSet('reminders', reminders); renderReminders();
+}
+
+/* ---------------- search ---------------- */
+async function runSearch(){
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const out = document.getElementById('searchResults');
+  if(!q){ out.innerHTML=''; return; }
+  let html='';
+  const keys = await dbListKeys('diary:');
+  const diaryMatches=[];
+  for(const k of keys){
+    const entry = await dbGet(k, null); if(!entry) continue;
+    const hay = (entry.title+' '+entry.notes+' '+(entry.tags||[]).join(' ')+' '+k).toLowerCase();
+    if(hay.includes(q)) diaryMatches.push({date:k.replace('diary:',''), entry});
+  }
+  if(diaryMatches.length){
+    html += '<h3 style="margin:6px 0;">📝 Diary</h3>';
+    html += diaryMatches.map(m=>`<div class="listItem"><div class="row1"><span class="name">${m.date}</span></div><div class="meta">${esc(m.entry.title||'')}</div></div>`).join('');
+  }
+  const payments = await dbGet('payments', []);
+  const pMatches = payments.filter(p=>(p.name+' '+p.mobile+' '+p.notes).toLowerCase().includes(q));
+  if(pMatches.length){ html += '<h3 style="margin:6px 0;">💰 Payments</h3>' + pMatches.map(paymentCard).join(''); }
+  const reminders = await dbGet('reminders', []);
+  const rMatches = reminders.filter(r=>(r.title+' '+r.notes).toLowerCase().includes(q));
+  if(rMatches.length){ html += '<h3 style="margin:6px 0;">⏰ Reminders</h3>' + rMatches.map(r=>`<div class="listItem"><span class="name">${esc(r.title)}</span><div class="meta">${r.date||''}</div></div>`).join(''); }
+  out.innerHTML = html || '<div class="empty">No matches found.</div>';
+}
+
+/* ---------------- share ---------------- */
+async function renderShare(){
+  const entry = await dbGet('diary:'+todayStr(), null);
+  const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const now = new Date();
+  document.getElementById('scDate').textContent = days[now.getDay()]+', '+now.getDate()+' '+months[now.getMonth()];
+  document.getElementById('scTitle').textContent = (entry && entry.title) ? entry.title : 'A page from my diary';
+  document.getElementById('scNotes').textContent = (entry && entry.notes) ? entry.notes : 'No notes written yet today.';
+
+  const priEl = document.getElementById('scPriority');
+  if(entry && entry.priority){ priEl.textContent = entry.priority+' priority'; priEl.classList.remove('hide'); }
+  else { priEl.classList.add('hide'); }
+
+  const tagsEl = document.getElementById('scTags');
+  tagsEl.innerHTML = (entry && entry.tags && entry.tags.length) ? entry.tags.map(t=>`<span class="scTag">#${esc(t)}</span>`).join('') : '';
+
+  const checkRow = document.getElementById('scChecklistRow');
+  if(entry && entry.checklist && entry.checklist.length){
+    const done = entry.checklist.filter(c=>c.done).length;
+    const total = entry.checklist.length;
+    document.getElementById('scProgressFill').style.width = Math.round((done/total)*100)+'%';
+    document.getElementById('scChecklistLabel').textContent = done+'/'+total+' done';
+    checkRow.style.display='flex';
+  } else {
+    checkRow.style.display='none';
+  }
+
+  // plain text version for WhatsApp/SMS/Email links
+  let text = `My Smart Diary — ${todayStr()}\n\n`;
+  if(entry){
+    text += (entry.title?('Title: '+entry.title+'\n'):'');
+    text += (entry.notes?('\n'+entry.notes+'\n'):'\n(No notes written yet)\n');
+    if(entry.checklist && entry.checklist.length){
+      const done = entry.checklist.filter(c=>c.done).length;
+      text += `\nChecklist: ${done}/${entry.checklist.length} done\n`;
+    }
+  } else {
+    text += 'No diary entry for today yet.';
+  }
+  const enc = encodeURIComponent(text);
+  document.getElementById('shareWA').href = 'https://wa.me/?text='+enc;
+  document.getElementById('shareSMS').href = 'sms:?body='+enc;
+  document.getElementById('shareEmail').href = 'mailto:?subject='+encodeURIComponent('My Smart Diary — '+todayStr())+'&body='+enc;
+}
+
+async function renderCardToCanvas(){
+  const node = document.getElementById('shareCardVisual');
+  return await html2canvas(node, { backgroundColor: null, scale: 2 });
+}
+async function downloadShareImage(){
+  try{
+    const canvas = await renderCardToCanvas();
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = 'my-diary-'+todayStr()+'.png';
+    a.click();
+  }catch(e){ alert('Could not generate the image on this browser.'); }
+}
+async function shareAsImage(){
+  try{
+    const canvas = await renderCardToCanvas();
+    canvas.toBlob(async (blob)=>{
+      const file = new File([blob], 'my-diary-'+todayStr()+'.png', {type:'image/png'});
+      if(navigator.canShare && navigator.canShare({files:[file]})){
+        await navigator.share({ files:[file], title:'My Smart Diary', text:'A page from my diary — '+todayStr() });
+      } else {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'my-diary-'+todayStr()+'.png';
+        a.click();
+        alert('Direct sharing isn\'t supported on this browser — the image was downloaded instead, so you can attach it manually.');
+      }
+    }, 'image/png');
+  }catch(e){ alert('Could not generate the image on this browser.'); }
+}
+
+async function duplicateEntryPrompt(){
+  const target = prompt('Copy this entry to which date? (YYYY-MM-DD)', '');
+  if(!target) return;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(target)){ alert('Please enter a valid date like 2026-07-20'); return; }
+  currentEntry.title = document.getElementById('dTitle').value;
+  currentEntry.notes = document.getElementById('dNotes').value;
+  await dbSet('diary:'+target, JSON.parse(JSON.stringify(currentEntry)));
+  entryDates.add(target);
+  alert('Copied to '+target+'.');
+}
+async function clearEntryPrompt(){
+  if(!confirm('Clear all fields for this date? This cannot be undone.')) return;
+  currentEntry = { title:'', notes:'', checklist:[], priority:'', tags:[], photos:[], docs:[], voice:[], mood:'' };
+  document.getElementById('dTitle').value='';
+  document.getElementById('dNotes').value='';
+  renderPriority(); renderMood(); renderTags(); renderChecklist(); renderPhotos(); renderDocs(); renderVoice(); runDetect();
+  await dbSet('diary:'+currentDiaryDate, currentEntry);
+  document.getElementById('saveState').textContent='Cleared ✓';
+}
+async function deleteEntryPrompt(){
+  if(!confirm('Delete this entire diary entry for '+currentDiaryDate+'?')) return;
+  await dbDelete('diary:'+currentDiaryDate);
+  entryDates.delete(currentDiaryDate);
+  currentEntry = { title:'', notes:'', checklist:[], priority:'', tags:[], photos:[], docs:[], voice:[], mood:'' };
+  document.getElementById('dTitle').value='';
+  document.getElementById('dNotes').value='';
+  renderPriority(); renderMood(); renderTags(); renderChecklist(); renderPhotos(); renderDocs(); renderVoice(); runDetect();
+  document.getElementById('saveState').textContent='Deleted ✓';
+}
+
+/* ---------------- WhatsApp paste-import ---------------- */
+function parseDatesFromText(text, ref){
+  ref = ref || new Date();
+  const results = [];
+  const lower = text.toLowerCase();
+  const months = ['january','february','march','april','may','june','july','august','september','october','november','december'];
+  const weekdays = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
+
+  if(/\bday after tomorrow\b/.test(lower)){
+    const d = new Date(ref); d.setDate(d.getDate()+2); results.push({label:'day after tomorrow', date: fmtDate(d)});
+  } else if(/\btomorrow\b/.test(lower)){
+    const d = new Date(ref); d.setDate(d.getDate()+1); results.push({label:'tomorrow', date: fmtDate(d)});
+  } else if(/\btoday\b|\btonight\b/.test(lower)){
+    results.push({label:'today', date: fmtDate(ref)});
+  }
+
+  weekdays.forEach((wd,idx)=>{
+    const re = new RegExp('\\b(next\\s+)?'+wd+'\\b','i');
+    const m = lower.match(re);
+    if(m){
+      const d = new Date(ref);
+      let diff = (idx - d.getDay() + 7) % 7;
+      if(diff===0) diff = 7;
+      d.setDate(d.getDate()+diff);
+      results.push({label:m[0], date: fmtDate(d)});
+    }
+  });
+
+  const dmy = text.match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})\b/);
+  if(dmy){
+    let dd=dmy[1], mm=dmy[2], yy=dmy[3];
+    yy = yy.length===2 ? '20'+yy : yy;
+    const d = new Date(+yy, +mm-1, +dd);
+    if(!isNaN(d)) results.push({label:dmy[0], date: fmtDate(d)});
+  }
+
+  months.forEach((mo, idx)=>{
+    const re1 = new RegExp('\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+'+mo+'(?:\\s+(\\d{4}))?\\b','i');
+    const re2 = new RegExp('\\b'+mo+'\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(\\d{4}))?\\b','i');
+    let m = lower.match(re1);
+    let day, year, matchText;
+    if(m){ day=m[1]; year=m[2]; matchText=m[0]; }
+    else { m = lower.match(re2); if(m){ day=m[1]; year=m[2]; matchText=m[0]; } }
+    if(m){
+      const y = year || ref.getFullYear();
+      let d = new Date(+y, idx, +day);
+      if(!year && d < ref){ d = new Date(+y+1, idx, +day); }
+      results.push({label:matchText, date: fmtDate(d)});
+    }
+  });
+
+  const seen = new Set();
+  return results.filter(r=>{ if(seen.has(r.date)) return false; seen.add(r.date); return true; });
+}
+
+function analyzeImport(){
+  const text = document.getElementById('importText').value.trim();
+  const box = document.getElementById('importResults');
+  if(!text){ box.innerHTML=''; return; }
+  const phones = [...new Set((text.match(/(\+?\d[\d\s-]{8,14}\d)/g)||[]).map(s=>s.trim()))];
+  const amounts = [...new Set((text.match(/(?:₹|Rs\.?|INR)\s?[\d,]+(?:\.\d{1,2})?/gi)||[]))];
+  const dates = parseDatesFromText(text);
+  const addrKeywords = /(road|street|st\.|nagar|colony|sector|block|lane|avenue|marg|chowk|society|apartment|floor|near)/i;
+  const lines = text.split(/\n|,(?=\s*[A-Z])/).map(l=>l.trim()).filter(Boolean);
+  const addrLines = [...new Set(lines.filter(l=> addrKeywords.test(l)))];
+  const reminderKeywords = /(remind|reminder|meeting|call|appointment|due|deadline|schedule|visit|pay|payment)/i;
+
+  let html='';
+  if(!phones.length && !amounts.length && !dates.length && !addrLines.length){
+    html += '<div class="card"><div class="empty">No dates, amounts, phone numbers or addresses spotted — but you can still save this as a plain diary note below.</div></div>';
+  }
+
+  if(dates.length || amounts.length){
+    const suggestedDate = dates[0] ? dates[0].date : todayStr();
+    const titleGuess = text.split('\n')[0].slice(0,60).replace(/'/g,"\u2019");
+    html += `<div class="card">
+      <h3>⏰ Looks like a reminder</h3>
+      <div class="meta" style="margin-bottom:8px;">
+        ${dates.length? ('Date detected: <strong>'+dates.map(d=>d.date).join(', ')+'</strong><br>') : 'No clear date found — defaulting to today.<br>'}
+        ${amounts.length? ('Amount detected: <strong>'+esc(amounts.join(', '))+'</strong>') : ''}
+      </div>
+      <button class="primaryBtn" onclick="quickAddReminderFromImport('${esc(titleGuess)}','${suggestedDate}')">Create reminder for ${suggestedDate}</button>
+    </div>`;
+  }
+
+  if(amounts.length && (phones.length || reminderKeywords.test(text))){
+    const nameGuess = (text.split('\n')[0].replace(/[^a-zA-Z\s]/g,'').trim().slice(0,40) || 'Payment').replace(/'/g,"\u2019");
+    const amtGuess = amounts[0].replace(/[^\d.,]/g,'');
+    const dueGuess = dates[0] ? dates[0].date : '';
+    html += `<div class="card">
+      <h3>💰 Looks like a payment</h3>
+      <div class="meta" style="margin-bottom:8px;">${esc(amounts.join(', '))}${phones.length? (' · '+esc(phones[0])) : ''}${dueGuess? (' · due '+dueGuess):''}</div>
+      <button class="primaryBtn" onclick="quickAddPaymentFromImport('${esc(nameGuess)}','${phones[0]||''}','${amtGuess}','${dueGuess}')">Add as payment</button>
+    </div>`;
+  }
+
+  if(phones.length){
+    html += '<div class="card"><h3>📞 Contacts found</h3>';
+    phones.forEach(p=>{
+      const digits = p.replace(/[^\d+]/g,'');
+      html += `<div class="detectRow"><span>${esc(p)}</span><span class="detectActions">
+        <a href="tel:${digits}">📞 Call</a><a href="sms:${digits}">💬 SMS</a><a href="https://wa.me/${digits.replace('+','')}" target="_blank">🟢 WhatsApp</a>
+      </span></div>`;
+    });
+    html += '</div>';
+  }
+
+  if(addrLines.length){
+    html += '<div class="card"><h3>📍 Address found</h3>';
+    addrLines.forEach(a=>{
+      const q = encodeURIComponent(a);
+      html += `<div class="detectRow"><span>${esc(a)}</span><span class="detectActions">
+        <a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank">Open Map</a>
+        <a href="https://www.google.com/maps/dir/?api=1&destination=${q}" target="_blank">Navigate</a>
+      </span></div>`;
+    });
+    html += '</div>';
+  }
+
+  html += `<div class="card">
+    <h3>📝 Or just save it</h3>
+    <button class="ghostBtn" onclick="quickSaveNoteFromImport()">Save full message as today's diary note</button>
+  </div>`;
+
+  box.innerHTML = html;
+}
+
+async function quickAddReminderFromImport(title, date){
+  const reminders = await dbGet('reminders', []);
+  reminders.push({ id: uid(), title: title || 'Reminder', type:'Custom', date: date, time:'', notes:'Imported from WhatsApp' });
+  await dbSet('reminders', reminders);
+  alert('Reminder added for '+date+'.');
+  document.getElementById('importText').value='';
+  document.getElementById('importResults').innerHTML='';
+}
+async function quickAddPaymentFromImport(name, mobile, amount, due){
+  const payments = await dbGet('payments', []);
+  payments.push({ id: uid(), name: name||'Payment', mobile: mobile||'', amount: amount||'', dueDate: due||'', status:'Unpaid', notes:'Imported from WhatsApp' });
+  await dbSet('payments', payments);
+  alert('Payment added.');
+  document.getElementById('importText').value='';
+  document.getElementById('importResults').innerHTML='';
+}
+async function quickSaveNoteFromImport(){
+  const text = document.getElementById('importText').value.trim();
+  if(!text) return;
+  const entry = await dbGet('diary:'+todayStr(), { title:'', notes:'', checklist:[], priority:'', tags:[], photos:[], docs:[], voice:[] });
+  entry.notes = (entry.notes ? entry.notes+'\n\n' : '') + text;
+  if(!entry.title) entry.title = 'Imported from WhatsApp';
+  await dbSet('diary:'+todayStr(), entry);
+  alert("Saved to today's diary.");
+  document.getElementById('importText').value='';
+  document.getElementById('importResults').innerHTML='';
+}
+
+/* ---------------- backup / restore (optionally encrypted) ---------------- */
+async function deriveKey(password, salt){
+  const enc = new TextEncoder();
+  const baseKey = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name:'PBKDF2', salt, iterations:150000, hash:'SHA-256' },
+    baseKey, { name:'AES-GCM', length:256 }, false, ['encrypt','decrypt']
+  );
+}
+function bufToB64(buf){ return btoa(String.fromCharCode(...new Uint8Array(buf))); }
+function b64ToBuf(b64){ return Uint8Array.from(atob(b64), c=>c.charCodeAt(0)); }
+
+async function downloadBackup(){
+  const keys = await dbListKeys('diary:');
+  const diary = {};
+  for(const k of keys){ diary[k] = await dbGet(k, null); }
+  const payload = { diary, payments: await dbGet('payments',[]), reminders: await dbGet('reminders',[]), settings: SETTINGS, exportedAt: new Date().toISOString() };
+  const json = JSON.stringify(payload);
+
+  const password = prompt('Optional: set a password to encrypt this backup (leave blank for a plain file):', '');
+  let blob, filename;
+  if(password){
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveKey(password, salt);
+    const enc = new TextEncoder();
+    const cipher = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, enc.encode(json));
+    const wrapper = { encrypted:true, salt:bufToB64(salt), iv:bufToB64(iv), data:bufToB64(cipher) };
+    blob = new Blob([JSON.stringify(wrapper)], {type:'application/json'});
+    filename = 'smart-diary-backup-encrypted-'+todayStr()+'.json';
+  } else {
+    blob = new Blob([json], {type:'application/json'});
+    filename = 'smart-diary-backup-'+todayStr()+'.json';
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+}
+
+function restoreBackup(file){
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = async ()=>{
+    try{
+      let raw = JSON.parse(reader.result);
+      let data;
+      if(raw.encrypted){
+        const password = prompt('This backup is password-protected. Enter the password:', '');
+        if(!password){ alert('Password required to restore this backup.'); return; }
+        try{
+          const salt = b64ToBuf(raw.salt), iv = b64ToBuf(raw.iv), cipher = b64ToBuf(raw.data);
+          const key = await deriveKey(password, salt);
+          const plain = await crypto.subtle.decrypt({name:'AES-GCM', iv}, key, cipher);
+          data = JSON.parse(new TextDecoder().decode(plain));
+        }catch(e){ alert('Wrong password or corrupted backup.'); return; }
+      } else {
+        data = raw;
+      }
+      if(data.diary) for(const k in data.diary) await dbSet(k, data.diary[k]);
+      if(data.payments) await dbSet('payments', data.payments);
+      if(data.reminders) await dbSet('reminders', data.reminders);
+      if(data.settings) { SETTINGS = data.settings; await saveSettings(); applyTheme(); }
+      alert('Backup restored.');
+      renderDashboard();
+    }catch(e){ alert('Could not read that backup file.'); }
+  };
+  reader.readAsText(file);
+}
+
+
+/* ---------------- interactive 3D tilt (Diary card + Share slip) ---------------- */
+function initTilt3D(){
+  document.querySelectorAll('.tilt3d').forEach(card=>{
+    if(card.dataset.tiltReady) return;
+    card.dataset.tiltReady = '1';
+    const glare = document.createElement('div');
+    glare.className = 'tiltGlare';
+    card.appendChild(glare);
+    let rect = null;
+    const maxTilt = 14;
+    function onMove(x, y){
+      if(!rect) rect = card.getBoundingClientRect();
+      const px = Math.min(1, Math.max(0, (x - rect.left) / rect.width));
+      const py = Math.min(1, Math.max(0, (y - rect.top) / rect.height));
+      const rx = (0.5 - py) * maxTilt;
+      const ry = (px - 0.5) * maxTilt;
+      card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) scale3d(1.015,1.015,1.015)`;
+      glare.style.background = `radial-gradient(circle at ${px*100}% ${py*100}%, rgba(255,255,255,.55), transparent 55%)`;
+    }
+    function reset(){
+      card.classList.remove('dragging');
+      card.style.transform = '';
+      rect = null;
+    }
+    card.addEventListener('pointerdown', (e)=>{
+      // don't hijack taps on inputs/buttons/links inside the card
+      if(e.target.closest('input, textarea, select, button, a')) return;
+      rect = card.getBoundingClientRect();
+      card.classList.add('dragging');
+      onMove(e.clientX, e.clientY);
+    });
+    card.addEventListener('pointermove', (e)=>{
+      if(card.classList.contains('dragging')) onMove(e.clientX, e.clientY);
+    });
+    card.addEventListener('pointerup', reset);
+    card.addEventListener('pointerleave', reset);
+    card.addEventListener('pointercancel', reset);
+  });
+}
+
+/* ---------------- init ---------------- */
+async function init(){
+  await loadSettings();
+  document.getElementById('pinToggle').classList.toggle('on', SETTINGS.pinEnabled);
+  document.getElementById('pinSetRow').classList.toggle('hide', !SETTINGS.pinEnabled);
+  document.getElementById('bioToggle').classList.toggle('on', SETTINGS.bioEnabled);
+  document.getElementById('notifToggle').classList.toggle('on', SETTINGS.notificationsEnabled);
+  await checkBio();
+  await initLock();
+  document.getElementById('diaryDate').value = todayStr();
+  await loadDiary(todayStr());
+  showTab('dashboard');
+  handleIncomingShare();
+  initTilt3D();
+  checkDueReminders();
+  setInterval(checkDueReminders, 60000);
+}
+function handleIncomingShare(){
+  const params = new URLSearchParams(location.search);
+  const shared = [params.get('text'), params.get('title'), params.get('url')].filter(Boolean).join('\n');
+  if(shared){
+    showTab('import');
+    document.getElementById('importText').value = shared;
+    analyzeImport();
+    history.replaceState(null, '', location.pathname);
+  }
+}
+init();
+
+/* ---------------- PWA install ---------------- */
+if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('service-worker.js').catch(()=>{});
+  });
+}
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (e)=>{
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const btn = document.getElementById('installBtn');
+  if(btn) btn.classList.remove('hide');
+});
+function triggerInstall(){
+  if(deferredInstallPrompt){ deferredInstallPrompt.prompt(); deferredInstallPrompt = null; }
+}
+</script>
+</body>
+</html>
