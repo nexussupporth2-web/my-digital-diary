@@ -1,14 +1,16 @@
-# My Smart Diary v1.0
+# My Smart Diary v1.1 (simple version)
 
-A personal diary, calendar, payments and reminders app. Runs fully in the browser (data stays in your browser's localStorage) and installs as a PWA.
+A simple personal diary for your phone. Data stays on your phone (in the browser) and the app installs to the home screen.
 
-## Features
-Dashboard (On This Day, streaks), calendar, daily diary (checklist, priority, tags, mood, templates, photos, voice notes), WhatsApp/SMS paste-import and Android share-target, payments with expense chart, reminders with browser notifications, search, colorful 3D share slip (image/text/PDF), PIN lock, encrypted backup/restore, light/dark themes and accent colors.
+## What's inside
+- First open: register with your name and 10-digit mobile number.
+- 4 tabs at the bottom: Diary, Calendar, Payments, Reminders.
+- Diary: write, add a photo, record a voice note. Saves by itself.
+- Calendar: tap any date to open that day's diary.
+- Payments and Reminders: add, mark paid, delete.
+- Every page has one green "Share on WhatsApp" button. Your name and mobile number are added at the end of every shared message.
 
 ## Publish on GitHub Pages
-1. Create a new repository and upload all files in this folder (keep them together in the root).
-2. Go to Settings, then Pages. Under Source choose "Deploy from a branch", pick `main` and `/ (root)`, then Save.
-3. After a minute your app is live at `https://<your-username>.github.io/<repo-name>/`.
-4. Open that link in Chrome on Android and use the Install / Add to Home screen option.
-
-Data is stored per browser, so use Settings, then Backup, to keep a copy.
+1. Upload all files in this folder to the root of your repository (replace the old ones).
+2. Settings, then Pages: "Deploy from a branch", `main`, `/ (root)`, Save.
+3. Open `https://<your-username>.github.io/<repo-name>/` in Chrome on Android and choose Add to Home screen.

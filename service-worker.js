@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smart-diary-cache-v1';
+const CACHE_NAME = 'smart-diary-cache-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -23,9 +23,21 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Cache-first, falling back to network, so the app opens instantly and works offline.
+// Pages: try the internet first (so new versions show up), fall back to the saved copy when offline.
+// Other files: use the saved copy first for speed.
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const isPage = event.request.mode === 'navigate';
+  if (isPage) {
+    event.respondWith(
+      fetch(event.request).then((resp) => {
+        const clone = resp.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', clone));
+        return resp;
+      }).catch(() => caches.match('./index.html').then((c) => c || caches.match('./')))
+    );
+    return;
+  }
   event.respondWith(
     caches.match(event.request).then((cached) => {
       return cached || fetch(event.request).then((resp) => {
