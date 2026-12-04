@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>My Smart Diary</title>
-<link rel="manifest" href="manifest.json">
+<link rel="manifest" href="manifest.json?v=2">
 <meta name="theme-color" content="#B23A2E">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Smart Diary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -54,6 +54,11 @@ input,select,textarea{font-family:inherit; font-size:16px;}
 }
 .topbar h1{font-size:22px; font-weight:800;}
 .topbar .hello{color:var(--ink-soft); font-size:14px; margin-top:2px;}
+.topbar{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+.topText{min-width:0;}
+.verBox{flex-shrink:0; text-align:center; border:1px solid var(--line); border-radius:10px; background:var(--paper);
+  padding:5px 10px; font-size:11px; line-height:1.35; color:var(--ink-soft);}
+.verBox b{color:var(--accent); font-size:13px;}
 .page{padding:16px; max-width:640px; margin:0 auto;}
 .card{
   min-width:0; overflow:hidden;
@@ -177,7 +182,7 @@ nav.tabs{
 <!-- ============ REGISTER (first time only) ============ -->
 <div id="registerScreen" class="hide">
   <div class="regBox">
-    <img src="icon-192.png" alt="">
+    <img src="icon-192.png?v=2" alt="">
     <h1>My Smart Diary</h1>
     <p>Enter your name and mobile number to start.</p>
     <input type="text" id="regName" placeholder="Your name" autocomplete="name">
@@ -190,8 +195,11 @@ nav.tabs{
 <!-- ============ APP ============ -->
 <div id="app" class="hide">
   <header class="topbar">
-    <h1>My Smart Diary</h1>
-    <div class="hello" id="hello"></div>
+    <div class="topText">
+      <h1>My Smart Diary</h1>
+      <div class="hello" id="hello"></div>
+    </div>
+    <div class="verBox">Version<br><b>V-1.7</b></div>
   </header>
 
   <!-- DIARY -->
@@ -397,15 +405,25 @@ function saveDiary(){
 }
 document.getElementById('diaryText').addEventListener('input', e=>{
   entry.notes = e.target.value;
+  const nowIso = new Date().toISOString();
+  if(!entry.notesFirstAt) entry.notesFirstAt = nowIso;
+  entry.notesAt = nowIso;
   document.getElementById('savedState').textContent = 'Saving…';
   clearTimeout(saveTimer);
   saveTimer = setTimeout(saveDiary, 600);
 });
 
+function mSrc(x){ return typeof x==='string' ? x : (x && x.src) || ''; }
+function mAt(x){ return (x && typeof x==='object' && x.at) ? x.at : null; }
+function stampText(iso){
+  if(!iso) return 'time not recorded';
+  const d = new Date(iso);
+  return d.toLocaleDateString('en-IN',{day:'numeric', month:'short', year:'numeric'})+', '+niceTime(pad(d.getHours())+':'+pad(d.getMinutes()));
+}
 function renderMedia(){
-  document.getElementById('photoList').innerHTML = (entry.photos||[]).map((src,i)=>
+  document.getElementById('photoList').innerHTML = (entry.photos||[]).map(mSrc).map((src,i)=>
     `<div class="photo"><img src="${src}" alt=""><button class="xBtn" onclick="removePhoto(${i})" aria-label="Remove photo">×</button></div>`).join('');
-  document.getElementById('voiceList').innerHTML = (entry.voice||[]).map((src,i)=>
+  document.getElementById('voiceList').innerHTML = (entry.voice||[]).map(mSrc).map((src,i)=>
     `<div class="voice"><audio controls src="${src}"></audio><button class="xBtn" onclick="removeVoice(${i})" aria-label="Remove voice note">×</button></div>`).join('');
 }
 function addPhoto(input){
@@ -419,7 +437,7 @@ function addPhoto(input){
       const c = document.createElement('canvas');
       c.width = Math.round(img.width*scale); c.height = Math.round(img.height*scale);
       c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-      entry.photos.push(c.toDataURL('image/jpeg',0.7));
+      entry.photos.push({ src:c.toDataURL('image/jpeg',0.7), at:new Date().toISOString() });
       saveDiary(); renderMedia();
     };
     img.src = reader.result;
@@ -442,7 +460,7 @@ async function toggleVoice(){
       btn.textContent = '🎤 Voice note'; btn.classList.remove('rec'); btn.classList.add('light');
       const blob = new Blob(chunks, {type: recorder.mimeType || 'audio/webm'});
       const r = new FileReader();
-      r.onload = ()=>{ entry.voice.push(r.result); saveDiary(); renderMedia(); };
+      r.onload = ()=>{ entry.voice.push({ src:r.result, at:new Date().toISOString() }); saveDiary(); renderMedia(); };
       r.readAsDataURL(blob);
     };
     recorder.start();
@@ -450,10 +468,92 @@ async function toggleVoice(){
   }catch(e){ alert('Please allow the microphone to record a voice note.'); }
 }
 
-function shareDiary(){
-  const text = (entry.notes||'').trim();
-  if(!text){ alert('Write something first, then share.'); return; }
-  openWhatsApp('📝 My Diary — '+niceDate(currentDate)+'\n\n'+text+signature());
+function dataUrlToBlob(url){
+  const [head, b64] = url.split(',');
+  const mime = (head.match(/data:([^;]+)/)||[])[1] || 'application/octet-stream';
+  const bin = atob(b64); const arr = new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+  return new Blob([arr], {type:mime});
+}
+function fileStamp(iso){ return iso ? stampText(iso).replace(/,/g,'').replace(/:/g,'.').replace(/\s+/g,' ') : 'no time'; }
+// Draws the upload time on a copy of the photo (the saved photo is not changed)
+function stampPhoto(item){
+  return new Promise(resolve=>{
+    const img = new Image();
+    img.onload = ()=>{
+      const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+      const ctx = c.getContext('2d'); ctx.drawImage(img,0,0);
+      const label = '🕒 '+stampText(mAt(item));
+      const fs = Math.max(14, Math.round(c.width/26));
+      ctx.font = '600 '+fs+'px Inter, Arial, sans-serif';
+      const pad2 = Math.round(fs*0.5), w = ctx.measureText(label).width + pad2*2, h = fs + pad2*2;
+      ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(c.width-w-pad2, c.height-h-pad2, w, h);
+      ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle';
+      ctx.fillText(label, c.width-w-pad2+pad2, c.height-pad2-h/2);
+      c.toBlob(b=>resolve(b), 'image/jpeg', 0.85);
+    };
+    img.onerror = ()=>resolve(dataUrlToBlob(mSrc(item)));
+    img.src = mSrc(item);
+  });
+}
+function voiceExt(mime){
+  if(/mp4|m4a|aac/.test(mime)) return '.m4a';
+  if(/ogg/.test(mime)) return '.ogg';
+  if(/mpeg|mp3/.test(mime)) return '.mp3';
+  if(/wav/.test(mime)) return '.wav';
+  return '.weba';
+}
+function diaryShareText(){
+  const notes = (entry.notes||'').trim();
+  const photos = entry.photos||[], voice = entry.voice||[];
+  let t = '📝 My Diary — '+niceDate(currentDate);
+  if(notes){
+    t += '\n\n'+notes;
+    if(entry.notesFirstAt){
+      const first = stampText(entry.notesFirstAt), last = stampText(entry.notesAt||entry.notesFirstAt);
+      t += '\n\n🕒 Written: '+first + (last!==first ? '\n🕒 Last edited: '+last : '');
+    }
+  }
+  if(photos.length || voice.length){
+    t += '\n\n📎 Attachments:';
+    photos.forEach((x,i)=>{ t += '\n📷 Photo '+(i+1)+' — uploaded '+stampText(mAt(x)); });
+    voice.forEach((x,i)=>{ t += '\n🎤 Voice note '+(i+1)+' — recorded '+stampText(mAt(x)); });
+  }
+  return t + signature();
+}
+async function shareDiary(){
+  const notes = (entry.notes||'').trim();
+  const photos = entry.photos||[], voice = entry.voice||[];
+  if(!notes && !photos.length && !voice.length){ alert('Write something or add a photo first, then share.'); return; }
+  const text = diaryShareText();
+  if(!photos.length && !voice.length){ openWhatsApp(text); return; }
+
+  if(!navigator.canShare || !navigator.share){
+    alert('This phone cannot send attachments from the app. Sending the text only.');
+    openWhatsApp(text); return;
+  }
+  const files = [];
+  for(let i=0;i<photos.length;i++){
+    const blob = await stampPhoto(photos[i]);
+    files.push(new File([blob], 'Photo '+(i+1)+' - '+fileStamp(mAt(photos[i]))+'.jpg', {type:'image/jpeg'}));
+  }
+  const voiceFiles = voice.map((x,i)=>{
+    const blob = dataUrlToBlob(mSrc(x));
+    return new File([blob], 'Voice note '+(i+1)+' - '+fileStamp(mAt(x))+voiceExt(blob.type), {type:blob.type});
+  });
+  let toSend = files.concat(voiceFiles), skippedVoice = false;
+  if(!navigator.canShare({files:toSend})){
+    if(files.length && navigator.canShare({files})){ toSend = files; skippedVoice = voiceFiles.length>0; }
+    else { alert('This phone cannot send these attachments. Sending the text only.'); openWhatsApp(text); return; }
+  }
+  if(skippedVoice) alert('Voice notes cannot be shared from this phone. Photos and text will be sent.');
+  try{
+    await navigator.share({ files: toSend, text, title: 'My Diary — '+niceDate(currentDate) });
+  }catch(e){
+    if(e && e.name==='AbortError') return; // you closed the share menu
+    alert('Could not open the share menu. Sending the text only.');
+    openWhatsApp(text);
+  }
 }
 
 /* ---------------- calendar ---------------- */
@@ -665,7 +765,7 @@ function checkDueReminders(){
   let changed=false;
   reminders.forEach(r=>{
     if(occursOn(r, todayStr()) && r.time && r.time<=hm && r.notifiedOn!==todayStr()){
-      try{ new Notification('⏰ '+r.title, {body:r.notes||'', tag:r.id, icon:'icon-192.png'}); }catch(e){}
+      try{ new Notification('⏰ '+r.title, {body:r.notes||'', tag:r.id, icon:'icon-192.png?v=2'}); }catch(e){}
       r.notifiedOn=todayStr(); changed=true;
     }
   });

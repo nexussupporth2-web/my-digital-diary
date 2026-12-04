@@ -1,4 +1,4 @@
-# My Smart Diary v1.5 (simple version)
+# My Smart Diary v1.7 (simple version)
 
 A simple personal diary for your phone. Data stays on your phone (in the browser) and the app installs to the home screen.
 
@@ -9,6 +9,7 @@ A simple personal diary for your phone. Data stays on your phone (in the browser
 - Diary: write, add a photo, record a voice note. Saves by itself.
 - Calendar: tap any date to open that day's diary.
 - Payments and Reminders: add, mark paid, delete.
+- Diary sharing sends the text with all photos and voice notes. Each photo has its upload time stamped on it, and the message lists when the text was written and when each file was added.
 - Every page has one green "Share on WhatsApp" button. Your name and mobile number are added at the end of every shared message.
 
 ## Publish on GitHub Pages

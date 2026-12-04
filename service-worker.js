@@ -1,10 +1,10 @@
-const CACHE_NAME = 'smart-diary-cache-v6';
+const CACHE_NAME = 'smart-diary-cache-v9';
 const ASSETS = [
   './',
   './index.html',
-  './manifest.json',
-  './icon-192.png',
-  './icon-512.png'
+  './manifest.json?v=2',
+  './icon-192.png?v=2',
+  './icon-512.png?v=2'
 ];
 
 self.addEventListener('install', (event) => {
