@@ -31,7 +31,7 @@ input,select,textarea{font-family:inherit; font-size:16px;}
 /* ---------- Register ---------- */
 #registerScreen{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;}
 .regBox{width:100%; max-width:380px; text-align:center;}
-.regBox img{width:96px; height:96px; border-radius:24px; box-shadow:var(--card-shadow);}
+.regBox img{width:110px; height:110px;}
 .regBox h1{font-size:30px; font-weight:800; margin:16px 0 6px;}
 .regBox p{color:var(--ink-soft); margin:0 0 24px;}
 .regBox input{
@@ -56,6 +56,7 @@ input,select,textarea{font-family:inherit; font-size:16px;}
 .topbar .hello{color:var(--ink-soft); font-size:14px; margin-top:2px;}
 .page{padding:16px; max-width:640px; margin:0 auto;}
 .card{
+  min-width:0; overflow:hidden;
   background:var(--paper2); border:1px solid var(--line); border-radius:var(--radius);
   padding:16px; margin-bottom:16px; box-shadow:var(--card-shadow);
 }
@@ -115,17 +116,17 @@ nav.tabs{
 
 /* Calendar */
 .calHead{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;}
-.calHead h3{margin:0;}
+.calHead h3{margin:0; font-size:clamp(16px,5vw,20px); text-align:center; flex:1; min-width:0;}
 .calHead button{border:1px solid var(--line); background:var(--paper); border-radius:10px; padding:8px 14px; font-size:20px; color:var(--ink);}
-.calGrid{display:grid; grid-template-columns:repeat(7,1fr); gap:5px;}
-.dow{text-align:center; font-size:12px; color:var(--ink-soft); font-weight:600; padding-bottom:4px;}
+.calGrid{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; width:100%; align-items:start;}
+.dow{min-width:0; overflow:hidden; text-align:center; font-size:12px; color:var(--ink-soft); font-weight:600; padding-bottom:4px;}
 .calCell{
-  aspect-ratio:1; border:1px solid var(--line); border-radius:10px; background:var(--paper);
-  display:flex; align-items:center; justify-content:center; font-size:15px; position:relative;
+  min-width:0; width:100%; aspect-ratio:1; border:1px solid var(--line); border-radius:8px; background:var(--paper);
+  display:flex; align-items:center; justify-content:center; font-size:clamp(13px,4vw,16px); position:relative; overflow:hidden;
 }
 .calCell.today{border:2px solid var(--accent); font-weight:800;}
 .calCell.hasEntry::after{content:''; position:absolute; bottom:5px; width:6px; height:6px; border-radius:50%; background:var(--accent);}
-.calCell.empty{background:transparent; border:none;}
+.calCell.calBlank{visibility:hidden;}
 .hint{color:var(--ink-soft); font-size:14px; margin-top:12px; text-align:center;}
 
 /* Forms & lists */
@@ -154,6 +155,21 @@ nav.tabs{
 }
 .empty{text-align:center; color:var(--ink-soft); padding:26px 10px; font-size:15px;}
 .shareWrap{margin:4px 0 16px;}
+
+/* Greeting popup */
+#greetPop{position:fixed; inset:0; z-index:100; background:rgba(20,24,36,.55); display:flex; align-items:center; justify-content:center; padding:20px;}
+.greetCard{width:100%; max-width:420px; max-height:86vh; overflow:auto; background:var(--paper2); border-radius:20px; padding:22px 20px 18px; box-shadow:0 20px 50px rgba(0,0,0,.3); border-top:6px solid var(--accent); animation:popIn .25s ease-out;}
+@keyframes popIn{from{transform:scale(.92); opacity:0;} to{transform:scale(1); opacity:1;}}
+.greetCard .gEm{font-size:40px; line-height:1;}
+.greetCard h2{font-size:26px; font-weight:800; margin:8px 0 2px;}
+.greetCard .gDate{color:var(--ink-soft); font-size:15px; margin-bottom:14px;}
+.gSec{margin-top:12px;}
+.gSec h4{margin:0 0 6px; font-size:15px; color:var(--ink);}
+.gRow{background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:6px; font-size:15px;}
+.gRow .gMeta{color:var(--ink-soft); font-size:13px; margin-top:2px;}
+.gRow.late{border-left:4px solid var(--red);}
+.gNone{text-align:center; color:var(--ink-soft); padding:18px 6px; font-size:15px;}
+.greetCard .btn{width:100%; margin-top:16px;}
 </style>
 </head>
 <body>
@@ -262,6 +278,16 @@ nav.tabs{
     </div>
   </section>
 
+  <div id="greetPop" class="hide">
+    <div class="greetCard">
+      <div class="gEm" id="gEm"></div>
+      <h2 id="gHello"></h2>
+      <div class="gDate" id="gDate"></div>
+      <div id="gBody"></div>
+      <button class="btn" onclick="document.getElementById('greetPop').classList.add('hide')">OK</button>
+    </div>
+  </div>
+
   <nav class="tabs" id="tabs">
     <button class="tabBtn active" data-tab="diary"><span class="em">📝</span>Diary</button>
     <button class="tabBtn" data-tab="calendar"><span class="em">📅</span>Calendar</button>
@@ -323,9 +349,16 @@ function register(){
 document.getElementById('regMobile').addEventListener('input', e=>{ e.target.value = e.target.value.replace(/\D/g,'').slice(0,10); });
 
 function signature(){ return '\n\n— '+USER.name+' ('+USER.mobile+')'; }
+// Opens WhatsApp Business directly on Android (falls back to normal WhatsApp link if Business isn't installed).
 function openWhatsApp(text, phone){
-  const url = 'https://wa.me/'+(phone||'')+'?text='+encodeURIComponent(text);
-  window.open(url, '_blank');
+  const webUrl = 'https://wa.me/'+(phone||'')+'?text='+encodeURIComponent(text);
+  if(/Android/i.test(navigator.userAgent)){
+    const q = (phone ? 'phone='+phone+'&' : '') + 'text='+encodeURIComponent(text);
+    location.href = 'intent://send/?'+q+'#Intent;scheme=whatsapp;package=com.whatsapp.w4b;'
+      + 'S.browser_fallback_url='+encodeURIComponent(webUrl)+';end';
+    return;
+  }
+  window.open(webUrl, '_blank');
 }
 
 /* ---------------- tabs ---------------- */
@@ -437,7 +470,7 @@ function renderCalendar(){
   ['Su','Mo','Tu','We','Th','Fr','Sa'].forEach(d=>{ const el=document.createElement('div'); el.className='dow'; el.textContent=d; grid.appendChild(el); });
   const startDow = new Date(calDate.getFullYear(), calDate.getMonth(), 1).getDay();
   const days = new Date(calDate.getFullYear(), calDate.getMonth()+1, 0).getDate();
-  for(let i=0;i<startDow;i++){ const e=document.createElement('div'); e.className='calCell empty'; grid.appendChild(e); }
+  for(let i=0;i<startDow;i++){ const e=document.createElement('div'); e.className='calCell calBlank'; grid.appendChild(e); }
   for(let d=1; d<=days; d++){
     const ds = fmtDate(new Date(calDate.getFullYear(), calDate.getMonth(), d));
     const cell = document.createElement('div');
@@ -602,13 +635,36 @@ function shareReminders(){
   const lines = list.map((r,i)=>(i+1)+'. '+r.title+(r.date?' — '+niceDate(r.date):'')+(r.time?' '+niceTime(r.time):'')+(r.notes?' ('+r.notes+')':''));
   openWhatsApp('⏰ My reminders\n\n'+lines.join('\n')+signature());
 }
+/* ---------------- repeating reminders ---------------- */
+// Daily: every day from its date · Weekly: same weekday · Monthly: same date each month
+// Yearly / Birthday / Anniversary: same day every year · Custom: only on its date
+function parseDs(ds){ const [y,m,d]=ds.split('-').map(Number); return new Date(y,m-1,d); }
+function occursOn(r, ds){
+  const type = r.type || 'Custom';
+  if(!r.date) return type==='Daily';
+  if(ds < r.date) return false;
+  if(ds === r.date) return true;
+  const a = parseDs(r.date), b = parseDs(ds);
+  if(type==='Daily') return true;
+  if(type==='Weekly') return a.getDay()===b.getDay();
+  if(type==='Monthly'){
+    const last = new Date(b.getFullYear(), b.getMonth()+1, 0).getDate();
+    return b.getDate() === Math.min(a.getDate(), last);
+  }
+  if(type==='Yearly' || type==='Birthday' || type==='Anniversary'){
+    if(a.getMonth()===1 && a.getDate()===29 && b.getMonth()===1 && new Date(b.getFullYear(),1,29).getMonth()!==1) return b.getDate()===28;
+    return a.getMonth()===b.getMonth() && a.getDate()===b.getDate();
+  }
+  return false;
+}
+
 function checkDueReminders(){
   if(!('Notification' in window) || Notification.permission!=='granted') return;
   const reminders = dbGet('reminders', []);
   const now = new Date(), hm = pad(now.getHours())+':'+pad(now.getMinutes());
   let changed=false;
   reminders.forEach(r=>{
-    if(r.date===todayStr() && r.time && r.time<=hm && r.notifiedOn!==todayStr()){
+    if(occursOn(r, todayStr()) && r.time && r.time<=hm && r.notifiedOn!==todayStr()){
       try{ new Notification('⏰ '+r.title, {body:r.notes||'', tag:r.id, icon:'icon-192.png'}); }catch(e){}
       r.notifiedOn=todayStr(); changed=true;
     }
@@ -627,6 +683,43 @@ function takeSharedText(){
   history.replaceState(null, '', location.pathname);
 }
 
+/* ---------------- greeting popup ---------------- */
+function showGreeting(){
+  const h = new Date().getHours();
+  let hello, em;
+  if(h>=4 && h<12){ hello='Good morning'; em='🌅'; }
+  else if(h>=12 && h<17){ hello='Good afternoon'; em='☀️'; }
+  else { hello='Good evening'; em='🌙'; }
+  const today = todayStr();
+  document.getElementById('gEm').textContent = em;
+  document.getElementById('gHello').textContent = hello+', '+USER.name;
+  document.getElementById('gDate').textContent = niceDate(today);
+
+  const rems = dbGet('reminders', []).filter(r=>occursOn(r, today))
+    .sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99'));
+  const pays = dbGet('payments', []).filter(p=>p.status==='Unpaid' && p.dueDate);
+  const dueToday = pays.filter(p=>p.dueDate===today);
+  const overdue = pays.filter(p=>p.dueDate<today).sort((a,b)=>a.dueDate.localeCompare(b.dueDate));
+
+  const remIcon = t=>({Birthday:'🎂', Anniversary:'💐'}[t]||'⏰');
+  let html = '';
+  if(rems.length){
+    html += '<div class="gSec"><h4>⏰ Today\'s reminders</h4>' + rems.map(r=>
+      `<div class="gRow">${remIcon(r.type)} <b>${esc(r.title)}</b>${r.time?' · '+niceTime(r.time):''}${r.notes?`<div class="gMeta">${esc(r.notes)}</div>`:''}</div>`).join('') + '</div>';
+  }
+  if(dueToday.length){
+    html += '<div class="gSec"><h4>💰 Payments due today</h4>' + dueToday.map(p=>
+      `<div class="gRow"><b>${esc(p.name)}</b>${p.amount?' · ₹'+esc(p.amount):''}${p.notes?`<div class="gMeta">${esc(p.notes)}</div>`:''}</div>`).join('') + '</div>';
+  }
+  if(overdue.length){
+    html += '<div class="gSec"><h4>⚠️ Overdue payments</h4>' + overdue.map(p=>
+      `<div class="gRow late"><b>${esc(p.name)}</b>${p.amount?' · ₹'+esc(p.amount):''}<div class="gMeta">Was due ${niceDate(p.dueDate)}</div></div>`).join('') + '</div>';
+  }
+  if(!html) html = '<div class="gNone">Nothing planned for today.<br>Have a great day! 😊</div>';
+  document.getElementById('gBody').innerHTML = html;
+  document.getElementById('greetPop').classList.remove('hide');
+}
+
 /* ---------------- start ---------------- */
 function startApp(){
   document.getElementById('registerScreen').classList.add('hide');
@@ -634,6 +727,7 @@ function startApp(){
   document.getElementById('hello').textContent = 'Hello, '+USER.name+' 👋';
   loadDiary(todayStr());
   showTab('diary');
+  showGreeting();
   checkDueReminders();
   setInterval(checkDueReminders, 30000);
 }

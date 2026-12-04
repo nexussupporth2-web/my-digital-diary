@@ -1,9 +1,10 @@
-# My Smart Diary v1.1 (simple version)
+# My Smart Diary v1.5 (simple version)
 
 A simple personal diary for your phone. Data stays on your phone (in the browser) and the app installs to the home screen.
 
 ## What's inside
 - First open: register with your name and 10-digit mobile number.
+- On every open: a greeting (Good morning / afternoon / evening) with today's reminders, payments due today and overdue payments.
 - 4 tabs at the bottom: Diary, Calendar, Payments, Reminders.
 - Diary: write, add a photo, record a voice note. Saves by itself.
 - Calendar: tap any date to open that day's diary.
