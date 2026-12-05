@@ -402,7 +402,7 @@ nav.tabs{
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-1.26';
+const APP_VERSION = 'V-1.27';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 const DB_PREFIX = 'smartDiary:';
@@ -499,6 +499,8 @@ function loadDiary(ds){
   entry = Object.assign(emptyEntry(), dbGet('diary:'+ds, {}));
   document.getElementById('diaryDateLabel').textContent = ds===todayStr() ? 'Today · '+niceDate(ds) : niceDate(ds);
   document.getElementById('todayLink').classList.toggle('hide', ds===todayStr());
+  // festival / bank holiday day with nothing written yet: start the diary with that day's details
+  if(!(entry.notes||'').trim()){ const line = dayInfoLine(ds); if(line) entry.notes = line+'\n'; }
   setEditorText(entry.notes || '');
   document.getElementById('savedState').textContent = '';
   renderMedia();
@@ -987,6 +989,14 @@ const HOLIDAYS = {
 };
 // banks are closed on the 2nd and 4th Saturday of every month (all years)
 function isBankSaturday(d){ return d.getDay()===6 && (Math.ceil(d.getDate()/7)===2 || Math.ceil(d.getDate()/7)===4); }
+function dayInfoLine(ds){
+  const p = ds.split('-').map(Number), d = new Date(p[0], p[1]-1, p[2]);
+  const hol = HOLIDAYS[ds], parts = [];
+  if(hol) parts.push('🎉 '+hol.F);
+  if(hol && hol.B) parts.push('🏦 Bank holiday');
+  else if(isBankSaturday(d)) parts.push('🏦 Bank holiday ('+(d.getDate()<=14?'2nd':'4th')+' Saturday)');
+  return parts.length ? '*'+parts.join(' · ')+'*' : '';
+}
 function calShift(n){ calDate = new Date(calDate.getFullYear(), calDate.getMonth()+n, 1); renderCalendar(); }
 
 /* ---------------- payments ---------------- */
