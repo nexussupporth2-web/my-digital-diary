@@ -29,7 +29,13 @@ input,select,textarea{font-family:inherit; font-size:16px;}
 .hide{display:none !important;}
 
 /* ---------- Register ---------- */
-#registerScreen{min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;}
+#registerScreen{min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:24px 24px 16px;}
+#registerScreen .regBox{margin:auto 0;}
+.restoreBtn{width:100%; margin-top:12px; padding:13px; border:2px solid var(--line); border-radius:14px; background:var(--paper2);
+  color:var(--ink); font-size:16px; font-weight:600;}
+.credit{text-align:center; font-size:12px; line-height:1.55; color:var(--ink-soft); padding:22px 10px 6px;}
+.credit b{color:var(--ink); font-weight:700;}
+.credVer{font-weight:700; color:var(--accent); font-size:13px; margin-bottom:6px;}
 .regBox{width:100%; max-width:380px; text-align:center;}
 .regBox img{width:110px; height:110px;}
 .regBox h1{font-size:30px; font-weight:800; margin:16px 0 6px;}
@@ -56,9 +62,9 @@ input,select,textarea{font-family:inherit; font-size:16px;}
 .topbar .hello{color:var(--ink-soft); font-size:14px; margin-top:2px;}
 .topbar{display:flex; align-items:center; justify-content:space-between; gap:10px;}
 .topText{min-width:0;}
-.verBox{flex-shrink:0; text-align:center; border:1px solid var(--line); border-radius:10px; background:var(--paper);
-  padding:5px 10px; font-size:11px; line-height:1.35; color:var(--ink-soft);}
-.verBox b{color:var(--accent); font-size:13px;}
+.syncBtn{flex-shrink:0; border:1px solid var(--line); background:var(--paper); color:var(--ink); border-radius:10px;
+  padding:7px 12px; font-size:12px; font-weight:700; line-height:1.35; text-align:center; box-shadow:0 2px 6px rgba(0,0,0,.06);}
+.syncBtn:active{background:var(--accent); color:var(--accent-ink);}
 .page{padding:16px; max-width:640px; margin:0 auto;}
 .card{
   min-width:0; overflow:hidden;
@@ -100,6 +106,12 @@ nav.tabs{
 .dateLine{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:12px; flex-wrap:wrap;}
 .dateLine h2{font-size:22px; font-weight:800;}
 .todayLink{background:none; border:none; color:var(--accent); font-weight:700; font-size:15px; padding:4px 0; text-decoration:underline;}
+.fmtBar{display:flex; gap:6px; overflow-x:auto; padding:2px 0 8px; scrollbar-width:none;}
+.fmtBar::-webkit-scrollbar{display:none;}
+.fmtBar button{flex:1 0 38px; height:40px; border:1px solid var(--line); border-radius:10px; background:var(--paper2);
+  color:var(--ink); font-size:17px; padding:0 6px;}
+.fmtBar button:active{background:var(--accent); color:var(--accent-ink);}
+.fmtBar button.mono{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:14px;}
 #diaryText{
   width:100%; min-height:42vh; padding:16px; border:1px solid var(--line); border-radius:14px;
   background:#fff; color:var(--ink); font-size:17px; line-height:1.6; resize:vertical;
@@ -189,7 +201,13 @@ nav.tabs{
     <input type="tel" id="regMobile" placeholder="Mobile number" inputmode="numeric" maxlength="10" autocomplete="tel">
     <div class="regErr" id="regErr"></div>
     <button class="bigBtn" onclick="register()">Start</button>
+    <button class="restoreBtn" onclick="document.getElementById('restoreInput').click()">⤴️ Restore from backup</button>
+    <input type="file" id="restoreInput" accept=".json,application/json" class="hide" onchange="restoreBackup(this)">
   </div>
+  <footer class="credit">
+    <div class="credVer" id="regVersion"></div>
+    App created by -<br><b>Bakhsis Singh Dhaliwal</b><br>7888532858
+  </footer>
 </div>
 
 <!-- ============ APP ============ -->
@@ -199,7 +217,7 @@ nav.tabs{
       <h1>My Smart Diary</h1>
       <div class="hello" id="hello"></div>
     </div>
-    <div class="verBox">Version<br><b>V-1.7</b></div>
+    <button class="syncBtn" id="syncBtn" onclick="backupToDrive()">☁️ Sync<br>to Drive</button>
   </header>
 
   <!-- DIARY -->
@@ -207,6 +225,16 @@ nav.tabs{
     <div class="dateLine">
       <h2 id="diaryDateLabel"></h2>
       <button class="todayLink hide" id="todayLink" onclick="loadDiary(todayStr())">Go to today</button>
+    </div>
+    <div class="fmtBar" id="fmtBar">
+      <button data-w="*" title="Bold"><b>B</b></button>
+      <button data-w="_" title="Italic"><i>I</i></button>
+      <button data-w="~" title="Strikethrough"><s>S</s></button>
+      <button data-w="```" title="Monospace" class="mono">```</button>
+      <button data-w="`" title="Inline code" class="mono">`</button>
+      <button data-l="- " title="Bulleted list">•</button>
+      <button data-l="1. " title="Numbered list">1.</button>
+      <button data-l="> " title="Quote">❝</button>
     </div>
     <textarea id="diaryText" placeholder="Write about your day here…"></textarea>
     <div class="saved" id="savedState"></div>
@@ -286,6 +314,8 @@ nav.tabs{
     </div>
   </section>
 
+  <footer class="credit">App created by -<br><b>Bakhsis Singh Dhaliwal</b><br>7888532858</footer>
+
   <div id="greetPop" class="hide">
     <div class="greetCard">
       <div class="gEm" id="gEm"></div>
@@ -306,13 +336,18 @@ nav.tabs{
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
+const APP_VERSION = 'V-1.11';
+document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 const DB_PREFIX = 'smartDiary:';
 function dbGet(key, fallback){
   try{ const raw = localStorage.getItem(DB_PREFIX+key); return raw!==null ? JSON.parse(raw) : fallback; }
   catch(e){ return fallback; }
 }
 function dbSet(key, value){
-  try{ localStorage.setItem(DB_PREFIX+key, JSON.stringify(value)); return true; }
+  try{
+    localStorage.setItem(DB_PREFIX+key, JSON.stringify(value));
+    return true;
+  }
   catch(e){
     if(e && e.name==='QuotaExceededError') alert('Phone storage for this app is full. Please delete some photos or voice notes.');
     return false;
@@ -400,10 +435,72 @@ function loadDiary(ds){
   renderMedia();
 }
 function saveDiary(){
+  entry.updatedAt = new Date().toISOString();
   const ok = dbSet('diary:'+currentDate, entry);
   document.getElementById('savedState').textContent = ok ? 'Saved ✓' : 'Not saved';
 }
+/* ---- text tools (WhatsApp style) ---- */
+function fmtApply(ta, newVal, selStart, selEnd){
+  ta.value = newVal; ta.focus(); ta.setSelectionRange(selStart, selEnd);
+  ta.dispatchEvent(new Event('input'));
+}
+function fmtWrap(sym){
+  const ta = document.getElementById('diaryText');
+  const v = ta.value, a = ta.selectionStart, b = ta.selectionEnd, sel = v.slice(a,b);
+  if(sel && sel.startsWith(sym) && sel.endsWith(sym) && sel.length >= sym.length*2){      // already wrapped: unwrap
+    const inner = sel.slice(sym.length, sel.length-sym.length);
+    return fmtApply(ta, v.slice(0,a)+inner+v.slice(b), a, a+inner.length);
+  }
+  if(!sel) return fmtApply(ta, v.slice(0,a)+sym+sym+v.slice(b), a+sym.length, a+sym.length);
+  // keep spaces outside the symbols (WhatsApp needs *text* not * text *)
+  const lead = sel.match(/^\s*/)[0], trail = sel.match(/\s*$/)[0], core = sel.trim();
+  const out = lead+sym+core+sym+trail;
+  fmtApply(ta, v.slice(0,a)+out+v.slice(b), a+lead.length, a+lead.length+core.length+sym.length*2);
+}
+const LIST_RE = /^(\s*)(\d+\.\s|[-*•#>]\.?\s)/;
+function fmtLines(prefix){
+  const ta = document.getElementById('diaryText');
+  const v = ta.value, a = ta.selectionStart, b = ta.selectionEnd;
+  const start = v.lastIndexOf('\n', a-1) + 1;
+  let end = v.indexOf('\n', b); if(end < 0) end = v.length;
+  const lines = v.slice(start, end).split('\n');
+  const same = l => prefix==='1. ' ? /^\s*\d+\.\s/.test(l) : l.trimStart().startsWith(prefix);
+  const allHave = lines.every(same);
+  let n = 0;
+  const out = lines.map(l=>{
+    if(allHave) return l.replace(LIST_RE, '$1');                 // tap again = remove
+    const bare = l.replace(LIST_RE, '$1');
+    return (prefix==='1. ' ? (++n)+'. ' : prefix) + bare;
+  }).join('\n');
+  fmtApply(ta, v.slice(0,start)+out+v.slice(end), start+out.length, start+out.length);
+}
+document.getElementById('fmtBar').addEventListener('pointerdown', e=>{
+  const btn = e.target.closest('button'); if(!btn) return;
+  e.preventDefault();                       // keep the keyboard and selection in the text box
+  if(btn.dataset.w) fmtWrap(btn.dataset.w); else fmtLines(btn.dataset.l);
+});
+document.getElementById('fmtBar').addEventListener('click', e=>e.preventDefault());
+
+// Auto-continue lists: after Enter on "1. …" the next line starts with "2. ", "- " stays "- ", etc.
+// Enter on an empty list line ends the list.
+function autoContinue(ta){
+  const v = ta.value, pos = ta.selectionStart;
+  if(pos < 1 || v[pos-1] !== '\n' || ta.selectionEnd !== pos) return false;
+  const prevStart = v.lastIndexOf('\n', pos-2) + 1;
+  const prev = v.slice(prevStart, pos-1);
+  const m = prev.match(LIST_RE); if(!m) return false;
+  if(prev.trim() === m[2].trim()){                       // empty item: stop the list
+    ta.value = v.slice(0, prevStart) + v.slice(pos);
+    ta.setSelectionRange(prevStart, prevStart); return true;
+  }
+  const num = m[2].match(/^(\d+)\./);
+  const next = m[1] + (num ? (parseInt(num[1],10)+1)+'. ' : m[2]);
+  ta.value = v.slice(0,pos) + next + v.slice(pos);
+  ta.setSelectionRange(pos+next.length, pos+next.length); return true;
+}
+
 document.getElementById('diaryText').addEventListener('input', e=>{
+  if(e.inputType && e.inputType.startsWith('insert') && e.inputType!=='insertFromPaste') autoContinue(e.target);
   entry.notes = e.target.value;
   const nowIso = new Date().toISOString();
   if(!entry.notesFirstAt) entry.notesFirstAt = nowIso;
@@ -503,10 +600,11 @@ function voiceExt(mime){
   if(/wav/.test(mime)) return '.wav';
   return '.weba';
 }
-function diaryShareText(){
+function diaryShareText(){ return diaryBody(currentDate, entry) + signature(); }
+function diaryBody(ds, entry){
   const notes = (entry.notes||'').trim();
   const photos = entry.photos||[], voice = entry.voice||[];
-  let t = '📝 My Diary — '+niceDate(currentDate);
+  let t = '📝 My Diary — '+niceDate(ds);
   if(notes){
     t += '\n\n'+notes;
     if(entry.notesFirstAt){
@@ -519,7 +617,7 @@ function diaryShareText(){
     photos.forEach((x,i)=>{ t += '\n📷 Photo '+(i+1)+' — uploaded '+stampText(mAt(x)); });
     voice.forEach((x,i)=>{ t += '\n🎤 Voice note '+(i+1)+' — recorded '+stampText(mAt(x)); });
   }
-  return t + signature();
+  return t;
 }
 async function shareDiary(){
   const notes = (entry.notes||'').trim();
@@ -779,6 +877,7 @@ function takeSharedText(){
   if(!shared) return;
   const e = Object.assign(emptyEntry(), dbGet('diary:'+todayStr(), {}));
   e.notes = (e.notes ? e.notes+'\n\n' : '') + shared;
+  e.updatedAt = new Date().toISOString();
   dbSet('diary:'+todayStr(), e);
   history.replaceState(null, '', location.pathname);
 }
@@ -818,6 +917,64 @@ function showGreeting(){
   if(!html) html = '<div class="gNone">Nothing planned for today.<br>Have a great day! 😊</div>';
   document.getElementById('gBody').innerHTML = html;
   document.getElementById('greetPop').classList.remove('hide');
+}
+
+/* ================= BACKUP TO GOOGLE DRIVE (no keys) =================
+   "Sync to Drive" makes ONE file with your whole history (diary text, photos, voice notes,
+   payments, reminders, your name and number) and opens the phone's share menu.
+   Pick "Drive" and save it in your "My Smart Diary" folder.
+   On a new phone: registration page › "Restore from backup" › pick that file from Drive. */
+function backupStamp(){
+  const d = new Date();
+  return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+'.'+pad(d.getMinutes());
+}
+function buildBackup(){
+  const data = {};
+  for(let i=0;i<localStorage.length;i++){
+    const k = localStorage.key(i);
+    if(!k || !k.startsWith(DB_PREFIX)) continue;
+    const short = k.slice(DB_PREFIX.length);
+    if(/^(drive|driveToken)$/.test(short)) continue;
+    data[short] = localStorage.getItem(k);
+  }
+  return { app:'My Smart Diary', version:APP_VERSION, savedAt:new Date().toISOString(), data };
+}
+async function backupToDrive(){
+  if(saveTimer){ clearTimeout(saveTimer); saveDiary(); }           // include what you just typed
+  const json = JSON.stringify(buildBackup());
+  const name = 'My Smart Diary backup '+backupStamp()+'.json';
+  const file = new File([json], name, { type:'application/json' });
+  if(navigator.canShare && navigator.share && navigator.canShare({ files:[file] })){
+    try{
+      await navigator.share({ files:[file], title:'My Smart Diary backup' });
+      dbSet('lastBackup', new Date().toISOString());
+      return;
+    }catch(e){ if(e && e.name==='AbortError') return; }
+  }
+  // phones that cannot share files: download it instead (then upload to Drive yourself)
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(file); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+  dbSet('lastBackup', new Date().toISOString());
+  alert('Backup file saved to your Downloads. Open Google Drive and upload it into your "My Smart Diary" folder.');
+}
+function restoreBackup(input){
+  const f = input.files && input.files[0]; input.value = '';
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    let b;
+    try{ b = JSON.parse(r.result); }catch(e){ b = null; }
+    if(!b || b.app!=='My Smart Diary' || !b.data){ alert('This is not a My Smart Diary backup file.'); return; }
+    const days = Object.keys(b.data).filter(k=>k.startsWith('diary:')).length;
+    if(!confirm('Restore backup from '+stampText(b.savedAt)+'?\n'+days+' diary day(s) will be brought back.')) return;
+    try{
+      Object.keys(b.data).forEach(k=>{ localStorage.setItem(DB_PREFIX+k, b.data[k]); });
+    }catch(e){ alert('Phone storage is full, so the backup could not be fully restored.'); }
+    location.reload();
+  };
+  r.readAsText(f);
 }
 
 /* ---------------- start ---------------- */

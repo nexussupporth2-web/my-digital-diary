@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smart-diary-cache-v9';
+const CACHE_NAME = 'smart-diary-cache-v13';
 const ASSETS = [
   './',
   './index.html',
@@ -23,28 +23,25 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Pages: try the internet first (so new versions show up), fall back to the saved copy when offline.
-// Other files: use the saved copy first for speed.
+// Only the app's own files are kept for offline use.
+// App files: try the internet first (so updates show), use the saved copy when offline.
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  const isPage = event.request.mode === 'navigate';
-  if (isPage) {
-    event.respondWith(
-      fetch(event.request).then((resp) => {
-        const clone = resp.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', clone));
-        return resp;
-      }).catch(() => caches.match('./index.html').then((c) => c || caches.match('./')))
-    );
-    return;
-  }
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      return cached || fetch(event.request).then((resp) => {
+    fetch(req).then((resp) => {
+      if (resp && resp.ok) {
         const clone = resp.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-        return resp;
-      }).catch(() => cached);
-    })
+        const key = req.mode === 'navigate' ? './index.html' : req;
+        caches.open(CACHE_NAME).then((cache) => cache.put(key, clone));
+      }
+      return resp;
+    }).catch(() =>
+      caches.match(req.mode === 'navigate' ? './index.html' : req)
+        .then((c) => c || caches.match(req, { ignoreSearch: true }))
+        .then((c) => c || caches.match('./'))
+    )
   );
 });

@@ -1,4 +1,4 @@
-# My Smart Diary v1.7 (simple version)
+# My Smart Diary v1.11 (simple version)
 
 A simple personal diary for your phone. Data stays on your phone (in the browser) and the app installs to the home screen.
 
@@ -16,3 +16,16 @@ A simple personal diary for your phone. Data stays on your phone (in the browser
 1. Upload all files in this folder to the root of your repository (replace the old ones).
 2. Settings, then Pages: "Deploy from a branch", `main`, `/ (root)`, Save.
 3. Open `https://<your-username>.github.io/<repo-name>/` in Chrome on Android and choose Add to Home screen.
+
+- Every page shows "App created by - Bakhsis Singh Dhaliwal 7888532858" at the bottom; the registration page also shows the version.
+- To change the version number, edit APP_VERSION near the top of the script in index.html (shown on the registration page).
+
+## Text tools (v1.10)
+- Row of buttons above the diary box: Bold *text*, Italic _text_, Strike ~text~, Monospace ```text```, Code `text`, Bullet (- ), Numbered (1. ), Quote (> ).
+- Select text and tap a button to wrap it; tap again to remove. With nothing selected, the symbols are added and you type inside them.
+- Lists continue by themselves: after Enter, 1. becomes 2., and - , * , #. , *. , > repeat. Press Enter on an empty item to stop the list.
+
+## Backup to Google Drive (v1.11, no keys needed)
+- Tap "Sync to Drive" at the top right. One file with your whole history is made (text, photos, voice notes, payments, reminders, name and number).
+- In the share menu pick Drive, choose your "My Smart Diary" folder and Save.
+- New phone or after clearing Chrome: on the registration page tap "Restore from backup" and pick the latest backup file from Drive.
