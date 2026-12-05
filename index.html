@@ -158,6 +158,8 @@ nav.tabs{
 .calCell.today{border:2px solid var(--accent); font-weight:800;}
 .calCell.hasEntry::after{content:''; position:absolute; bottom:5px; width:6px; height:6px; border-radius:50%; background:var(--accent);}
 .calCell.calBlank{visibility:hidden;}
+.calCell.fest{background:#FBE3C2; color:#8A3B12; font-weight:700;}
+.calCell.bank::before{content:''; position:absolute; top:4px; right:4px; width:7px; height:7px; border-radius:2px; background:#2F6FB5;}
 .hint{color:var(--ink-soft); font-size:14px; margin-top:12px; text-align:center;}
 
 /* Forms & lists */
@@ -398,7 +400,7 @@ nav.tabs{
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-1.23';
+const APP_VERSION = 'V-1.24';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 const DB_PREFIX = 'smartDiary:';
@@ -944,12 +946,45 @@ function renderCalendar(){
   for(let d=1; d<=days; d++){
     const ds = fmtDate(new Date(calDate.getFullYear(), calDate.getMonth(), d));
     const cell = document.createElement('div');
-    cell.className = 'calCell'+(ds===todayStr()?' today':'')+(withEntries.has(ds)?' hasEntry':'');
+    const hol = HOLIDAYS[ds], dObj = new Date(calDate.getFullYear(), calDate.getMonth(), d);
+    const bank = (hol && hol.B) || isBankSaturday(dObj);
+    cell.className = 'calCell'+(ds===todayStr()?' today':'')+(withEntries.has(ds)?' hasEntry':'')+(hol?' fest':'')+(bank?' bank':'');
+    if(hol || bank) cell.title = (hol ? hol.F : '') + (bank ? (hol ? ' · ' : '') + 'Bank holiday' : '');
     cell.textContent = d;
     cell.onclick = ()=>{ loadDiary(ds); showTab('diary'); };
     grid.appendChild(cell);
   }
 }
+/* ---- 2027 festivals & holidays (Punjab) ----  F = festival / holiday, B = bank holiday */
+const HOLIDAYS = {
+  '2027-01-01':{F:'New Year\'s Day'}, '2027-01-13':{F:'Lohri'}, '2027-01-14':{F:'Makar Sankranti'},
+  '2027-01-15':{F:'Guru Gobind Singh Ji\'s Parkash Purab'}, '2027-01-26':{F:'Republic Day', B:1},
+  '2027-02-11':{F:'Basant Panchami'}, '2027-02-20':{F:'Guru Ravidas Jayanti'},
+  '2027-03-06':{F:'Maha Shivratri'}, '2027-03-10':{F:'Eid-ul-Fitr*', B:1}, '2027-03-21':{F:'Holika Dahan'},
+  '2027-03-22':{F:'Holi (Panchang date)'},
+  '2027-03-23':{F:'Holi (Punjab Govt) · Shaheedi Diwas – Bhagat Singh, Sukhdev & Rajguru · Hola Mohalla', B:1},
+  '2027-03-26':{F:'Good Friday', B:1},
+  '2027-04-08':{F:'Guru Nabha Dass Ji Jayanti'}, '2027-04-14':{F:'Vaisakhi · Dr. B.R. Ambedkar Jayanti', B:1},
+  '2027-04-15':{F:'Ram Navami', B:1}, '2027-04-19':{F:'Mahavir Jayanti'}, '2027-04-20':{F:'Hanuman Jayanti'},
+  '2027-05-01':{F:'Labour Day'}, '2027-05-08':{F:'Parshuram Jayanti'}, '2027-05-17':{F:'Eid-ul-Zuha (Bakrid)*', B:1},
+  '2027-05-20':{F:'Buddha Purnima'},
+  '2027-06-08':{F:'Shaheedi Diwas – Guru Arjan Dev Ji'}, '2027-06-14':{F:'Nirjala Ekadashi'}, '2027-06-18':{F:'Kabir Jayanti'},
+  '2027-07-18':{F:'Guru Purnima'}, '2027-07-31':{F:'Shaheedi Diwas – Shaheed Udham Singh'},
+  '2027-08-15':{F:'Independence Day', B:1}, '2027-08-17':{F:'Raksha Bandhan'}, '2027-08-25':{F:'Janmashtami'},
+  '2027-09-01':{F:'First Parkash Purab – Guru Granth Sahib Ji'}, '2027-09-04':{F:'Ganesh Chaturthi'},
+  '2027-09-14':{F:'Anant Chaturdashi'}, '2027-09-30':{F:'Maharaja Agrasen Jayanti · Sharad Navratri begins'},
+  '2027-10-02':{F:'Gandhi Jayanti', B:1}, '2027-10-09':{F:'Dussehra', B:1}, '2027-10-15':{F:'Maharishi Valmiki Jayanti'},
+  '2027-10-17':{F:'Guru Ram Das Ji\'s Parkash Purab'}, '2027-10-18':{F:'Karwa Chauth'}, '2027-10-27':{F:'Dhanteras'},
+  '2027-10-28':{F:'Chhoti Diwali'}, '2027-10-29':{F:'Diwali', B:1}, '2027-10-30':{F:'Govardhan Puja / Vishwakarma Day'},
+  '2027-10-31':{F:'Bhai Dooj · Guru Granth Sahib Ji\'s Gurgaddi Diwas'},
+  '2027-11-01':{F:'Punjab Day'}, '2027-11-04':{F:'Chhath Puja'}, '2027-11-10':{F:'Sant Namdev Jayanti'},
+  '2027-11-14':{F:'Guru Nanak Dev Ji\'s Parkash Purab', B:1}, '2027-11-16':{F:'Shaheedi Diwas – Kartar Singh Sarabha'},
+  '2027-12-03':{F:'Shaheedi Diwas – Guru Tegh Bahadur Ji'}, '2027-12-25':{F:'Christmas', B:1},
+  '2027-12-26':{F:'Shaheedi Sabha, Fatehgarh Sahib'}, '2027-12-27':{F:'Shaheedi Sabha, Fatehgarh Sahib'},
+  '2027-12-28':{F:'Shaheedi Sabha, Fatehgarh Sahib'}, '2027-12-29':{F:'Shaheedi Sabha, Fatehgarh Sahib'}
+};
+// banks are also closed on the 2nd and 4th Saturday of every month (2027)
+function isBankSaturday(d){ return d.getFullYear()===2027 && d.getDay()===6 && (Math.ceil(d.getDate()/7)===2 || Math.ceil(d.getDate()/7)===4); }
 function calShift(n){ calDate = new Date(calDate.getFullYear(), calDate.getMonth()+n, 1); renderCalendar(); }
 
 /* ---------------- payments ---------------- */
