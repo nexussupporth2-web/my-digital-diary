@@ -106,9 +106,12 @@ nav.tabs{
 .dateLine{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:12px; flex-wrap:wrap;}
 .dateLine h2{font-size:22px; font-weight:800;}
 .todayLink{background:none; border:none; color:var(--accent); font-weight:700; font-size:15px; padding:4px 0; text-decoration:underline;}
-.fmtBar{display:grid; grid-template-columns:repeat(8, minmax(0,1fr)); gap:5px; padding:2px 0 8px;}
+.editRow{display:flex; align-items:flex-start; gap:6px;}
+.editRow #diaryText{flex:1; min-width:0;}
+.fmtBar{display:grid; grid-template-columns:1fr; gap:5px; width:44px; flex-shrink:0; padding:0;
+  position:sticky; top:96px;}
 .fmtBar::-webkit-scrollbar{display:none;}
-.fmtBar button{min-width:0; height:40px; border:1px solid var(--line); border-radius:10px; background:var(--paper2);
+.fmtBar button{min-width:0; height:42px; border:1px solid var(--line); border-radius:10px; background:var(--paper2);
   color:var(--ink); font-size:16px; padding:0; overflow:hidden;}
 .fmtBar button:active{background:var(--accent); color:var(--accent-ink);}
 .fmtBar button.mono{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px; letter-spacing:-1px;}
@@ -124,6 +127,9 @@ nav.tabs{
 #diaryText.empty::before{content:attr(data-placeholder); color:#A39A86; position:absolute; left:16px; top:16px; pointer-events:none;}
 #diaryText code{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:15px; background:#F3EDE0; border-radius:4px; padding:0 3px;}
 #diaryText code.mono{background:#ECE4D2;}
+#selPop{position:fixed; z-index:90; left:8px; right:8px; max-width:520px; margin:0 auto; padding:6px; border-radius:14px;
+  background:var(--paper); border:1px solid var(--line); box-shadow:0 6px 20px rgba(0,0,0,.18);
+  display:grid; grid-template-columns:repeat(8, minmax(0,1fr)); gap:5px; width:auto;}
 #photoPop{position:fixed; inset:0; z-index:100; background:rgba(20,24,36,.55); display:flex; align-items:flex-end; justify-content:center; padding:16px;}
 #photoPop .greetCard{width:100%; max-width:480px;}
 #photoPop .btn{width:100%; margin-top:10px;}
@@ -242,6 +248,7 @@ nav.tabs{
       <h2 id="diaryDateLabel"></h2>
       <button class="todayLink hide" id="todayLink" onclick="loadDiary(todayStr())">Go to today</button>
     </div>
+    <div class="editRow">
     <div class="fmtBar" id="fmtBar">
       <button data-w="*" title="Bold"><b>B</b></button>
       <button data-w="_" title="Italic"><i>I</i></button>
@@ -253,6 +260,7 @@ nav.tabs{
       <button data-l="> " title="Quote">❝</button>
     </div>
     <div id="diaryText" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Write about your day here…"></div>
+    </div>
     <div class="saved" id="savedState"></div>
 
     <div class="row2">
@@ -385,7 +393,7 @@ nav.tabs{
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-1.15';
+const APP_VERSION = 'V-1.18';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 const DB_PREFIX = 'smartDiary:';
@@ -664,12 +672,41 @@ function fmtLines(prefix){
   const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
   onEditorChange();
 }
-document.getElementById('fmtBar').addEventListener('pointerdown', e=>{
+function fmtTap(e){
   const btn = e.target.closest('button'); if(!btn) return;
   e.preventDefault();                       // keep the keyboard and selection in the writing box
   if(btn.dataset.w) fmtWrap(btn.dataset.w); else fmtLines(btn.dataset.l);
-});
+  setTimeout(placeSelPop, 30);
+}
+document.getElementById('fmtBar').addEventListener('pointerdown', fmtTap);
 document.getElementById('fmtBar').addEventListener('click', e=>e.preventDefault());
+
+/* Format popup that appears just BELOW selected text
+   (Android puts its own Cut/Copy/Paste bar ABOVE the text, so they do not overlap). */
+const selPop = document.createElement('div');
+selPop.id = 'selPop'; selPop.className = 'fmtBar hide';
+selPop.innerHTML = document.getElementById('fmtBar').innerHTML;
+document.body.appendChild(selPop);
+selPop.addEventListener('pointerdown', fmtTap);
+selPop.addEventListener('click', e=>e.preventDefault());
+function placeSelPop(){
+  const r = edRange();
+  if(!r || r.collapsed || !r.toString().trim()){ selPop.classList.add('hide'); return; }
+  const rects = r.getClientRects();
+  const box = rects.length ? rects[rects.length-1] : r.getBoundingClientRect();
+  const vv = window.visualViewport;
+  const viewTop = vv ? vv.offsetTop : 0, viewH = vv ? vv.height : window.innerHeight;
+  selPop.classList.remove('hide');
+  const h = selPop.offsetHeight;
+  let top = box.bottom + 34;                              // leave room for Android's selection handles
+  top = Math.min(top, viewTop + viewH - h - 6);           // keep it above the keyboard
+  top = Math.max(top, viewTop + 6);
+  selPop.style.top = top + 'px';
+}
+let selPopTimer = null;
+document.addEventListener('selectionchange', ()=>{ clearTimeout(selPopTimer); selPopTimer = setTimeout(placeSelPop, 120); });
+window.addEventListener('scroll', ()=>{ if(!selPop.classList.contains('hide')) placeSelPop(); }, {passive:true});
+if(window.visualViewport) visualViewport.addEventListener('resize', ()=>{ if(!selPop.classList.contains('hide')) placeSelPop(); });
 
 /* Auto-continue lists: Enter on "1. …" starts the next line with "2. ", "- " stays "- ", etc.
    Enter on an empty list line ends the list. */
@@ -721,7 +758,7 @@ ED.addEventListener('paste', e=>{
   document.execCommand('insertText', false, t);
 });
 // when you leave the box, text typed by hand like *word* is shown in bold too
-ED.addEventListener('blur', ()=>{ setEditorText(edToMarkup()); });
+ED.addEventListener('blur', ()=>{ setEditorText(edToMarkup()); selPop.classList.add('hide'); });
 
 function onEditorChange(){
   updateEmpty();
