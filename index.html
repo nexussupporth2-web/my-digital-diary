@@ -398,7 +398,7 @@ nav.tabs{
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-1.21';
+const APP_VERSION = 'V-1.23';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 const DB_PREFIX = 'smartDiary:';
@@ -454,7 +454,7 @@ function register(){
 }
 document.getElementById('regMobile').addEventListener('input', e=>{ e.target.value = e.target.value.replace(/\D/g,'').slice(0,10); });
 
-function signature(){ return '\n\n— '+USER.name+' ('+USER.mobile+')'; }
+function signature(){ return '\n\n— Sent by - '+USER.name+' ('+USER.mobile+')'; }
 // Opens WhatsApp Business directly on Android (falls back to normal WhatsApp link if Business isn't installed).
 function openWhatsApp(text, phone){
   const webUrl = 'https://wa.me/'+(phone||'')+'?text='+encodeURIComponent(text);
@@ -1277,7 +1277,7 @@ function renderNotes(){
     <div class="item">
       <div class="top"><span class="name">${esc(n.heading)}</span><span class="tag plain">${esc(n.type)}</span></div>
       ${n.details?`<div class="details">${esc(n.details)}</div>`:''}
-      <div class="actions"><button onclick="editNote('${n.id}')">Edit</button><button onclick="deleteNote('${n.id}')">Delete</button></div>
+      <div class="actions"><button onclick="shareOneNote('${n.id}')">🟢 WhatsApp</button><button onclick="editNote('${n.id}')">Edit</button><button onclick="deleteNote('${n.id}')">Delete</button></div>
     </div>`).join('') : '<div class="empty">'+(notesAll().length ? 'No notes match these filters.' : 'No notes yet.')+'</div>';
 }
 function saveNote(){
@@ -1320,6 +1320,10 @@ function deleteNote(id){
   dbSet('notes', notesAll().filter(x=>x.id!==id));
   if(editingNoteId===id) cancelNoteEdit();
   renderNotes();
+}
+function shareOneNote(id){
+  const n = dbGet('notes', []).find(x=>x.id===id); if(!n) return;
+  openWhatsApp('*'+n.heading+'* — _'+n.type+'_'+(n.details?'\n'+n.details:'')+signature());
 }
 function shareNotes(){
   const list = filteredNotes();
