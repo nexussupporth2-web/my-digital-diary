@@ -106,12 +106,12 @@ nav.tabs{
 .dateLine{display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:12px; flex-wrap:wrap;}
 .dateLine h2{font-size:22px; font-weight:800;}
 .todayLink{background:none; border:none; color:var(--accent); font-weight:700; font-size:15px; padding:4px 0; text-decoration:underline;}
-.fmtBar{display:flex; gap:6px; overflow-x:auto; padding:2px 0 8px; scrollbar-width:none;}
+.fmtBar{display:grid; grid-template-columns:repeat(8, minmax(0,1fr)); gap:5px; padding:2px 0 8px;}
 .fmtBar::-webkit-scrollbar{display:none;}
-.fmtBar button{flex:1 0 38px; height:40px; border:1px solid var(--line); border-radius:10px; background:var(--paper2);
-  color:var(--ink); font-size:17px; padding:0 6px;}
+.fmtBar button{min-width:0; height:40px; border:1px solid var(--line); border-radius:10px; background:var(--paper2);
+  color:var(--ink); font-size:16px; padding:0; overflow:hidden;}
 .fmtBar button:active{background:var(--accent); color:var(--accent-ink);}
-.fmtBar button.mono{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:14px;}
+.fmtBar button.mono{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px; letter-spacing:-1px;}
 #diaryText{
   width:100%; min-height:42vh; padding:16px; border:1px solid var(--line); border-radius:14px;
   background:#fff; color:var(--ink); font-size:17px; line-height:1.6; resize:vertical;
@@ -210,7 +210,7 @@ nav.tabs{
     <div class="regErr" id="regErr"></div>
     <button class="bigBtn" onclick="register()">Start</button>
     <button class="restoreBtn" onclick="document.getElementById('restoreInput').click()">⤴️ Restore from backup</button>
-    <input type="file" id="restoreInput" accept=".json,application/json" class="hide" onchange="restoreBackup(this)">
+    <input type="file" id="restoreInput" accept=".txt,.json,text/plain,application/json" class="hide" onchange="restoreBackup(this)">
   </div>
   <footer class="credit">
     <div class="credVer" id="regVersion"></div>
@@ -367,7 +367,7 @@ nav.tabs{
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-1.13';
+const APP_VERSION = 'V-1.14';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 const DB_PREFIX = 'smartDiary:';
@@ -1057,8 +1057,8 @@ function buildBackup(){
 async function backupToDrive(){
   if(saveTimer){ clearTimeout(saveTimer); saveDiary(); }           // include what you just typed
   const json = JSON.stringify(buildBackup());
-  const name = 'My Smart Diary backup '+backupStamp()+'.json';
-  const file = new File([json], name, { type:'application/json' });
+  const name = 'My Smart Diary backup '+backupStamp()+'.txt';
+  const file = new File([json], name, { type:'text/plain' });
   if(navigator.canShare && navigator.share && navigator.canShare({ files:[file] })){
     try{
       await navigator.share({ files:[file], title:'My Smart Diary backup' });

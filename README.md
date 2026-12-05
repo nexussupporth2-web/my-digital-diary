@@ -1,4 +1,4 @@
-# My Smart Diary v1.13 (simple version)
+# My Smart Diary v1.14 (simple version)
 
 A simple personal diary for your phone. Data stays on your phone (in the browser) and the app installs to the home screen.
 
@@ -26,7 +26,7 @@ A simple personal diary for your phone. Data stays on your phone (in the browser
 - Lists continue by themselves: after Enter, 1. becomes 2., and - , * , #. , *. , > repeat. Press Enter on an empty item to stop the list.
 
 ## Backup to Google Drive (v1.11, no keys needed)
-- Tap the cloud button (Sync to Drive) at the top right. One file with your whole history is made (text, photos, voice notes, payments, reminders, name and number).
+- Tap the cloud button (Sync to Drive) at the top right. One .txt file with your whole history is made (text, photos, voice notes, payments, reminders, name and number).
 - In the share menu pick Drive, choose your "My Smart Diary" folder and Save.
 - New phone or after clearing Chrome: on the registration page tap "Restore from backup" and pick the latest backup file from Drive.
 
