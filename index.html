@@ -119,6 +119,14 @@ nav.tabs{
   background-attachment:local; background-position:0 14px;
 }
 #diaryText:focus{outline:none; border-color:var(--accent);}
+#diaryText{position:relative; overflow:auto; white-space:pre-wrap; word-break:break-word; -webkit-user-select:text; user-select:text;}
+#diaryText > div{margin:0;}
+#diaryText.empty::before{content:attr(data-placeholder); color:#A39A86; position:absolute; left:16px; top:16px; pointer-events:none;}
+#diaryText code{font-family:ui-monospace,Menlo,Consolas,monospace; font-size:15px; background:#F3EDE0; border-radius:4px; padding:0 3px;}
+#diaryText code.mono{background:#ECE4D2;}
+#photoPop{position:fixed; inset:0; z-index:100; background:rgba(20,24,36,.55); display:flex; align-items:flex-end; justify-content:center; padding:16px;}
+#photoPop .greetCard{width:100%; max-width:480px;}
+#photoPop .btn{width:100%; margin-top:10px;}
 .saved{font-size:13px; color:var(--ink-soft); text-align:right; margin:6px 2px 12px; min-height:18px;}
 .photos{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px;}
 .photo{position:relative;}
@@ -244,14 +252,15 @@ nav.tabs{
       <button data-l="1. " title="Numbered list">1.</button>
       <button data-l="> " title="Quote">❝</button>
     </div>
-    <textarea id="diaryText" placeholder="Write about your day here…"></textarea>
+    <div id="diaryText" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="Write about your day here…"></div>
     <div class="saved" id="savedState"></div>
 
     <div class="row2">
-      <button class="btn light" onclick="document.getElementById('photoInput').click()">📷 Photo</button>
+      <button class="btn light" onclick="document.getElementById('photoPop').classList.remove('hide')">📷 Photo</button>
       <button class="btn light" id="voiceBtn" onclick="toggleVoice()">🎤 Voice note</button>
     </div>
-    <input type="file" id="photoInput" accept="image/*" class="hide" onchange="addPhoto(this)">
+    <input type="file" id="photoInput" accept="image/*" multiple class="hide" onchange="addPhoto(this)">
+    <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hide" onchange="addPhoto(this)">
     <div class="photos" id="photoList"></div>
     <div id="voiceList"></div>
 
@@ -346,6 +355,15 @@ nav.tabs{
 
   <footer class="credit"><div class="credVer" id="appVersion"></div>App created by -<br><b>Bakhsis Singh Dhaliwal</b><br>7888532858</footer>
 
+  <div id="photoPop" class="hide" onclick="if(event.target===this)this.classList.add('hide')">
+    <div class="greetCard">
+      <h2>Add photo</h2>
+      <button class="btn" onclick="pickPhoto('cameraInput')">📸 Take photo with camera</button>
+      <button class="btn" onclick="pickPhoto('photoInput')">🖼️ Choose from gallery</button>
+      <button class="btn light" onclick="document.getElementById('photoPop').classList.add('hide')">Cancel</button>
+    </div>
+  </div>
+
   <div id="greetPop" class="hide">
     <div class="greetCard">
       <div class="gEm" id="gEm"></div>
@@ -367,7 +385,7 @@ nav.tabs{
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-1.14';
+const APP_VERSION = 'V-1.15';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 const DB_PREFIX = 'smartDiary:';
@@ -463,7 +481,7 @@ function loadDiary(ds){
   entry = Object.assign(emptyEntry(), dbGet('diary:'+ds, {}));
   document.getElementById('diaryDateLabel').textContent = ds===todayStr() ? 'Today · '+niceDate(ds) : niceDate(ds);
   document.getElementById('todayLink').classList.toggle('hide', ds===todayStr());
-  document.getElementById('diaryText').value = entry.notes || '';
+  setEditorText(entry.notes || '');
   document.getElementById('savedState').textContent = '';
   renderMedia();
 }
@@ -472,76 +490,249 @@ function saveDiary(){
   const ok = dbSet('diary:'+currentDate, entry);
   document.getElementById('savedState').textContent = ok ? 'Saved ✓' : 'Not saved';
 }
-/* ---- text tools (WhatsApp style) ---- */
-function fmtApply(ta, newVal, selStart, selEnd){
-  ta.value = newVal; ta.focus(); ta.setSelectionRange(selStart, selEnd);
-  ta.dispatchEvent(new Event('input'));
-}
-function fmtWrap(sym){
-  const ta = document.getElementById('diaryText');
-  const v = ta.value, a = ta.selectionStart, b = ta.selectionEnd, sel = v.slice(a,b);
-  if(sel && sel.startsWith(sym) && sel.endsWith(sym) && sel.length >= sym.length*2){      // already wrapped: unwrap
-    const inner = sel.slice(sym.length, sel.length-sym.length);
-    return fmtApply(ta, v.slice(0,a)+inner+v.slice(b), a, a+inner.length);
-  }
-  if(!sel) return fmtApply(ta, v.slice(0,a)+sym+sym+v.slice(b), a+sym.length, a+sym.length);
-  // keep spaces outside the symbols (WhatsApp needs *text* not * text *)
-  const lead = sel.match(/^\s*/)[0], trail = sel.match(/\s*$/)[0], core = sel.trim();
-  const out = lead+sym+core+sym+trail;
-  fmtApply(ta, v.slice(0,a)+out+v.slice(b), a+lead.length, a+lead.length+core.length+sym.length*2);
-}
+/* ---- text tools (WhatsApp style) ----
+   The writing box now SHOWS real bold / italic / strike / code.
+   Behind the scenes the text is still kept as WhatsApp text
+   (*bold* _italic_ ~strike~ ```mono``` `code`), so WhatsApp sharing works exactly as before. */
+const ED = document.getElementById('diaryText');
+try{ document.execCommand('defaultParagraphSeparator', false, 'div'); }catch(e){}
+try{ document.execCommand('styleWithCSS', false, false); }catch(e){}
 const LIST_RE = /^(\s*)(\d+\.\s|[-*•#>]\.?\s)/;
-function fmtLines(prefix){
-  const ta = document.getElementById('diaryText');
-  const v = ta.value, a = ta.selectionStart, b = ta.selectionEnd;
-  const start = v.lastIndexOf('\n', a-1) + 1;
-  let end = v.indexOf('\n', b); if(end < 0) end = v.length;
-  const lines = v.slice(start, end).split('\n');
-  const same = l => prefix==='1. ' ? /^\s*\d+\.\s/.test(l) : l.trimStart().startsWith(prefix);
-  const allHave = lines.every(same);
-  let n = 0;
-  const out = lines.map(l=>{
-    if(allHave) return l.replace(LIST_RE, '$1');                 // tap again = remove
-    const bare = l.replace(LIST_RE, '$1');
-    return (prefix==='1. ' ? (++n)+'. ' : prefix) + bare;
+const ZW = /​/g;
+
+/* WhatsApp text  ->  what the box shows */
+function escHtml(t){ return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function inlineToHtml(line){
+  const keep = [];
+  let t = escHtml(line);
+  t = t.replace(/```(.+?)```/g, (m,x)=>{ keep.push('<code class="mono">'+x+'</code>'); return '\u0000'+(keep.length-1)+'\u0000'; });
+  t = t.replace(/`([^`]+?)`/g, (m,x)=>{ keep.push('<code>'+x+'</code>'); return '\u0000'+(keep.length-1)+'\u0000'; });
+  const wrap = (sym, tag)=>{
+    const s = sym.replace(/[*~]/g,'\\$&');
+    const re = new RegExp('(^|[^\\w'+s+'])'+s+'(?=\\S)([^'+s+']*?\\S)'+s+'(?![\\w'+s+'])','g');
+    t = t.replace(re, '$1<'+tag+'>$2</'+tag+'>');
+  };
+  wrap('*','b'); wrap('_','i'); wrap('~','strike');
+  return t.replace(/\u0000(\d+)\u0000/g, (m,i)=>keep[+i]);
+}
+function setEditorText(text){
+  ED.innerHTML = (text||'').split('\n').map(l=>'<div>'+(l ? inlineToHtml(l) : '<br>')+'</div>').join('');
+  updateEmpty();
+}
+
+/* what the box shows  ->  WhatsApp text */
+const BLOCK = /^(DIV|P|LI|UL|OL|BLOCKQUOTE|H[1-6])$/;
+function wrapSym(inner, sym){
+  return inner.split('\n').map(line=>{
+    const core = line.trim();
+    if(!core.replace(ZW,'')) return line;
+    if(core.startsWith(sym) && core.endsWith(sym) && core.length > sym.length*2) return line;   // already wrapped
+    const lead = line.match(/^\s*/)[0], trail = line.match(/\s*$/)[0];
+    return lead+sym+core+sym+trail;      // WhatsApp needs *text* not * text *
   }).join('\n');
-  fmtApply(ta, v.slice(0,start)+out+v.slice(end), start+out.length, start+out.length);
+}
+function nodeToMarkup(n){
+  if(n.nodeType===3) return n.nodeValue.replace(ZW,'');
+  if(n.nodeType!==1) return '';
+  const tag = n.nodeName;
+  if(tag==='BR'){                                  // a <br> at the very end of a line is only a placeholder
+    let x = n, last = true;
+    while(x && x!==ED && !BLOCK.test(x.nodeName)){ if(x.nextSibling){ last = false; break; } x = x.parentNode; }
+    return last ? '' : '\n';
+  }
+  let inner = Array.from(n.childNodes).map(nodeToMarkup).join('');
+  const st = n.style || {};
+  if(tag==='CODE') inner = wrapSym(inner, n.classList.contains('mono') ? '```' : '`');
+  else {
+    if(/^(S|STRIKE|DEL)$/.test(tag) || /line-through/.test(st.textDecoration||'')) inner = wrapSym(inner,'~');
+    if(/^(I|EM)$/.test(tag) || st.fontStyle==='italic') inner = wrapSym(inner,'_');
+    if(/^(B|STRONG)$/.test(tag) || /bold|[6-9]00/.test(st.fontWeight||'')) inner = wrapSym(inner,'*');
+  }
+  if(BLOCK.test(tag)) inner = '\n'+inner;          // block inside a line = new line
+  return inner;
+}
+function edToMarkup(){
+  const lines = []; let run = null;
+  ED.childNodes.forEach(n=>{
+    if(n.nodeType===1 && BLOCK.test(n.nodeName)){
+      if(run!==null){ lines.push(run); run = null; }
+      lines.push(Array.from(n.childNodes).map(nodeToMarkup).join(''));
+    } else {
+      run = (run||'') + nodeToMarkup(n);
+    }
+  });
+  if(run!==null) lines.push(run);
+  const out = lines.join('\n');
+  return out.trim() ? out : '';
+}
+function updateEmpty(){ ED.classList.toggle('empty', !ED.textContent.replace(ZW,'').trim() && !ED.querySelector('img')); }
+
+/* ---- helpers for the cursor ---- */
+function edRange(){
+  const sel = getSelection(); if(!sel.rangeCount) return null;
+  const r = sel.getRangeAt(0);
+  return ED.contains(r.commonAncestorContainer) ? r : null;
+}
+function caretAt(node, offset){
+  const r = document.createRange(); r.setStart(node, offset); r.collapse(true);
+  const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+}
+function topOf(n, off){
+  if(n===ED) n = ED.childNodes[Math.min(off, ED.childNodes.length-1)];
+  while(n && n.parentNode!==ED) n = n.parentNode;
+  return n;
+}
+function selBlocks(){
+  let r = edRange(); if(!r) return [];
+  let a = topOf(r.startContainer, r.startOffset), b = topOf(r.endContainer, r.endOffset);
+  if(!a || !b || !BLOCK.test(a.nodeName) || !BLOCK.test(b.nodeName)){
+    try{ document.execCommand('formatBlock', false, 'div'); }catch(e){}
+    r = edRange(); if(!r) return [];
+    a = topOf(r.startContainer, r.startOffset); b = topOf(r.endContainer, r.endOffset);
+    if(!a || !b) return [];
+  }
+  const out = []; let n = a;
+  while(n){ if(n.nodeType===1) out.push(n); if(n===b) break; n = n.nextSibling; }
+  return out;
+}
+function deleteChars(block, start, count){
+  const w = document.createTreeWalker(block, NodeFilter.SHOW_TEXT); let t, pos = 0;
+  while(count > 0 && (t = w.nextNode())){
+    const len = t.nodeValue.length;
+    if(pos + len > start){
+      const from = Math.max(0, start-pos), take = Math.min(len-from, count);
+      t.nodeValue = t.nodeValue.slice(0,from) + t.nodeValue.slice(from+take);
+      count -= take; start += take;
+    }
+    pos += len;
+  }
+}
+function addPrefix(block, prefix){
+  if(block.firstChild && block.firstChild.nodeType===3) block.firstChild.nodeValue = prefix + block.firstChild.nodeValue;
+  else block.insertBefore(document.createTextNode(prefix), block.firstChild);
+}
+
+/* ---- buttons ---- */
+function fmtWrap(sym){
+  ED.focus();
+  if(sym==='*') document.execCommand('bold');
+  else if(sym==='_') document.execCommand('italic');
+  else if(sym==='~') document.execCommand('strikeThrough');
+  else codeWrap(sym==='```');
+  onEditorChange();
+}
+function codeWrap(mono){
+  const r = edRange(); if(!r) return;
+  let n = r.commonAncestorContainer; if(n.nodeType===3) n = n.parentNode;
+  const inCode = n.closest ? n.closest('code') : null;
+  if(inCode && ED.contains(inCode)){
+    if(r.collapsed){                                   // tap again while typing = step out of code
+      const after = document.createTextNode('​');
+      inCode.parentNode.insertBefore(after, inCode.nextSibling);
+      caretAt(after, 1);
+    } else {                                           // selected code = remove code style
+      const p = inCode.parentNode;
+      while(inCode.firstChild) p.insertBefore(inCode.firstChild, inCode);
+      p.removeChild(inCode);
+    }
+    return;
+  }
+  const c = document.createElement('code'); if(mono) c.className = 'mono';
+  if(r.collapsed){
+    c.textContent = '​'; r.insertNode(c); caretAt(c.firstChild, 1);
+  } else {
+    c.textContent = r.toString().replace(/\n+/g,' ');
+    r.deleteContents(); r.insertNode(c);
+    const s = document.createRange(); s.selectNodeContents(c);
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(s);
+  }
+}
+function fmtLines(prefix){
+  ED.focus();
+  const blocks = selBlocks(); if(!blocks.length) return;
+  const same = b => { const t = b.textContent.replace(ZW,''); return prefix==='1. ' ? /^\s*\d+\.\s/.test(t) : t.trimStart().startsWith(prefix); };
+  const allHave = blocks.every(same);
+  let n = 0;
+  blocks.forEach(b=>{
+    const m = b.textContent.replace(ZW,'').match(LIST_RE);
+    if(m) deleteChars(b, m[1].length, m[2].length);      // remove old list mark
+    if(!allHave) addPrefix(b, prefix==='1. ' ? (++n)+'. ' : prefix);
+  });
+  const last = blocks[blocks.length-1];
+  const r = document.createRange(); r.selectNodeContents(last); r.collapse(false);
+  if(last.lastChild && last.lastChild.nodeName==='BR') r.setStartBefore(last.lastChild), r.collapse(true);
+  const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+  onEditorChange();
 }
 document.getElementById('fmtBar').addEventListener('pointerdown', e=>{
   const btn = e.target.closest('button'); if(!btn) return;
-  e.preventDefault();                       // keep the keyboard and selection in the text box
+  e.preventDefault();                       // keep the keyboard and selection in the writing box
   if(btn.dataset.w) fmtWrap(btn.dataset.w); else fmtLines(btn.dataset.l);
 });
 document.getElementById('fmtBar').addEventListener('click', e=>e.preventDefault());
 
-// Auto-continue lists: after Enter on "1. …" the next line starts with "2. ", "- " stays "- ", etc.
-// Enter on an empty list line ends the list.
-function autoContinue(ta){
-  const v = ta.value, pos = ta.selectionStart;
-  if(pos < 1 || v[pos-1] !== '\n' || ta.selectionEnd !== pos) return false;
-  const prevStart = v.lastIndexOf('\n', pos-2) + 1;
-  const prev = v.slice(prevStart, pos-1);
-  const m = prev.match(LIST_RE); if(!m) return false;
-  if(prev.trim() === m[2].trim()){                       // empty item: stop the list
-    ta.value = v.slice(0, prevStart) + v.slice(pos);
-    ta.setSelectionRange(prevStart, prevStart); return true;
+/* Auto-continue lists: Enter on "1. …" starts the next line with "2. ", "- " stays "- ", etc.
+   Enter on an empty list line ends the list. */
+let pendingList = null;
+ED.addEventListener('beforeinput', e=>{
+  pendingList = null;
+  if(e.inputType!=='insertParagraph') return;
+  const blk = selBlocks()[0]; if(!blk) return;
+  const txt = blk.textContent.replace(ZW,'');
+  const m = txt.match(LIST_RE); if(!m) return;
+  if(txt.trim()===m[2].trim()){                         // empty item: stop the list
+    e.preventDefault();
+    blk.innerHTML = '<br>'; caretAt(blk, 0); onEditorChange(); return;
   }
   const num = m[2].match(/^(\d+)\./);
-  const next = m[1] + (num ? (parseInt(num[1],10)+1)+'. ' : m[2]);
-  ta.value = v.slice(0,pos) + next + v.slice(pos);
-  ta.setSelectionRange(pos+next.length, pos+next.length); return true;
-}
+  pendingList = m[1] + (num ? (parseInt(num[1],10)+1)+'. ' : m[2]);
+});
 
-document.getElementById('diaryText').addEventListener('input', e=>{
-  if(e.inputType && e.inputType.startsWith('insert') && e.inputType!=='insertFromPaste') autoContinue(e.target);
-  entry.notes = e.target.value;
+function dropEmptyCode(block){
+  if(!block || block.nodeType!==1) return;
+  block.querySelectorAll('code').forEach(c=>{
+    if(c.textContent.replace(ZW,'')) return;
+    while(c.firstChild){ const k = c.firstChild; if(k.nodeType===3) k.nodeValue = k.nodeValue.replace(ZW,''); c.parentNode.insertBefore(k, c); }
+    c.remove();
+  });
+  if(!block.firstChild) block.innerHTML = '<br>';
+}
+ED.addEventListener('input', e=>{
+  if(e.inputType==='insertParagraph'){            // new line: do not carry code style onto it
+    const blk = selBlocks()[0];
+    if(blk && blk.querySelector('code') && !blk.textContent.replace(ZW,'')){
+      dropEmptyCode(blk); dropEmptyCode(blk.previousSibling); caretAt(blk, 0);
+    }
+  }
+  if(pendingList && e.inputType==='insertParagraph'){
+    const blk = selBlocks()[0];
+    if(blk){
+      const t = document.createTextNode(pendingList);
+      blk.insertBefore(t, blk.firstChild); caretAt(t, pendingList.length);
+    }
+  }
+  pendingList = null;
+  onEditorChange();
+});
+// paste as plain text (keeps the box clean)
+ED.addEventListener('paste', e=>{
+  const t = (e.clipboardData || window.clipboardData).getData('text/plain');
+  e.preventDefault();
+  document.execCommand('insertText', false, t);
+});
+// when you leave the box, text typed by hand like *word* is shown in bold too
+ED.addEventListener('blur', ()=>{ setEditorText(edToMarkup()); });
+
+function onEditorChange(){
+  updateEmpty();
+  entry.notes = edToMarkup();
   const nowIso = new Date().toISOString();
   if(!entry.notesFirstAt) entry.notesFirstAt = nowIso;
   entry.notesAt = nowIso;
   document.getElementById('savedState').textContent = 'Saving…';
   clearTimeout(saveTimer);
   saveTimer = setTimeout(saveDiary, 600);
-});
+}
 
 function mSrc(x){ return typeof x==='string' ? x : (x && x.src) || ''; }
 function mAt(x){ return (x && typeof x==='object' && x.at) ? x.at : null; }
@@ -556,23 +747,28 @@ function renderMedia(){
   document.getElementById('voiceList').innerHTML = (entry.voice||[]).map(mSrc).map((src,i)=>
     `<div class="voice"><audio controls src="${src}"></audio><button class="xBtn" onclick="removeVoice(${i})" aria-label="Remove voice note">×</button></div>`).join('');
 }
+function pickPhoto(id){
+  document.getElementById('photoPop').classList.add('hide');
+  document.getElementById(id).click();
+}
 function addPhoto(input){
-  const file = input.files && input.files[0]; input.value='';
-  if(!file) return;
-  const reader = new FileReader();
-  reader.onload = ()=>{
-    const img = new Image();
-    img.onload = ()=>{
-      const scale = Math.min(1, 700/img.width);
-      const c = document.createElement('canvas');
-      c.width = Math.round(img.width*scale); c.height = Math.round(img.height*scale);
-      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-      entry.photos.push({ src:c.toDataURL('image/jpeg',0.7), at:new Date().toISOString() });
-      saveDiary(); renderMedia();
+  const files = Array.from(input.files||[]); input.value='';
+  files.forEach(file=>{
+    const reader = new FileReader();
+    reader.onload = ()=>{
+      const img = new Image();
+      img.onload = ()=>{
+        const scale = Math.min(1, 700/img.width);
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width*scale); c.height = Math.round(img.height*scale);
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        entry.photos.push({ src:c.toDataURL('image/jpeg',0.7), at:new Date().toISOString() });
+        saveDiary(); renderMedia();
+      };
+      img.src = reader.result;
     };
-    img.src = reader.result;
-  };
-  reader.readAsDataURL(file);
+    reader.readAsDataURL(file);
+  });
 }
 function removePhoto(i){ if(confirm('Remove this photo?')){ entry.photos.splice(i,1); saveDiary(); renderMedia(); } }
 function removeVoice(i){ if(confirm('Remove this voice note?')){ entry.voice.splice(i,1); saveDiary(); renderMedia(); } }
