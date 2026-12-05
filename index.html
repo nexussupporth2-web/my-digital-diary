@@ -167,6 +167,9 @@ nav.tabs{
   width:100%; padding:13px; border:1px solid var(--line); border-radius:12px; background:var(--paper); color:var(--ink);
 }
 .field input:focus, .field select:focus{outline:none; border-color:var(--accent);}
+#pNotes, #rNotes{width:100%; padding:13px; border:1px solid var(--line); border-radius:12px; background:var(--paper); color:var(--ink); resize:vertical; line-height:1.45;}
+#pNotes:focus, #rNotes:focus{outline:none; border-color:var(--accent);}
+.item .meta.multi, .gRow .gMeta{white-space:pre-wrap; word-break:break-word;}
 .filterRow{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:14px;}
 .filterRow button{border:1px solid var(--line); background:var(--paper2); border-radius:12px; padding:11px; font-size:15px; font-weight:600; color:var(--ink);}
 .filterRow button.on{background:var(--accent); color:var(--accent-ink); border-color:var(--accent);}
@@ -303,7 +306,7 @@ nav.tabs{
       <div class="field"><label>Mobile</label><input type="tel" id="pMobile" inputmode="tel" placeholder="98765 43210"></div>
       <div class="field"><label>Amount (₹)</label><input type="text" id="pAmount" inputmode="decimal" placeholder="₹"></div>
       <div class="field"><label>Due date</label><input type="date" id="pDue"></div>
-      <div class="field"><label>Notes</label><input type="text" id="pNotes"></div>
+      <div class="field"><label>Notes</label><textarea id="pNotes" rows="3"></textarea></div>
       <button class="btn" style="width:100%;" id="pSaveBtn" onclick="addPayment()">Add payment</button>
       <button class="todayLink hide" id="pCancelBtn" style="display:block; margin:10px auto 0;" onclick="cancelPaymentEdit()">Cancel editing</button>
     </div>
@@ -331,7 +334,7 @@ nav.tabs{
       </div>
       <div class="field"><label>Date</label><input type="date" id="rDate"></div>
       <div class="field"><label>Time</label><input type="time" id="rTime"></div>
-      <div class="field"><label>Notes</label><input type="text" id="rNotes"></div>
+      <div class="field"><label>Notes</label><textarea id="rNotes" rows="3"></textarea></div>
       <button class="btn" style="width:100%;" id="rSaveBtn" onclick="addReminder()">Add reminder</button>
       <button class="todayLink hide" id="rCancelBtn" style="display:block; margin:10px auto 0;" onclick="cancelReminderEdit()">Cancel editing</button>
     </div>
@@ -395,7 +398,7 @@ nav.tabs{
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-1.20';
+const APP_VERSION = 'V-1.21';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 const DB_PREFIX = 'smartDiary:';
@@ -981,7 +984,7 @@ function paymentCard(p){
   return `<div class="item ${overdue?'overdue':''}">
     <div class="top"><span class="name">${esc(p.name)}</span><span class="tag ${p.status==='Paid'?'paid':'unpaid'}">${p.status}</span></div>
     <div class="meta">${p.amount?('₹'+esc(p.amount)+' · '):''}${p.dueDate?('Due '+niceDate(p.dueDate)):'No due date'}${overdue?' · OVERDUE':''}</div>
-    ${p.notes?`<div class="meta">${esc(p.notes)}</div>`:''}
+    ${p.notes?`<div class="meta multi">${esc(p.notes)}</div>`:''}
     <div class="actions">
       ${phone?`<a href="tel:+${phone}">📞 Call</a><button onclick="whatsappPayee('${p.id}')">🟢 WhatsApp</button>`:''}
       <button onclick="editPayment('${p.id}')">Edit</button>
@@ -1120,7 +1123,7 @@ function renderReminders(){
     <div class="item">
       <div class="top"><span class="name">${esc(r.title)}</span><span class="tag plain">${esc(r.type||'')}</span></div>
       <div class="meta">${r.date?niceDate(r.date):'No date'} ${niceTime(r.time)}</div>
-      ${r.notes?`<div class="meta">${esc(r.notes)}</div>`:''}
+      ${r.notes?`<div class="meta multi">${esc(r.notes)}</div>`:''}
       <div class="actions"><button onclick="editReminder('${r.id}')">Edit</button><button onclick="deleteReminder('${r.id}')">Delete</button></div>
     </div>`).join('') : '<div class="empty">No reminders yet.</div>';
 }
@@ -1154,7 +1157,7 @@ function deleteReminder(id){
 function shareReminders(){
   const list = sortedReminders().filter(r=>!r.date || r.date>=todayStr());
   if(!list.length){ alert('No upcoming reminders to share.'); return; }
-  const lines = list.map((r,i)=>(i+1)+'. '+r.title+(r.date?' — '+niceDate(r.date):'')+(r.time?' '+niceTime(r.time):'')+(r.notes?' ('+r.notes+')':''));
+  const lines = list.map((r,i)=>(i+1)+'. '+r.title+(r.date?' — '+niceDate(r.date):'')+(r.time?' '+niceTime(r.time):'')+(r.notes?'\n   '+r.notes.replace(/\n/g,'\n   '):''));
   openWhatsApp('⏰ My reminders\n\n'+lines.join('\n')+signature());
 }
 /* ---------------- repeating reminders ---------------- */
