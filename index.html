@@ -159,6 +159,8 @@ nav.tabs{
 .calCell.hasEntry::after{content:''; position:absolute; bottom:5px; width:6px; height:6px; border-radius:50%; background:var(--accent);}
 .calCell.calBlank{visibility:hidden;}
 .calCell.fest{background:#FBE3C2; color:#8A3B12; font-weight:700;}
+.calCell.sun{color:#C62828; font-weight:700;}
+.dow.sun{color:#C62828;}
 .calCell.bank::before{content:''; position:absolute; top:4px; right:4px; width:7px; height:7px; border-radius:2px; background:#2F6FB5;}
 .hint{color:var(--ink-soft); font-size:14px; margin-top:12px; text-align:center;}
 
@@ -400,7 +402,7 @@ nav.tabs{
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-1.24';
+const APP_VERSION = 'V-1.26';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 const DB_PREFIX = 'smartDiary:';
@@ -939,7 +941,7 @@ function renderCalendar(){
   const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
   document.getElementById('calLabel').textContent = months[calDate.getMonth()]+' '+calDate.getFullYear();
   const grid = document.getElementById('calGrid'); grid.innerHTML='';
-  ['Su','Mo','Tu','We','Th','Fr','Sa'].forEach(d=>{ const el=document.createElement('div'); el.className='dow'; el.textContent=d; grid.appendChild(el); });
+  ['Su','Mo','Tu','We','Th','Fr','Sa'].forEach(d=>{ const el=document.createElement('div'); el.className='dow'+(d==='Su'?' sun':''); el.textContent=d; grid.appendChild(el); });
   const startDow = new Date(calDate.getFullYear(), calDate.getMonth(), 1).getDay();
   const days = new Date(calDate.getFullYear(), calDate.getMonth()+1, 0).getDate();
   for(let i=0;i<startDow;i++){ const e=document.createElement('div'); e.className='calCell calBlank'; grid.appendChild(e); }
@@ -948,7 +950,7 @@ function renderCalendar(){
     const cell = document.createElement('div');
     const hol = HOLIDAYS[ds], dObj = new Date(calDate.getFullYear(), calDate.getMonth(), d);
     const bank = (hol && hol.B) || isBankSaturday(dObj);
-    cell.className = 'calCell'+(ds===todayStr()?' today':'')+(withEntries.has(ds)?' hasEntry':'')+(hol?' fest':'')+(bank?' bank':'');
+    cell.className = 'calCell'+(ds===todayStr()?' today':'')+(withEntries.has(ds)?' hasEntry':'')+(hol?' fest':'')+(bank?' bank':'')+(dObj.getDay()===0?' sun':'');
     if(hol || bank) cell.title = (hol ? hol.F : '') + (bank ? (hol ? ' · ' : '') + 'Bank holiday' : '');
     cell.textContent = d;
     cell.onclick = ()=>{ loadDiary(ds); showTab('diary'); };
@@ -983,8 +985,8 @@ const HOLIDAYS = {
   '2027-12-26':{F:'Shaheedi Sabha, Fatehgarh Sahib'}, '2027-12-27':{F:'Shaheedi Sabha, Fatehgarh Sahib'},
   '2027-12-28':{F:'Shaheedi Sabha, Fatehgarh Sahib'}, '2027-12-29':{F:'Shaheedi Sabha, Fatehgarh Sahib'}
 };
-// banks are also closed on the 2nd and 4th Saturday of every month (2027)
-function isBankSaturday(d){ return d.getFullYear()===2027 && d.getDay()===6 && (Math.ceil(d.getDate()/7)===2 || Math.ceil(d.getDate()/7)===4); }
+// banks are closed on the 2nd and 4th Saturday of every month (all years)
+function isBankSaturday(d){ return d.getDay()===6 && (Math.ceil(d.getDate()/7)===2 || Math.ceil(d.getDate()/7)===4); }
 function calShift(n){ calDate = new Date(calDate.getFullYear(), calDate.getMonth()+n, 1); renderCalendar(); }
 
 /* ---------------- payments ---------------- */
