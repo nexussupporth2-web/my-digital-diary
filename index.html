@@ -192,16 +192,9 @@ nav.tabs{
 #tab-notes textarea{width:100%; padding:13px; border:1px solid var(--line); border-radius:12px; background:var(--paper); color:var(--ink); resize:vertical;}
 #tab-notes textarea:focus{outline:none; border-color:var(--accent);}
 .nFilters{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px;}
-.nfRow{display:flex; gap:6px; min-width:0;}
-.nfRow select{flex:1; min-width:0; padding:11px 4px; border:1px solid var(--line); border-radius:12px; background:var(--paper2); color:var(--ink); font-size:14px;}
-.pencil{flex-shrink:0; width:38px; border:1px solid var(--line); border-radius:12px; background:var(--paper2); font-size:16px; padding:0;}
+.nFilters select{min-width:0; width:100%; padding:11px 8px; border:1px solid var(--line); border-radius:12px; background:var(--paper2); color:var(--ink); font-size:14px;}
 #fSearch{grid-column:1 / -1; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--paper2); color:var(--ink);}
 .item .details{margin-top:6px; font-size:15px; white-space:pre-wrap; word-break:break-word;}
-#listPop{position:fixed; inset:0; z-index:100; background:rgba(20,24,36,.55); display:flex; align-items:center; justify-content:center; padding:20px;}
-.lpRow{display:flex; align-items:center; gap:8px; background:var(--paper); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:6px;}
-.lpRow .lpName{flex:1; font-size:15px; text-align:left; background:none; border:none; color:var(--ink); padding:0; font-weight:600;}
-.lpRow .lpCount{font-size:12px; color:var(--ink-soft);}
-.lpRow .xBtn{position:static; background:var(--red);}
 </style>
 </head>
 <body>
@@ -341,14 +334,8 @@ nav.tabs{
       <button class="todayLink hide" id="nCancelBtn" style="display:block; margin:10px auto 0;" onclick="cancelNoteEdit()">Cancel editing</button>
     </div>
     <div class="nFilters">
-      <div class="nfRow">
-        <select id="fHeading" onchange="renderNotes()"></select>
-        <button class="pencil" onclick="openListEditor('heading')" aria-label="Edit headings">✏️</button>
-      </div>
-      <div class="nfRow">
-        <select id="fType" onchange="renderNotes()"></select>
-        <button class="pencil" onclick="openListEditor('type')" aria-label="Edit types">✏️</button>
-      </div>
+      <select id="fHeading" onchange="renderNotes()"></select>
+      <select id="fType" onchange="renderNotes()"></select>
       <input type="search" id="fSearch" placeholder="🔍 Search notes" oninput="renderNotes()">
     </div>
     <div id="noteList"></div>
@@ -358,16 +345,6 @@ nav.tabs{
   </section>
 
   <footer class="credit"><div class="credVer" id="appVersion"></div>App created by -<br><b>Bakhsis Singh Dhaliwal</b><br>7888532858</footer>
-
-  <div id="listPop" class="hide">
-    <div class="greetCard">
-      <h2 id="lpTitle" style="font-size:22px;"></h2>
-      <div class="gDate">Tap a name to rename it. Renaming changes it in all notes.</div>
-      <div id="lpBody"></div>
-      <button class="btn light" style="width:100%; margin-top:12px;" onclick="listAdd()" id="lpAddBtn"></button>
-      <button class="btn" onclick="closeListEditor()">Done</button>
-    </div>
-  </div>
 
   <div id="greetPop" class="hide">
     <div class="greetCard">
@@ -390,7 +367,7 @@ nav.tabs{
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-1.12';
+const APP_VERSION = 'V-1.13';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 const DB_PREFIX = 'smartDiary:';
@@ -980,12 +957,7 @@ let editingNoteId = null;
 function notesAll(){ return dbGet('notes', []); }
 function uniqSort(arr){ return Array.from(new Set(arr.map(x=>(x||'').trim()).filter(Boolean))).sort((a,b)=>a.localeCompare(b, 'en', {sensitivity:'base'})); }
 function listOf(kind){
-  const stored = dbGet(kind==='heading' ? 'noteHeadings' : 'noteTypes', []);
-  return uniqSort(stored.concat(notesAll().map(n=> kind==='heading' ? n.heading : n.type)));
-}
-function rememberInList(kind, value){
-  const key = kind==='heading' ? 'noteHeadings' : 'noteTypes';
-  const list = dbGet(key, []); if(value && !list.includes(value)){ list.push(value); dbSet(key, list); }
+  return uniqSort(notesAll().map(n=> kind==='heading' ? n.heading : n.type));
 }
 function fillNoteOptions(){
   const heads = listOf('heading'), types = listOf('type');
@@ -1028,7 +1000,6 @@ function saveNote(){
     notes.push({ id:uid(), heading, type, details, at:now, updatedAt:now });
   }
   dbSet('notes', notes);
-  rememberInList('heading', heading); rememberInList('type', type);
   cancelNoteEdit();
   renderNotes();
 }
@@ -1061,49 +1032,6 @@ function shareNotes(){
   if(!list.length){ alert('No notes to share.'); return; }
   const lines = list.map(n=>'*'+n.heading+'* — _'+n.type+'_'+(n.details?'\n'+n.details:'')).join('\n\n');
   openWhatsApp('🗒️ My Notes\n\n'+lines+signature());
-}
-
-/* edit the Heading / Type lists */
-let listKind = 'heading';
-function openListEditor(kind){
-  listKind = kind;
-  document.getElementById('lpTitle').textContent = kind==='heading' ? '✏️ Headings' : '✏️ Types';
-  document.getElementById('lpAddBtn').textContent = kind==='heading' ? '➕ Add heading' : '➕ Add type';
-  renderListEditor();
-  document.getElementById('listPop').classList.remove('hide');
-}
-function closeListEditor(){ document.getElementById('listPop').classList.add('hide'); renderNotes(); }
-function renderListEditor(){
-  const items = listOf(listKind), field = listKind==='heading' ? 'heading' : 'type';
-  const counts = {}; notesAll().forEach(n=>{ counts[n[field]] = (counts[n[field]]||0)+1; });
-  document.getElementById('lpBody').innerHTML = items.length ? items.map((it,i)=>`
-    <div class="lpRow"><button class="lpName" onclick="listRename(${i})">${esc(it)}</button>
-      <span class="lpCount">${counts[it]||0} note${(counts[it]||0)===1?'':'s'}</span>
-      <button class="xBtn" onclick="listDelete(${i})" aria-label="Delete">×</button></div>`).join('')
-    : '<div class="gNone">Nothing here yet.</div>';
-}
-function listAdd(){
-  const name = (prompt(listKind==='heading' ? 'New heading (e.g. party name):' : 'New type (e.g. Account number):')||'').trim();
-  if(!name) return;
-  rememberInList(listKind, name); renderListEditor();
-}
-function listRename(i){
-  const items = listOf(listKind), old = items[i]; if(old===undefined) return;
-  const name = (prompt('Rename "'+old+'" to:', old)||'').trim();
-  if(!name || name===old) return;
-  const key = listKind==='heading' ? 'noteHeadings' : 'noteTypes', field = listKind==='heading' ? 'heading' : 'type';
-  dbSet(key, dbGet(key, []).map(x=>x===old ? name : x).concat([name]).filter((x,j,a)=>a.indexOf(x)===j));
-  const notes = notesAll(); notes.forEach(n=>{ if(n[field]===old) n[field]=name; }); dbSet('notes', notes);
-  renderListEditor();
-}
-function listDelete(i){
-  const items = listOf(listKind), it = items[i]; if(it===undefined) return;
-  const field = listKind==='heading' ? 'heading' : 'type';
-  const used = notesAll().filter(n=>n[field]===it).length;
-  if(used){ alert('"'+it+'" is used by '+used+' note'+(used===1?'':'s')+'. Rename it, or change or delete those notes first.'); return; }
-  if(!confirm('Delete "'+it+'" from the list?')) return;
-  const key = listKind==='heading' ? 'noteHeadings' : 'noteTypes';
-  dbSet(key, dbGet(key, []).filter(x=>x!==it)); renderListEditor();
 }
 
 /* ================= BACKUP TO GOOGLE DRIVE (no keys) =================

@@ -1,4 +1,4 @@
-# My Smart Diary v1.12 (simple version)
+# My Smart Diary v1.13 (simple version)
 
 A simple personal diary for your phone. Data stays on your phone (in the browser) and the app installs to the home screen.
 
@@ -33,5 +33,5 @@ A simple personal diary for your phone. Data stays on your phone (in the browser
 ## Notes (v1.12)
 - Each note has a Heading (e.g. party name), a Type (e.g. account number) and Details.
 - Filters: Heading and Type dropdowns plus a search box (searches details too), like Excel filters.
-- Pick an existing Heading/Type or type a new one to add it. The pencil next to each filter adds, renames (updates all notes) or deletes names.
+- Pick an existing Heading/Type or type a new one to add it. The filter lists show only names used in your notes.
 - Green WhatsApp button shares the notes currently shown.
