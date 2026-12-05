@@ -181,7 +181,7 @@ nav.tabs{
 .tag.plain{background:var(--paper); color:var(--ink); border:1px solid var(--line);}
 .actions{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;}
 .actions a, .actions button{
-  flex:1; min-width:0; white-space:nowrap; text-align:center; text-decoration:none; border:1px solid var(--line); background:var(--paper);
+  flex:1 1 28%; min-width:0; white-space:nowrap; text-align:center; text-decoration:none; border:1px solid var(--line); background:var(--paper);
   border-radius:10px; padding:10px 4px; font-size:13px; font-weight:600; color:var(--ink);
 }
 .empty{text-align:center; color:var(--ink-soft); padding:26px 10px; font-size:15px;}
@@ -297,14 +297,15 @@ nav.tabs{
       <canvas id="expenseChart" width="600" height="200" style="width:100%; height:150px;"></canvas>
       <div id="topPayees" class="meta" style="font-size:14px; color:var(--ink-soft); margin-top:6px;"></div>
     </div>
-    <div class="card">
-      <h3>Add payment</h3>
+    <div class="card" id="pFormCard">
+      <h3 id="pFormTitle">Add payment</h3>
       <div class="field"><label>Name</label><input type="text" id="pName"></div>
       <div class="field"><label>Mobile</label><input type="tel" id="pMobile" inputmode="tel" placeholder="98765 43210"></div>
       <div class="field"><label>Amount (₹)</label><input type="text" id="pAmount" inputmode="decimal" placeholder="₹"></div>
       <div class="field"><label>Due date</label><input type="date" id="pDue"></div>
       <div class="field"><label>Notes</label><input type="text" id="pNotes"></div>
-      <button class="btn" style="width:100%;" onclick="addPayment()">Add payment</button>
+      <button class="btn" style="width:100%;" id="pSaveBtn" onclick="addPayment()">Add payment</button>
+      <button class="todayLink hide" id="pCancelBtn" style="display:block; margin:10px auto 0;" onclick="cancelPaymentEdit()">Cancel editing</button>
     </div>
     <div class="filterRow" id="paymentFilterRow">
       <button class="on" data-f="all">All</button>
@@ -320,7 +321,7 @@ nav.tabs{
   <!-- REMINDERS -->
   <section class="page hide" id="tab-reminders">
     <div class="card">
-      <h3>Add reminder</h3>
+      <h3 id="rFormTitle">Add reminder</h3>
       <div class="field"><label>Title</label><input type="text" id="rTitle"></div>
       <div class="field"><label>Type</label>
         <select id="rType">
@@ -331,7 +332,8 @@ nav.tabs{
       <div class="field"><label>Date</label><input type="date" id="rDate"></div>
       <div class="field"><label>Time</label><input type="time" id="rTime"></div>
       <div class="field"><label>Notes</label><input type="text" id="rNotes"></div>
-      <button class="btn" style="width:100%;" onclick="addReminder()">Add reminder</button>
+      <button class="btn" style="width:100%;" id="rSaveBtn" onclick="addReminder()">Add reminder</button>
+      <button class="todayLink hide" id="rCancelBtn" style="display:block; margin:10px auto 0;" onclick="cancelReminderEdit()">Cancel editing</button>
     </div>
     <div id="reminderList"></div>
     <div class="shareWrap">
@@ -393,7 +395,7 @@ nav.tabs{
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-1.18';
+const APP_VERSION = 'V-1.20';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 const DB_PREFIX = 'smartDiary:';
@@ -485,6 +487,7 @@ let saveTimer = null;
 function emptyEntry(){ return { title:'', notes:'', checklist:[], priority:'', tags:[], photos:[], docs:[], voice:[] }; }
 
 function loadDiary(ds){
+  if(saveTimer && entry){ clearTimeout(saveTimer); saveTimer = null; saveDiary(); }   // save the day you were on first
   currentDate = ds;
   entry = Object.assign(emptyEntry(), dbGet('diary:'+ds, {}));
   document.getElementById('diaryDateLabel').textContent = ds===todayStr() ? 'Today · '+niceDate(ds) : niceDate(ds);
@@ -958,16 +961,18 @@ function addPayment(){
   const name = document.getElementById('pName').value.trim();
   if(!name){ alert('Please enter a name.'); return; }
   const payments = dbGet('payments', []);
-  payments.push({
-    id:uid(), name,
+  const data = {
+    name,
     mobile: document.getElementById('pMobile').value.trim(),
     amount: document.getElementById('pAmount').value.trim(),
     dueDate: document.getElementById('pDue').value,
-    status:'Unpaid',
     notes: document.getElementById('pNotes').value.trim()
-  });
+  };
+  const old = editingPaymentId ? payments.find(x=>x.id===editingPaymentId) : null;
+  if(old) Object.assign(old, data);                       // Paid / Unpaid stays as it was
+  else payments.push(Object.assign({ id:uid(), status:'Unpaid' }, data));
   dbSet('payments', payments);
-  ['pName','pMobile','pAmount','pDue','pNotes'].forEach(id=>document.getElementById(id).value='');
+  cancelPaymentEdit();
   renderPayments();
 }
 function paymentCard(p){
@@ -979,6 +984,7 @@ function paymentCard(p){
     ${p.notes?`<div class="meta">${esc(p.notes)}</div>`:''}
     <div class="actions">
       ${phone?`<a href="tel:+${phone}">📞 Call</a><button onclick="whatsappPayee('${p.id}')">🟢 WhatsApp</button>`:''}
+      <button onclick="editPayment('${p.id}')">Edit</button>
       <button onclick="togglePaid('${p.id}')">Mark ${p.status==='Paid'?'Unpaid':'Paid'}</button>
       <button onclick="deletePayment('${p.id}')">Delete</button>
     </div>
@@ -1036,9 +1042,33 @@ function togglePaid(id){
   if(p) p.status = p.status==='Paid'?'Unpaid':'Paid';
   dbSet('payments',payments); renderPayments();
 }
+let editingPaymentId = null;
+function editPayment(id){
+  const p = dbGet('payments', []).find(x=>x.id===id); if(!p) return;
+  editingPaymentId = id;
+  document.getElementById('pName').value = p.name||'';
+  document.getElementById('pMobile').value = p.mobile||'';
+  document.getElementById('pAmount').value = p.amount||'';
+  document.getElementById('pDue').value = p.dueDate||'';
+  document.getElementById('pNotes').value = p.notes||'';
+  document.getElementById('pFormTitle').textContent = 'Edit payment';
+  document.getElementById('pSaveBtn').textContent = 'Save changes';
+  document.getElementById('pCancelBtn').classList.remove('hide');
+  const card = document.getElementById('pFormCard');
+  window.scrollTo({top: card.getBoundingClientRect().top + window.scrollY - 100, behavior:'smooth'});
+}
+function cancelPaymentEdit(){
+  editingPaymentId = null;
+  ['pName','pMobile','pAmount','pDue','pNotes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('pFormTitle').textContent = 'Add payment';
+  document.getElementById('pSaveBtn').textContent = 'Add payment';
+  document.getElementById('pCancelBtn').classList.add('hide');
+}
 function deletePayment(id){
   if(!confirm('Delete this payment?')) return;
-  dbSet('payments', dbGet('payments',[]).filter(x=>x.id!==id)); renderPayments();
+  dbSet('payments', dbGet('payments',[]).filter(x=>x.id!==id));
+  if(editingPaymentId===id) cancelPaymentEdit();
+  renderPayments();
 }
 function whatsappPayee(id){
   const p = dbGet('payments',[]).find(x=>x.id===id); if(!p) return;
@@ -1065,13 +1095,18 @@ function addReminder(){
   const title = document.getElementById('rTitle').value.trim();
   if(!title){ alert('Please enter a title.'); return; }
   const reminders = dbGet('reminders', []);
-  reminders.push({
-    id:uid(), title, type:document.getElementById('rType').value,
+  const data = {
+    title, type:document.getElementById('rType').value,
     date:document.getElementById('rDate').value, time:document.getElementById('rTime').value,
     notes:document.getElementById('rNotes').value.trim()
-  });
+  };
+  const old = editingReminderId ? reminders.find(x=>x.id===editingReminderId) : null;
+  if(old){
+    if(old.date!==data.date || old.time!==data.time || old.type!==data.type) delete old.notifiedOn;   // new time = alert again
+    Object.assign(old, data);
+  } else reminders.push(Object.assign({ id:uid() }, data));
   dbSet('reminders', reminders);
-  ['rTitle','rDate','rTime','rNotes'].forEach(id=>document.getElementById(id).value='');
+  cancelReminderEdit();
   renderReminders();
   // Ask once for permission to pop up alerts (no settings page needed)
   if('Notification' in window && Notification.permission==='default') Notification.requestPermission();
@@ -1086,12 +1121,35 @@ function renderReminders(){
       <div class="top"><span class="name">${esc(r.title)}</span><span class="tag plain">${esc(r.type||'')}</span></div>
       <div class="meta">${r.date?niceDate(r.date):'No date'} ${niceTime(r.time)}</div>
       ${r.notes?`<div class="meta">${esc(r.notes)}</div>`:''}
-      <div class="actions"><button onclick="deleteReminder('${r.id}')">Delete</button></div>
+      <div class="actions"><button onclick="editReminder('${r.id}')">Edit</button><button onclick="deleteReminder('${r.id}')">Delete</button></div>
     </div>`).join('') : '<div class="empty">No reminders yet.</div>';
+}
+let editingReminderId = null;
+function editReminder(id){
+  const r = dbGet('reminders', []).find(x=>x.id===id); if(!r) return;
+  editingReminderId = id;
+  document.getElementById('rTitle').value = r.title||'';
+  document.getElementById('rType').value = r.type||'Daily';
+  document.getElementById('rDate').value = r.date||'';
+  document.getElementById('rTime').value = r.time||'';
+  document.getElementById('rNotes').value = r.notes||'';
+  document.getElementById('rFormTitle').textContent = 'Edit reminder';
+  document.getElementById('rSaveBtn').textContent = 'Save changes';
+  document.getElementById('rCancelBtn').classList.remove('hide');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function cancelReminderEdit(){
+  editingReminderId = null;
+  ['rTitle','rDate','rTime','rNotes'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('rFormTitle').textContent = 'Add reminder';
+  document.getElementById('rSaveBtn').textContent = 'Add reminder';
+  document.getElementById('rCancelBtn').classList.add('hide');
 }
 function deleteReminder(id){
   if(!confirm('Delete this reminder?')) return;
-  dbSet('reminders', dbGet('reminders',[]).filter(x=>x.id!==id)); renderReminders();
+  dbSet('reminders', dbGet('reminders',[]).filter(x=>x.id!==id));
+  if(editingReminderId===id) cancelReminderEdit();
+  renderReminders();
 }
 function shareReminders(){
   const list = sortedReminders().filter(r=>!r.date || r.date>=todayStr());
