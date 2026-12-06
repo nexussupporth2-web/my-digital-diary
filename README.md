@@ -1,4 +1,4 @@
-# My Smart Diary v1.30 (simple version)
+# My Smart Diary v1.31 (simple version)
 
 A simple personal diary for your phone. Data stays on your phone (in the browser) and the app installs to the home screen.
 
@@ -28,6 +28,7 @@ Tap the ❓ button at the top right of the app (next to ☁️) to see this guid
 
 ### 🗒️ Notes
 - Save details like bank account numbers: Heading (party name), Type (e.g. account number) and Details.
+- The Heading is always written in BOLD CAPITAL letters, whatever you type.
 - Use the Heading / Type filters and the search box to find a note fast.
 - Each note has WhatsApp (send just that note), Edit and Delete.
 

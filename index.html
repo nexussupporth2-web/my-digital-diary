@@ -66,6 +66,8 @@ input,select,textarea{font-family:inherit; font-size:16px;}
   width:52px; height:52px; padding:0; font-size:28px; line-height:1; text-align:center; box-shadow:0 2px 6px rgba(0,0,0,.06);}
 .syncBtn:active{background:var(--accent); color:var(--accent-ink);}
 .topBtns{display:flex; gap:8px; flex-shrink:0;}
+#nHeading{text-transform:uppercase; font-weight:800;}
+#nHeading::placeholder{text-transform:none; font-weight:400;}
 #helpPop{position:fixed; inset:0; z-index:100; background:rgba(20,24,36,.55); display:flex; align-items:center; justify-content:center; padding:16px;}
 #helpPop .greetCard{max-width:480px; max-height:88vh;}
 .helpSec{margin-top:14px;}
@@ -434,6 +436,7 @@ nav.tabs{
 
       <div class="helpSec"><h4>🗒️ Notes</h4><ul>
         <li>Save details like bank account numbers: Heading (party name), Type (e.g. account number) and Details.</li>
+        <li>The Heading is always written in BOLD CAPITAL letters, whatever you type.</li>
         <li>Use the Heading / Type filters and the search box to find a note fast.</li>
         <li>Each note has WhatsApp (send just that note), Edit and Delete.</li>
       </ul></div>
@@ -462,7 +465,7 @@ nav.tabs{
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-1.30';
+const APP_VERSION = 'V-1.31';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 const DB_PREFIX = 'smartDiary:';
@@ -1355,8 +1358,18 @@ function showGreeting(){
 }
 
 /* ---------------- notes ---------------- */
+document.getElementById('nHeading').addEventListener('input', e=>{
+  const el = e.target, pos = el.selectionStart, up = el.value.toUpperCase();
+  if(up!==el.value){ el.value = up; try{ el.setSelectionRange(pos, pos); }catch(_){} }
+});
 let editingNoteId = null;
-function notesAll(){ return dbGet('notes', []); }
+function notesAll(){
+  const notes = dbGet('notes', []);
+  let changed = false;                                     // headings are always CAPITAL
+  notes.forEach(n=>{ const up = (n.heading||'').toUpperCase(); if(up!==n.heading){ n.heading = up; changed = true; } });
+  if(changed) dbSet('notes', notes);
+  return notes;
+}
 function uniqSort(arr){ return Array.from(new Set(arr.map(x=>(x||'').trim()).filter(Boolean))).sort((a,b)=>a.localeCompare(b, 'en', {sensitivity:'base'})); }
 function listOf(kind){
   return uniqSort(notesAll().map(n=> kind==='heading' ? n.heading : n.type));
@@ -1389,7 +1402,7 @@ function renderNotes(){
     </div>`).join('') : '<div class="empty">'+(notesAll().length ? 'No notes match these filters.' : 'No notes yet.')+'</div>';
 }
 function saveNote(){
-  const heading = document.getElementById('nHeading').value.trim();
+  const heading = document.getElementById('nHeading').value.trim().toUpperCase();
   const type = document.getElementById('nType').value.trim();
   const details = document.getElementById('nDetails').value.trim();
   if(!heading){ alert('Please enter a heading.'); return; }
