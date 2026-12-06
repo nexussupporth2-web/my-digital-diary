@@ -139,6 +139,14 @@ nav.tabs{
 #selPop{position:fixed; z-index:90; left:8px; right:8px; max-width:520px; margin:0 auto; padding:6px; border-radius:14px;
   background:var(--paper); border:1px solid var(--line); box-shadow:0 6px 20px rgba(0,0,0,.18);
   display:grid; grid-template-columns:repeat(8, minmax(0,1fr)); gap:5px; width:auto;}
+#backupPop, #restorePop{position:fixed; inset:0; z-index:100; background:rgba(20,24,36,.55); display:flex; align-items:flex-end; justify-content:center; padding:16px;}
+#backupPop .greetCard, #restorePop .greetCard{width:100%; max-width:480px;}
+#backupPop .btn, #restorePop .btn{width:100%; margin-top:10px;}
+.bkChoice{display:flex; align-items:center; gap:12px; padding:13px 14px; margin-top:8px; border:1.5px solid var(--line); border-radius:12px; background:var(--paper); font-size:16px; font-weight:600; color:var(--ink); cursor:pointer;}
+.bkChoice input{width:22px; height:22px; accent-color:var(--accent); flex-shrink:0;}
+.bkChoice small{display:block; font-weight:400; color:var(--ink-soft); font-size:13px;}
+.bkChoice:has(input:checked){border-color:var(--accent); background:#FBEDEA;}
+.popNote{color:var(--ink-soft); font-size:14px; margin:4px 0 2px; line-height:1.4;}
 #photoPop{position:fixed; inset:0; z-index:100; background:rgba(20,24,36,.55); display:flex; align-items:flex-end; justify-content:center; padding:16px;}
 #photoPop .greetCard{width:100%; max-width:480px;}
 #photoPop .btn{width:100%; margin-top:10px;}
@@ -240,7 +248,7 @@ nav.tabs{
     <div class="regErr" id="regErr"></div>
     <button class="bigBtn" onclick="register()">Start</button>
     <button class="restoreBtn" onclick="document.getElementById('restoreInput').click()">⤴️ Restore from backup</button>
-    <input type="file" id="restoreInput" accept=".txt,.json,text/plain,application/json" class="hide" onchange="restoreBackup(this)">
+    <input type="file" id="restoreInput" accept=".zip,.txt,.json,application/zip,application/x-zip-compressed,text/plain,application/json" class="hide" onchange="restoreBackup(this)">
   </div>
   <footer class="credit">
     <div class="credVer" id="regVersion"></div>
@@ -257,7 +265,7 @@ nav.tabs{
     </div>
     <div class="topBtns">
       <button class="syncBtn" onclick="document.getElementById('helpPop').classList.remove('hide')" aria-label="How to use" title="How to use">❓</button>
-      <button class="syncBtn" id="syncBtn" onclick="backupToDrive()" aria-label="Sync to Google Drive" title="Sync to Google Drive">☁️</button>
+      <button class="syncBtn" id="syncBtn" onclick="openBackupPop()" aria-label="Backup and restore" title="Backup and restore">☁️</button>
     </div>
   </header>
 
@@ -384,6 +392,32 @@ nav.tabs{
 
   <footer class="credit"><div class="credVer" id="appVersion"></div>App created by -<br><b>Bakhsis Singh Dhaliwal</b><br>7888532858</footer>
 
+  <div id="backupPop" class="hide" onclick="if(event.target===this)this.classList.add('hide')">
+    <div class="greetCard">
+      <h2>Backup &amp; restore</h2>
+      <div class="popNote">What should the backup include?</div>
+      <label class="bkChoice"><input type="radio" name="bkLevel" value="1"><span>1. Only text<small>Smallest file</small></span></label>
+      <label class="bkChoice"><input type="radio" name="bkLevel" value="2"><span>2. Text with images<small>Text + photos</small></span></label>
+      <label class="bkChoice"><input type="radio" name="bkLevel" value="3" checked><span>3. Text, images with voice notes<small>Everything (biggest file)</small></span></label>
+      <button class="btn" onclick="closePop('backupPop'); makeBackup()">📦 Make backup (zip file)</button>
+      <button class="btn" onclick="closePop('backupPop'); document.getElementById('appRestoreInput').click()">⤴️ Restore from backup</button>
+      <button class="btn light" onclick="closePop('backupPop')">Cancel</button>
+      <input type="file" id="appRestoreInput" accept=".zip,.txt,.json,application/zip,application/x-zip-compressed,text/plain,application/json" class="hide" onchange="pickRestoreFile(this)">
+    </div>
+  </div>
+
+  <div id="restorePop" class="hide" onclick="if(event.target===this)this.classList.add('hide')">
+    <div class="greetCard">
+      <h2>Restore backup</h2>
+      <div class="popNote" id="restoreInfo"></div>
+      <button class="btn" onclick="closePop('restorePop'); applyRestore('add')">➕ Add to my current data</button>
+      <div class="popNote">Keeps everything you have now and adds what is in the backup.</div>
+      <button class="btn" onclick="closePop('restorePop'); applyRestore('replace')">♻️ Replace my current data</button>
+      <div class="popNote">Your data on this phone becomes exactly the backup.</div>
+      <button class="btn light" onclick="closePop('restorePop')">Cancel</button>
+    </div>
+  </div>
+
   <div id="photoPop" class="hide" onclick="if(event.target===this)this.classList.add('hide')">
     <div class="greetCard">
       <h2>Add photo</h2>
@@ -446,7 +480,8 @@ nav.tabs{
       </ul></div>
 
       <div class="helpSec"><h4>☁️ Backup (top right)</h4><ul>
-        <li>Tap ☁️ to make one backup file of everything, then choose Drive in the share menu and save it.</li>
+        <li>Tap ☁️, choose what to include — 1. Only text, 2. Text with images, or 3. Text, images with voice notes — and tap “Make backup”. One zip file is saved in your phone's Downloads; send it on WhatsApp or upload it to Google Drive.</li>
+        <li>To bring data back: tap ☁️ › “Restore from backup”, pick the file, then choose “Add to my current data” or “Replace my current data”.</li>
         <li>New phone or after clearing Chrome: on the registration page tap “Restore from backup” and pick the latest backup file.</li>
       </ul></div>
 
@@ -465,7 +500,7 @@ nav.tabs{
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-1.31';
+const APP_VERSION = 'V-1.33';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 const DB_PREFIX = 'smartDiary:';
@@ -1473,42 +1508,177 @@ function buildBackup(){
   }
   return { app:'My Smart Diary', version:APP_VERSION, savedAt:new Date().toISOString(), data };
 }
-async function backupToDrive(){
-  if(saveTimer){ clearTimeout(saveTimer); saveDiary(); }           // include what you just typed
-  const json = JSON.stringify(buildBackup());
-  const name = 'My Smart Diary backup '+backupStamp()+'.txt';
-  const file = new File([json], name, { type:'text/plain' });
-  if(navigator.canShare && navigator.share && navigator.canShare({ files:[file] })){
+function openBackupPop(){
+  const lv = dbGet('backupLevel', 3), r = document.querySelector('input[name="bkLevel"][value="'+lv+'"]');
+  if(r) r.checked = true;
+  document.getElementById('backupPop').classList.remove('hide');
+}
+function closePop(id){ document.getElementById(id).classList.add('hide'); }
+/* level 1 = only text, 2 = text + images, 3 = text + images + voice notes */
+function stripMedia(b, level){
+  Object.keys(b.data).forEach(k=>{
+    if(!k.startsWith('diary:')) return;
     try{
-      await navigator.share({ files:[file], title:'My Smart Diary backup' });
-      dbSet('lastBackup', new Date().toISOString());
-      return;
-    }catch(e){ if(e && e.name==='AbortError') return; }
+      const e = JSON.parse(b.data[k]);
+      if(level<2) delete e.photos;
+      if(level<3) delete e.voice;
+      b.data[k] = JSON.stringify(e);
+    }catch(_){}
+  });
+  b.level = level; b.hasPhotos = level>=2; b.hasVoice = level>=3;
+  return b;
+}
+
+/* ---- tiny zip maker / reader (no internet, no library) ---- */
+const CRC_T = (()=>{ const t = new Uint32Array(256); for(let n=0;n<256;n++){ let c=n; for(let k=0;k<8;k++) c = c&1 ? 0xEDB88320^(c>>>1) : c>>>1; t[n]=c>>>0; } return t; })();
+function crc32(u8){ let c = 0xFFFFFFFF; for(let i=0;i<u8.length;i++) c = CRC_T[(c^u8[i])&255]^(c>>>8); return (c^0xFFFFFFFF)>>>0; }
+async function streamBytes(u8, stream){
+  const out = new Blob([u8]).stream().pipeThrough(stream);
+  return new Uint8Array(await new Response(out).arrayBuffer());
+}
+async function makeZip(fileName, text){
+  const data = new TextEncoder().encode(text), name = new TextEncoder().encode(fileName);
+  let comp = data, method = 0;
+  try{ if('CompressionStream' in window){ comp = await streamBytes(data, new CompressionStream('deflate-raw')); method = 8; } }catch(_){ comp = data; method = 0; }
+  const crc = crc32(data), d = new Date();
+  const time = (d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
+  const date = ((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  const loc = new DataView(new ArrayBuffer(30));
+  [[0,0x04034b50,4],[4,20,2],[6,0x0800,2],[8,method,2],[10,time,2],[12,date,2],[14,crc,4],[18,comp.length,4],[22,data.length,4],[26,name.length,2],[28,0,2]]
+    .forEach(([o,v,n])=> n===4 ? loc.setUint32(o,v,true) : loc.setUint16(o,v,true));
+  const cen = new DataView(new ArrayBuffer(46));
+  [[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x0800,2],[10,method,2],[12,time,2],[14,date,2],[16,crc,4],[20,comp.length,4],[24,data.length,4],[28,name.length,2],[30,0,2],[32,0,2],[34,0,2],[36,0,2],[38,0,4],[42,0,4]]
+    .forEach(([o,v,n])=> n===4 ? cen.setUint32(o,v,true) : cen.setUint16(o,v,true));
+  const cdOffset = 30+name.length+comp.length, cdSize = 46+name.length;
+  const end = new DataView(new ArrayBuffer(22));
+  [[0,0x06054b50,4],[4,0,2],[6,0,2],[8,1,2],[10,1,2],[12,cdSize,4],[16,cdOffset,4],[20,0,2]]
+    .forEach(([o,v,n])=> n===4 ? end.setUint32(o,v,true) : end.setUint16(o,v,true));
+  return new Blob([loc, name, comp, cen, name, end], { type:'application/zip' });
+}
+async function readZipText(buf){
+  const u8 = new Uint8Array(buf), dv = new DataView(buf);
+  let e = -1; for(let i=u8.length-22; i>=0 && i>=u8.length-70000; i--){ if(dv.getUint32(i,true)===0x06054b50){ e=i; break; } }
+  if(e<0) throw new Error('not a zip');
+  let p = dv.getUint32(e+16,true); const count = dv.getUint16(e+10,true);
+  for(let n=0;n<count;n++){
+    const method = dv.getUint16(p+10,true), csize = dv.getUint32(p+20,true), nlen = dv.getUint16(p+28,true),
+          xlen = dv.getUint16(p+30,true), clen = dv.getUint16(p+32,true), off = dv.getUint32(p+42,true);
+    const fname = new TextDecoder().decode(u8.subarray(p+46, p+46+nlen));
+    p += 46+nlen+xlen+clen;
+    if(!/\.(json|txt)$/i.test(fname)) continue;
+    const start = off+30+dv.getUint16(off+26,true)+dv.getUint16(off+28,true);
+    let raw = u8.subarray(start, start+csize);
+    if(method===8) raw = await streamBytes(raw, new DecompressionStream('deflate-raw'));
+    return new TextDecoder().decode(raw);
   }
-  // phones that cannot share files: download it instead (then upload to Drive yourself)
+  throw new Error('no backup inside');
+}
+async function readBackupFile(f){
+  const buf = await f.arrayBuffer(), u8 = new Uint8Array(buf);
+  const text = (u8[0]===0x50 && u8[1]===0x4B) ? await readZipText(buf) : new TextDecoder().decode(u8);   // zip starts with "PK"
+  const b = JSON.parse(text);
+  if(!b || b.app!=='My Smart Diary' || !b.data) throw new Error('not ours');
+  if(b.textOnly && !b.level){ b.level = 1; b.hasPhotos = false; b.hasVoice = false; }               // older text-only backups
+  if(!b.level){ b.level = 3; b.hasPhotos = true; b.hasVoice = true; }
+  return b;
+}
+
+async function makeBackup(){
+  const picked = document.querySelector('input[name="bkLevel"]:checked');
+  const level = picked ? +picked.value : 3;
+  dbSet('backupLevel', level);
+  if(saveTimer){ clearTimeout(saveTimer); saveDiary(); }           // include what you just typed
+  const b = stripMedia(buildBackup(), level);
+  const label = ['','text only','text and images','full'][level];
+  const base = 'My Smart Diary backup ('+label+') '+backupStamp();
+  let file;
+  try{ file = new File([await makeZip('My Smart Diary backup.json', JSON.stringify(b))], base+'.zip', { type:'application/zip' }); }
+  catch(e){ file = new File([JSON.stringify(b)], base+'.txt', { type:'text/plain' }); }   // very old phone: plain file
+  if(navigator.canShare && navigator.share && navigator.canShare({ files:[file] })){
+    try{ await navigator.share({ files:[file], title:'My Smart Diary backup' }); dbSet('lastBackup', new Date().toISOString()); return; }
+    catch(e){ if(e && e.name==='AbortError') return; }
+  }
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(file); a.download = name;
+  a.href = URL.createObjectURL(file); a.download = file.name;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
   dbSet('lastBackup', new Date().toISOString());
-  alert('Backup file saved to your Downloads. Open Google Drive and upload it into your "My Smart Diary" folder.');
+  alert('Backup saved in your phone\'s Downloads:\n'+file.name+'\n\nYou can send it on WhatsApp or upload it to Google Drive from there.');
 }
-function restoreBackup(input){
+function backupToDrive(){ document.getElementById('backupPop').classList.remove('hide'); }
+async function restoreBackup(input){
   const f = input.files && input.files[0]; input.value = '';
   if(!f) return;
-  const r = new FileReader();
-  r.onload = ()=>{
-    let b;
-    try{ b = JSON.parse(r.result); }catch(e){ b = null; }
-    if(!b || b.app!=='My Smart Diary' || !b.data){ alert('This is not a My Smart Diary backup file.'); return; }
-    const days = Object.keys(b.data).filter(k=>k.startsWith('diary:')).length;
-    if(!confirm('Restore backup from '+stampText(b.savedAt)+'?\n'+days+' diary day(s) will be brought back.')) return;
-    try{
-      Object.keys(b.data).forEach(k=>{ localStorage.setItem(DB_PREFIX+k, b.data[k]); });
-    }catch(e){ alert('Phone storage is full, so the backup could not be fully restored.'); }
-    location.reload();
-  };
-  r.readAsText(f);
+  let b; try{ b = await readBackupFile(f); }catch(e){ alert('This is not a My Smart Diary backup file.'); return; }
+  const days = Object.keys(b.data).filter(k=>k.startsWith('diary:')).length;
+  if(!confirm('Restore backup from '+stampText(b.savedAt)+'?\n'+days+' diary day(s) will be brought back.')) return;
+  try{ Object.keys(b.data).forEach(k=>{ localStorage.setItem(DB_PREFIX+k, b.data[k]); }); }
+  catch(e){ alert('Phone storage is full, so the backup could not be fully restored.'); }
+  location.reload();
+}
+
+/* ---- restore inside the app: add to current data, or replace it ---- */
+let pendingRestore = null;
+async function pickRestoreFile(input){
+  const f = input.files && input.files[0]; input.value = '';
+  if(!f) return;
+  let b; try{ b = await readBackupFile(f); }catch(e){ alert('This is not a My Smart Diary backup file.'); return; }
+  pendingRestore = b;
+  const days = Object.keys(b.data).filter(k=>k.startsWith('diary:')).length;
+  document.getElementById('restoreInfo').textContent = 'Backup from '+stampText(b.savedAt)+' · '+days+' diary day(s) · '+
+    ['','only text','text with images','text, images with voice notes'][b.level];
+  document.getElementById('restorePop').classList.remove('hide');
+}
+function mergeList(cur, add){                              // payments, reminders, notes: join by id
+  const have = new Set(cur.map(x=>x.id));
+  add.forEach(x=>{ if(!have.has(x.id)) cur.push(x); });
+  return cur;
+}
+function mergeDay(cur, add){
+  const out = Object.assign({}, add, cur);
+  const a = (cur.notes||'').trim(), b = (add.notes||'').trim();
+  out.notes = !a ? (add.notes||'') : (!b || a===b || a.includes(b)) ? cur.notes : cur.notes+'\n\n'+add.notes;
+  ['photos','voice'].forEach(f=>{
+    const list = (cur[f]||[]).slice(), seen = new Set(list.map(mSrc));
+    (add[f]||[]).forEach(x=>{ if(!seen.has(mSrc(x))) list.push(x); });
+    out[f] = list;
+  });
+  return out;
+}
+function applyRestore(mode){
+  const b = pendingRestore; pendingRestore = null; if(!b) return;
+  if(saveTimer){ clearTimeout(saveTimer); saveDiary(); }
+  try{
+    if(mode==='replace'){
+      if(!confirm('Replace ALL data on this phone with this backup?')) return;
+      const keepMedia = {};                                // a text-only backup keeps the photos you already have
+      if(!b.hasPhotos || !b.hasVoice) Object.keys(localStorage).forEach(k=>{
+        if(!k.startsWith(DB_PREFIX+'diary:')) return;
+        try{ const e = JSON.parse(localStorage.getItem(k)); keepMedia[k.slice(DB_PREFIX.length)] = { photos:e.photos||[], voice:e.voice||[] }; }catch(_){}
+      });
+      Object.keys(localStorage).filter(k=>k.startsWith(DB_PREFIX) && k!==DB_PREFIX+'user').forEach(k=>localStorage.removeItem(k));
+      Object.keys(b.data).forEach(k=>{
+        if(k==='user') return;                             // keep the name and number registered on this phone
+        let v = b.data[k];
+        if(keepMedia[k]){ try{ const e = JSON.parse(v);
+          if(!b.hasPhotos) e.photos = keepMedia[k].photos;
+          if(!b.hasVoice) e.voice = keepMedia[k].voice;
+          v = JSON.stringify(e); }catch(_){} }
+        localStorage.setItem(DB_PREFIX+k, v);
+      });
+    } else {
+      Object.keys(b.data).forEach(k=>{
+        const curRaw = localStorage.getItem(DB_PREFIX+k), addRaw = b.data[k];
+        if(curRaw===null){ if(k!=='user') localStorage.setItem(DB_PREFIX+k, addRaw); return; }
+        let cur, add; try{ cur = JSON.parse(curRaw); add = JSON.parse(addRaw); }catch(_){ return; }
+        if(k.startsWith('diary:')) localStorage.setItem(DB_PREFIX+k, JSON.stringify(mergeDay(cur, add)));
+        else if(Array.isArray(cur) && Array.isArray(add)) localStorage.setItem(DB_PREFIX+k, JSON.stringify(mergeList(cur, add)));
+        // anything else (your name, settings): keep what is on this phone
+      });
+    }
+  }catch(e){ alert('Phone storage is full, so the backup could not be fully restored.'); }
+  alert('Backup restored.');
+  location.reload();
 }
 
 /* ---------------- start ---------------- */
