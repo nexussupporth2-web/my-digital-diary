@@ -65,6 +65,13 @@ input,select,textarea{font-family:inherit; font-size:16px;}
 .syncBtn{flex-shrink:0; border:1px solid var(--line); background:var(--paper); color:var(--ink); border-radius:10px;
   width:52px; height:52px; padding:0; font-size:28px; line-height:1; text-align:center; box-shadow:0 2px 6px rgba(0,0,0,.06);}
 .syncBtn:active{background:var(--accent); color:var(--accent-ink);}
+.topBtns{display:flex; gap:8px; flex-shrink:0;}
+#helpPop{position:fixed; inset:0; z-index:100; background:rgba(20,24,36,.55); display:flex; align-items:center; justify-content:center; padding:16px;}
+#helpPop .greetCard{max-width:480px; max-height:88vh;}
+.helpSec{margin-top:14px;}
+.helpSec h4{margin:0 0 4px; font-size:16px; color:var(--accent);}
+.helpSec ul{margin:0; padding-left:20px;}
+.helpSec li{margin:3px 0; font-size:15px; line-height:1.45; color:var(--ink);}
 .page{padding:16px; max-width:640px; margin:0 auto;}
 .card{
   min-width:0; overflow:hidden;
@@ -246,7 +253,10 @@ nav.tabs{
       <h1>My Smart Diary</h1>
       <div class="hello" id="hello"></div>
     </div>
-    <button class="syncBtn" id="syncBtn" onclick="backupToDrive()" aria-label="Sync to Google Drive" title="Sync to Google Drive">☁️</button>
+    <div class="topBtns">
+      <button class="syncBtn" onclick="document.getElementById('helpPop').classList.remove('hide')" aria-label="How to use" title="How to use">❓</button>
+      <button class="syncBtn" id="syncBtn" onclick="backupToDrive()" aria-label="Sync to Google Drive" title="Sync to Google Drive">☁️</button>
+    </div>
   </header>
 
   <!-- DIARY -->
@@ -391,6 +401,56 @@ nav.tabs{
     </div>
   </div>
 
+  <div id="helpPop" class="hide" onclick="if(event.target===this)this.classList.add('hide')">
+    <div class="greetCard">
+      <div class="gEm">❓</div>
+      <h2>How to use</h2>
+      <div class="gDate">My Smart Diary — quick guide</div>
+
+      <div class="helpSec"><h4>📅 Calendar (home page)</h4><ul>
+        <li>Tap ‹ › to change the month. Tap any date to open that day's diary.</li>
+        <li>Orange box = festival / holiday. Small blue square = bank holiday (also every 2nd and 4th Saturday). Red = Sunday.</li>
+        <li>A small dot under a date means you wrote something that day.</li>
+      </ul></div>
+
+      <div class="helpSec"><h4>📝 Diary</h4><ul>
+        <li>Just type. It saves by itself ("Saved ✓").</li>
+        <li>To format: select words, then tap B (bold), I (italic), S (strike) or a code button. The buttons are on the left of the box and also pop up under selected text.</li>
+        <li>• and 1. start a list; press Enter on an empty item to stop it. “ adds a quote.</li>
+        <li>📷 Photo: take a photo with the camera or choose from the gallery. 🎤 Voice note: record your voice.</li>
+        <li>On a festival or bank-holiday date, the diary starts with that day's details.</li>
+      </ul></div>
+
+      <div class="helpSec"><h4>💰 Payments</h4><ul>
+        <li>Fill name, mobile, amount, due date, notes and tap Add payment.</li>
+        <li>Each payment has Call, WhatsApp, Edit, Mark Paid / Unpaid and Delete.</li>
+      </ul></div>
+
+      <div class="helpSec"><h4>⏰ Reminders</h4><ul>
+        <li>Fill title, type, date, time and notes and tap Add reminder.</li>
+        <li>Daily, Weekly, Monthly and Yearly repeat by themselves until you delete them. Custom rings once. Birthday and Anniversary come every year.</li>
+        <li>Each reminder has Edit and Delete.</li>
+      </ul></div>
+
+      <div class="helpSec"><h4>🗒️ Notes</h4><ul>
+        <li>Save details like bank account numbers: Heading (party name), Type (e.g. account number) and Details.</li>
+        <li>Use the Heading / Type filters and the search box to find a note fast.</li>
+        <li>Each note has WhatsApp (send just that note), Edit and Delete.</li>
+      </ul></div>
+
+      <div class="helpSec"><h4>🟢 Sharing on WhatsApp</h4><ul>
+        <li>The green button at the bottom of each page shares that page. Your name and number are added at the end ("Sent by - …").</li>
+      </ul></div>
+
+      <div class="helpSec"><h4>☁️ Backup (top right)</h4><ul>
+        <li>Tap ☁️ to make one backup file of everything, then choose Drive in the share menu and save it.</li>
+        <li>New phone or after clearing Chrome: on the registration page tap “Restore from backup” and pick the latest backup file.</li>
+      </ul></div>
+
+      <button class="btn" onclick="document.getElementById('helpPop').classList.add('hide')">Got it</button>
+    </div>
+  </div>
+
   <nav class="tabs" id="tabs">
     <button class="tabBtn active" data-tab="calendar"><span class="em">📅</span>Calendar</button>
     <button class="tabBtn" data-tab="diary"><span class="em">📝</span>Diary</button>
@@ -402,7 +462,7 @@ nav.tabs{
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-1.29';
+const APP_VERSION = 'V-1.30';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 const DB_PREFIX = 'smartDiary:';
