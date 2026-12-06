@@ -250,7 +250,7 @@ nav.tabs{
   </header>
 
   <!-- DIARY -->
-  <section class="page" id="tab-diary">
+  <section class="page hide" id="tab-diary">
     <div class="dateLine">
       <h2 id="diaryDateLabel"></h2>
       <button class="todayLink hide" id="todayLink" onclick="loadDiary(todayStr())">Go to today</button>
@@ -285,7 +285,7 @@ nav.tabs{
   </section>
 
   <!-- CALENDAR -->
-  <section class="page hide" id="tab-calendar">
+  <section class="page" id="tab-calendar">
     <div class="card">
       <div class="calHead">
         <button onclick="calShift(-1)" aria-label="Previous month">‹</button>
@@ -392,8 +392,8 @@ nav.tabs{
   </div>
 
   <nav class="tabs" id="tabs">
-    <button class="tabBtn active" data-tab="diary"><span class="em">📝</span>Diary</button>
-    <button class="tabBtn" data-tab="calendar"><span class="em">📅</span>Calendar</button>
+    <button class="tabBtn active" data-tab="calendar"><span class="em">📅</span>Calendar</button>
+    <button class="tabBtn" data-tab="diary"><span class="em">📝</span>Diary</button>
     <button class="tabBtn" data-tab="payments"><span class="em">💰</span>Payments</button>
     <button class="tabBtn" data-tab="reminders"><span class="em">⏰</span>Reminders</button>
     <button class="tabBtn" data-tab="notes"><span class="em">🗒️</span>Notes</button>
@@ -402,7 +402,7 @@ nav.tabs{
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-1.27';
+const APP_VERSION = 'V-1.29';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 const DB_PREFIX = 'smartDiary:';
@@ -1248,12 +1248,13 @@ function checkDueReminders(){
 function takeSharedText(){
   const q = new URLSearchParams(location.search);
   const shared = [q.get('title'), q.get('text'), q.get('url')].filter(Boolean).join('\n').trim();
-  if(!shared) return;
+  if(!shared) return false;
   const e = Object.assign(emptyEntry(), dbGet('diary:'+todayStr(), {}));
   e.notes = (e.notes ? e.notes+'\n\n' : '') + shared;
   e.updatedAt = new Date().toISOString();
   dbSet('diary:'+todayStr(), e);
   history.replaceState(null, '', location.pathname);
+  return true;
 }
 
 /* ---------------- greeting popup ---------------- */
@@ -1443,13 +1444,13 @@ function startApp(){
   document.getElementById('app').classList.remove('hide');
   document.getElementById('hello').textContent = 'Hello, '+USER.name+' 👋';
   loadDiary(todayStr());
-  showTab('diary');
+  showTab(cameWithSharedText ? 'diary' : 'calendar');      // home page = Calendar
   showGreeting();
   checkDueReminders();
   setInterval(checkDueReminders, 30000);
 }
 
-takeSharedText();
+const cameWithSharedText = takeSharedText();
 if(USER && USER.name && USER.mobile) startApp();
 else document.getElementById('registerScreen').classList.remove('hide');
 
