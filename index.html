@@ -364,7 +364,6 @@ nav.tabs{
     </div>
     <div id="reminderList"></div>
     <div class="shareWrap">
-      <button class="waBtn" onclick="shareReminders()">🟢 Share on WhatsApp</button>
     </div>
   </section>
 
@@ -476,7 +475,7 @@ nav.tabs{
       </ul></div>
 
       <div class="helpSec"><h4>🟢 Sharing on WhatsApp</h4><ul>
-        <li>The green button at the bottom of each page shares that page. Your name and number are added at the end ("Sent by - …").</li>
+        <li>The green button at the bottom of a page shares that page (Reminders share one at a time with each reminder's WhatsApp button). Your name and number are added at the end ("Sent by - …").</li>
       </ul></div>
 
       <div class="helpSec"><h4>☁️ Backup (top right)</h4><ul>
@@ -500,7 +499,7 @@ nav.tabs{
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-1.35';
+const APP_VERSION = 'V-1.36';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 const DB_PREFIX = 'smartDiary:';
@@ -1266,7 +1265,7 @@ function renderReminders(){
   const list = sortedReminders();
   document.getElementById('reminderList').innerHTML = list.length ? list.map(r=>`
     <div class="item">
-      <div class="top"><span class="name">${esc(r.title)}</span><span class="tag plain">${esc(r.type||'')}</span></div>
+      <div class="top"><span class="name">${esc(r.title)}</span></div>
       <div class="meta">${r.date?niceDate(r.date):'No date'} ${niceTime(r.time)}</div>
       ${r.notes?`<div class="meta multi">${esc(r.notes)}</div>`:''}
       <div class="actions"><button onclick="shareOneReminder('${r.id}')">🟢 WhatsApp</button><button onclick="editReminder('${r.id}')">Edit</button><button onclick="deleteReminder('${r.id}')">Delete</button></div>

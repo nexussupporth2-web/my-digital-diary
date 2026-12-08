@@ -1,4 +1,4 @@
-# My Smart Diary v1.35 (simple version)
+# My Smart Diary v1.36 (simple version)
 
 A simple personal diary for your phone. Data stays on your phone (in the browser) and the app installs to the home screen.
 
@@ -33,7 +33,7 @@ Tap the ❓ button at the top right of the app (next to ☁️) to see this guid
 - Each note has WhatsApp (send just that note), Edit and Delete.
 
 ### 🟢 Sharing on WhatsApp
-- The green button at the bottom of each page shares that page. Your name and number are added at the end ("Sent by - …").
+- The green button at the bottom of a page shares that page (Reminders share one at a time with each reminder's WhatsApp button). Your name and number are added at the end ("Sent by - …").
 
 ### ☁️ Backup (top right)
 - Tap ☁️, choose what to include — 1. Only text, 2. Text with images, or 3. Text, images with voice notes — and tap "Make backup". One zip file is saved in your phone's Downloads; send it on WhatsApp or upload it to Google Drive.
@@ -48,4 +48,4 @@ Tap the ❓ button at the top right of the app (next to ☁️) to see this guid
 - Calendar: tap any date to open that day's diary.
 - Payments, Reminders and Notes: add, edit, delete (payments can also be marked paid / unpaid).
 - Diary sharing sends the text with all photos and voice notes. Each photo has its upload time stamped on it, and the message lists when the text was written and when each file was added.
-- Every page has one green "Share on WhatsApp" button. Every shared message ends with "— Sent by - name (mobile number)".
+- Diary, Payments and Notes have one green "Share on WhatsApp" button; reminders are shared one at a time. Every shared message ends with "— Sent by - name (mobile number)".
