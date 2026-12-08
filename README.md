@@ -1,9 +1,9 @@
-# My Smart Diary v1.46 (simple version)
+# My Smart Diary v1.49 (simple version)
 
 A simple personal diary for your phone. Data stays on your phone (in the browser) and the app installs to the home screen.
 
 ## How to use
-Tap the ❓ button at the top right of the app (next to ☁️) to see this guide inside the app at any time.
+Tap the blue ? help icon at the top right of the app (next to the Drive icon) to see this guide inside the app at any time.
 
 ### 📅 Calendar (home page)
 - Tap ‹ › to change the month. Tap any date to open that day's diary.
@@ -35,9 +35,9 @@ Tap the ❓ button at the top right of the app (next to ☁️) to see this guid
 ### 🟢 Sharing on WhatsApp
 - In the Diary, the WhatsApp icon between the camera and mic shares that day with all photos and voice notes. Payments, Reminders and Notes are shared one at a time with each entry's WhatsApp icon. Your name and number are added at the end ("Sent by - …").
 
-### ☁️ Backup (top right)
-- Tap ☁️, choose what to include — 1. Only text, 2. Text with images, or 3. Text, images with voice notes — and tap "Make backup". One zip file is saved in your phone's Downloads; send it on WhatsApp or upload it to Google Drive.
-- To bring data back: tap ☁️ › "Restore from backup", pick the file, then choose "Add to my current data" or "Replace my current data".
+### Backup (Drive icon, top right)
+- Tap the Drive icon, choose what to include — 1. Only text, 2. Text with images, or 3. Text, images with voice notes — and tap "Make backup". One zip file is saved in your phone's Downloads; send it on WhatsApp or upload it to Google Drive.
+- To bring data back: tap the Drive icon › "Restore from backup", pick the file, then choose "Add to my current data" or "Replace my current data".
 - New phone or after clearing Chrome: on the registration page tap "Restore from backup" and pick the latest backup file.
 
 ## What's inside
