@@ -1,4 +1,4 @@
-# My Smart Diary v1.34 (simple version)
+# My Smart Diary v1.35 (simple version)
 
 A simple personal diary for your phone. Data stays on your phone (in the browser) and the app installs to the home screen.
 
@@ -24,7 +24,7 @@ Tap the ❓ button at the top right of the app (next to ☁️) to see this guid
 ### ⏰ Reminders
 - Fill title, type, date, time and notes and tap Add reminder.
 - Daily, Weekly, Monthly and Yearly repeat by themselves until you delete them. Custom rings once. Birthday and Anniversary come every year.
-- Each reminder has Edit and Delete.
+- Each reminder has WhatsApp (send just that reminder), Edit and Delete.
 
 ### 🗒️ Notes
 - Save details like bank account numbers: Heading (party name), Type (e.g. account number) and Details.

@@ -465,7 +465,7 @@ nav.tabs{
       <div class="helpSec"><h4>⏰ Reminders</h4><ul>
         <li>Fill title, type, date, time and notes and tap Add reminder.</li>
         <li>Daily, Weekly, Monthly and Yearly repeat by themselves until you delete them. Custom rings once. Birthday and Anniversary come every year.</li>
-        <li>Each reminder has Edit and Delete.</li>
+        <li>Each reminder has WhatsApp (send just that reminder), Edit and Delete.</li>
       </ul></div>
 
       <div class="helpSec"><h4>🗒️ Notes</h4><ul>
@@ -500,7 +500,7 @@ nav.tabs{
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-1.34';
+const APP_VERSION = 'V-1.35';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 const DB_PREFIX = 'smartDiary:';
@@ -1269,7 +1269,7 @@ function renderReminders(){
       <div class="top"><span class="name">${esc(r.title)}</span><span class="tag plain">${esc(r.type||'')}</span></div>
       <div class="meta">${r.date?niceDate(r.date):'No date'} ${niceTime(r.time)}</div>
       ${r.notes?`<div class="meta multi">${esc(r.notes)}</div>`:''}
-      <div class="actions"><button onclick="editReminder('${r.id}')">Edit</button><button onclick="deleteReminder('${r.id}')">Delete</button></div>
+      <div class="actions"><button onclick="shareOneReminder('${r.id}')">🟢 WhatsApp</button><button onclick="editReminder('${r.id}')">Edit</button><button onclick="deleteReminder('${r.id}')">Delete</button></div>
     </div>`).join('') : '<div class="empty">No reminders yet.</div>';
 }
 let editingReminderId = null;
@@ -1298,6 +1298,11 @@ function deleteReminder(id){
   dbSet('reminders', dbGet('reminders',[]).filter(x=>x.id!==id));
   if(editingReminderId===id) cancelReminderEdit();
   renderReminders();
+}
+function shareOneReminder(id){
+  const r = dbGet('reminders', []).find(x=>x.id===id); if(!r) return;
+  const when = (r.date ? niceDate(r.date) : '') + (r.time ? (r.date?' ':'')+niceTime(r.time) : '');
+  openWhatsApp('⏰ *'+r.title+'*'+(r.type?' — _'+r.type+'_':'')+(when?'\n📅 '+when:'')+(r.notes?'\n'+r.notes:'')+signature());
 }
 function shareReminders(){
   const list = sortedReminders().filter(r=>!r.date || r.date>=todayStr());
