@@ -203,8 +203,11 @@ nav.tabs{
 .waIcon:active{transform:scale(.94);}
 .actions{align-items:center;}
 .actions > button:not(.waIcon), .actions > a{flex:1 1 0; min-width:0; height:52px; display:flex; align-items:center; justify-content:center; padding:0 6px; white-space:nowrap;}
-.row3{display:grid; grid-template-columns:1fr auto 1fr; gap:10px; align-items:center;}
-.row3 .waIcon, .row3 button.waIcon{width:60px; height:60px; background-size:44px;}
+.row3{display:flex; justify-content:center; align-items:center; gap:34px; margin:6px 0;}
+.row3 .roundBtn, .row3 button.waIcon{flex:0 0 68px; width:68px; height:68px; border-radius:50%; padding:0; background-size:48px;}
+.row3 .roundBtn{display:flex; align-items:center; justify-content:center; font-size:30px; background:var(--paper); border:1.5px solid var(--line); color:var(--ink); box-shadow:none;}
+.row3 .roundBtn:active{transform:scale(.94);}
+.row3 .roundBtn.rec{background:#C62828; border-color:#C62828; color:#fff;}
 .topRight{display:flex; align-items:center; gap:8px; flex-shrink:0;}
 .callIcon{display:inline-flex; align-items:center; justify-content:center; width:40px; height:40px; border-radius:50%;
   background:#E3F4E8; border:1.5px solid #9FD3AE; font-size:19px; text-decoration:none; flex-shrink:0;}
@@ -302,9 +305,9 @@ nav.tabs{
     <div class="saved" id="savedState"></div>
 
     <div class="row3">
-      <button class="btn light" onclick="document.getElementById('photoPop').classList.remove('hide')">📷 Photo</button>
+      <button class="roundBtn" onclick="document.getElementById('photoPop').classList.remove('hide')" aria-label="Photo" title="Photo">📷</button>
       <button class="waIcon" onclick="shareDiary()" aria-label="Share on WhatsApp" title="Share on WhatsApp"></button>
-      <button class="btn light" id="voiceBtn" onclick="toggleVoice()">🎤 Voice note</button>
+      <button class="roundBtn" id="voiceBtn" onclick="toggleVoice()" aria-label="Voice note" title="Voice note">🎤</button>
     </div>
     <input type="file" id="photoInput" accept="image/*" multiple class="hide" onchange="addPhoto(this)">
     <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hide" onchange="addPhoto(this)">
@@ -462,13 +465,13 @@ nav.tabs{
         <li>Just type. It saves by itself ("Saved ✓").</li>
         <li>To format: select words, then tap B (bold), I (italic), S (strike) or a code button. The buttons are on the left of the box and also pop up under selected text.</li>
         <li>• and 1. start a list; press Enter on an empty item to stop it. “ adds a quote.</li>
-        <li>📷 Photo: take a photo with the camera or choose from the gallery. 🎤 Voice note: record your voice. The round WhatsApp icon between them shares the day.</li>
+        <li>Under the box are 3 round buttons: 📷 (take a photo or choose from the gallery), WhatsApp (share the day) and 🎤 (record a voice note; tap ⏹ to stop).</li>
         <li>On a festival or bank-holiday date, the diary starts with that day's details.</li>
       </ul></div>
 
       <div class="helpSec"><h4>💰 Payments</h4><ul>
         <li>Fill name, mobile, amount, due date, notes and tap Add payment.</li>
-        <li>Each payment has a round WhatsApp icon, Edit, Paid / Unpaid and Delete. While a payment is Unpaid and has a mobile number, a 📞 call button shows at the top right; it goes away once set to Paid.</li>
+        <li>Each payment has a round WhatsApp icon, Edit, Paid / Unpaid and Delete. While a payment is Unpaid, a 📞 call button shows at the top right (if no number is saved it asks for one first); it goes away once set to Paid.</li>
       </ul></div>
 
       <div class="helpSec"><h4>⏰ Reminders</h4><ul>
@@ -485,7 +488,7 @@ nav.tabs{
       </ul></div>
 
       <div class="helpSec"><h4>🟢 Sharing on WhatsApp</h4><ul>
-        <li>In the Diary, the round WhatsApp icon between Photo and Voice note shares that day with all photos and voice notes. Payments, Reminders and Notes are shared one at a time with each entry's WhatsApp icon. Your name and number are added at the end ("Sent by - …").</li>
+        <li>In the Diary, the round WhatsApp icon between 📷 and 🎤 shares that day with all photos and voice notes. Payments, Reminders and Notes are shared one at a time with each entry's WhatsApp icon. Your name and number are added at the end ("Sent by - …").</li>
       </ul></div>
 
       <div class="helpSec"><h4>☁️ Backup (top right)</h4><ul>
@@ -509,7 +512,7 @@ nav.tabs{
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-1.40';
+const APP_VERSION = 'V-1.41';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 const DB_PREFIX = 'smartDiary:';
@@ -939,14 +942,14 @@ async function toggleVoice(){
     recorder.ondataavailable = e=>{ if(e.data.size) chunks.push(e.data); };
     recorder.onstop = ()=>{
       stream.getTracks().forEach(t=>t.stop());
-      btn.textContent = '🎤 Voice note'; btn.classList.remove('rec'); btn.classList.add('light');
+      btn.textContent = '🎤'; btn.classList.remove('rec');
       const blob = new Blob(chunks, {type: recorder.mimeType || 'audio/webm'});
       const r = new FileReader();
       r.onload = ()=>{ entry.voice.push({ src:r.result, at:new Date().toISOString() }); saveDiary(); renderMedia(); };
       r.readAsDataURL(blob);
     };
     recorder.start();
-    btn.textContent = '⏹ Stop recording'; btn.classList.remove('light'); btn.classList.add('rec');
+    btn.textContent = '⏹'; btn.classList.add('rec');
   }catch(e){ alert('Please allow the microphone to record a voice note.'); }
 }
 
@@ -1136,7 +1139,7 @@ function paymentCard(p){
   const overdue = p.status==='Unpaid' && p.dueDate && p.dueDate < todayStr();
   const phone = phoneFor(p.mobile);
   return `<div class="item ${overdue?'overdue':''}">
-    <div class="top"><span class="name">${esc(p.name)}</span><span class="topRight"><span class="tag ${p.status==='Paid'?'paid':'unpaid'}">${p.status}</span>${(phone && p.status!=='Paid')?`<a class="callIcon" href="tel:+${phone}" aria-label="Call">📞</a>`:''}</span></div>
+    <div class="top"><span class="name">${esc(p.name)}</span><span class="topRight"><span class="tag ${p.status==='Paid'?'paid':'unpaid'}">${p.status}</span>${p.status!=='Paid'?(phone?`<a class="callIcon" href="tel:+${phone}" aria-label="Call">📞</a>`:`<a class="callIcon" href="#" onclick="addNumberAndCall('${p.id}');return false;" aria-label="Call">📞</a>`):''}</span></div>
     <div class="meta">${p.amount?('₹'+esc(p.amount)+' · '):''}${p.dueDate?('Due '+niceDate(p.dueDate)):'No due date'}${overdue?' · OVERDUE':''}</div>
     ${p.notes?`<div class="meta multi">${esc(p.notes)}</div>`:''}
     <div class="actions">
@@ -1198,6 +1201,13 @@ function togglePaid(id){
   const payments=dbGet('payments',[]); const p=payments.find(x=>x.id===id);
   if(p) p.status = p.status==='Paid'?'Unpaid':'Paid';
   dbSet('payments',payments); renderPayments();
+}
+function addNumberAndCall(id){
+  const payments = dbGet('payments', []), p = payments.find(x=>x.id===id); if(!p) return;
+  const num = prompt('No mobile number saved for '+p.name+'.\nType the number to call:', '');
+  if(!num || !phoneFor(num)) return;
+  p.mobile = num.trim(); dbSet('payments', payments); renderPayments();
+  location.href = 'tel:+'+phoneFor(num);
 }
 let editingPaymentId = null;
 function editPayment(id){
