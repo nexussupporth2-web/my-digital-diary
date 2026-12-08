@@ -1,4 +1,4 @@
-# My Smart Diary v1.38 (simple version)
+# My Smart Diary v1.39 (simple version)
 
 A simple personal diary for your phone. Data stays on your phone (in the browser) and the app installs to the home screen.
 
@@ -19,18 +19,18 @@ Tap the ❓ button at the top right of the app (next to ☁️) to see this guid
 
 ### 💰 Payments
 - Fill name, mobile, amount, due date, notes and tap Add payment.
-- Each payment has WhatsApp, Edit, Mark Paid / Unpaid and Delete. While a payment is Unpaid and has a mobile number, a 📞 call button shows at the top right; it goes away once marked Paid.
+- Each payment has a round WhatsApp icon, Edit, Mark Paid / Unpaid and Delete. While a payment is Unpaid and has a mobile number, a 📞 call button shows at the top right; it goes away once marked Paid.
 
 ### ⏰ Reminders
 - Fill title, type, date, time and notes and tap Add reminder.
 - Daily, Weekly, Monthly and Yearly repeat by themselves until you delete them. Custom rings once. Birthday and Anniversary come every year.
-- Each reminder has WhatsApp (send just that reminder), Edit and Delete. Add a mobile number to a reminder to get a 📞 call button at the top right (WhatsApp then opens that person's chat).
+- Each reminder has a round WhatsApp icon (send just that reminder), Edit and Delete. Add a mobile number to a reminder to get a 📞 call button at the top right (WhatsApp then opens that person's chat).
 
 ### 🗒️ Notes
 - Save details like bank account numbers: Heading (party name), Type (e.g. account number) and Details.
 - The Heading is always written in BOLD CAPITAL letters, whatever you type.
 - Use the Heading / Type filters and the search box to find a note fast.
-- Each note has WhatsApp (send just that note), Edit and Delete.
+- Each note has a round WhatsApp icon (send just that note), Edit and Delete.
 
 ### 🟢 Sharing on WhatsApp
 - The green button at the bottom of Diary and Notes shares that page. Payments and Reminders are shared one at a time with each entry's WhatsApp button. Your name and number are added at the end ("Sent by - …").
