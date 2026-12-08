@@ -500,7 +500,7 @@ nav.tabs{
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-1.33';
+const APP_VERSION = 'V-1.34';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 const DB_PREFIX = 'smartDiary:';
@@ -1431,7 +1431,7 @@ function renderNotes(){
   const list = filteredNotes();
   document.getElementById('noteList').innerHTML = list.length ? list.map(n=>`
     <div class="item">
-      <div class="top"><span class="name">${esc(n.heading)}</span><span class="tag plain">${esc(n.type)}</span></div>
+      <div class="top"><span class="name">${esc(n.heading)}</span></div>
       ${n.details?`<div class="details">${esc(n.details)}</div>`:''}
       <div class="actions"><button onclick="shareOneNote('${n.id}')">🟢 WhatsApp</button><button onclick="editNote('${n.id}')">Edit</button><button onclick="deleteNote('${n.id}')">Delete</button></div>
     </div>`).join('') : '<div class="empty">'+(notesAll().length ? 'No notes match these filters.' : 'No notes yet.')+'</div>';

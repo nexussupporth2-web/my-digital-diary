@@ -1,4 +1,4 @@
-# My Smart Diary v1.33 (simple version)
+# My Smart Diary v1.34 (simple version)
 
 A simple personal diary for your phone. Data stays on your phone (in the browser) and the app installs to the home screen.
 
