@@ -161,6 +161,8 @@ nav.tabs{
 .voice{display:flex; align-items:center; gap:8px; margin-top:10px;}
 .voice audio{flex:1; height:40px;}
 .voice .xBtn{position:static; background:var(--red);}
+.photo .ico.ico-del{position:absolute; top:5px; right:5px; width:32px; height:32px; filter:drop-shadow(0 1px 2px rgba(0,0,0,.55));}
+.voice .ico.ico-del{flex:0 0 39px; width:39px; height:39px;}
 
 /* Calendar */
 .calHead{display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;}
@@ -473,7 +475,7 @@ nav.tabs{
         <li>Just type. It saves by itself ("Saved ✓").</li>
         <li>To format: select words, then tap B (bold), I (italic), S (strike) or a code button. The buttons are on the left of the box and also pop up under selected text.</li>
         <li>• and 1. start a list; press Enter on an empty item to stop it. “ adds a quote.</li>
-        <li>Under the box are 3 icons: camera (take a photo or choose from the gallery), WhatsApp (share the day) and mic (record a voice note; tap the red ⏹ to stop).</li>
+        <li>Under the box are 3 icons: camera (take a photo or choose from the gallery), WhatsApp (share the day) and mic (record a voice note; tap the red ⏹ to stop). Each photo and voice note has a red bin to delete it.</li>
         <li>On a festival or bank-holiday date, the diary starts with that day's details.</li>
       </ul></div>
 
@@ -485,14 +487,14 @@ nav.tabs{
       <div class="helpSec"><h4>⏰ Reminders</h4><ul>
         <li>Fill title, type, date, time and notes and tap Add reminder.</li>
         <li>Daily, Weekly, Monthly and Yearly repeat by themselves until you delete them. Custom rings once. Birthday and Anniversary come every year.</li>
-        <li>Each reminder has icons for Edit (pencil), WhatsApp (send just that reminder) and Delete (red bin). Add a mobile number to a reminder to get a 📞 call button at the top right (WhatsApp then opens that person's chat).</li>
+        <li>Each reminder has icons for WhatsApp (send just that reminder), Edit (pencil) and Delete (red bin). Add a mobile number to a reminder to get a 📞 call button at the top right (WhatsApp then opens that person's chat).</li>
       </ul></div>
 
       <div class="helpSec"><h4>🗒️ Notes</h4><ul>
         <li>Save details like bank account numbers: Heading (party name), Type (e.g. account number) and Details.</li>
         <li>The Heading is always written in BOLD CAPITAL letters, whatever you type.</li>
         <li>Use the Heading / Type filters and the search box to find a note fast.</li>
-        <li>Each note has icons for Edit (pencil), WhatsApp (send just that note) and Delete (red bin).</li>
+        <li>Each note has icons for WhatsApp (send just that note), Edit (pencil) and Delete (red bin).</li>
       </ul></div>
 
       <div class="helpSec"><h4>🟢 Sharing on WhatsApp</h4><ul>
@@ -520,7 +522,7 @@ nav.tabs{
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-1.43';
+const APP_VERSION = 'V-1.45';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 const DB_PREFIX = 'smartDiary:';
@@ -910,9 +912,9 @@ function stampText(iso){
 }
 function renderMedia(){
   document.getElementById('photoList').innerHTML = (entry.photos||[]).map(mSrc).map((src,i)=>
-    `<div class="photo"><img src="${src}" alt=""><button class="xBtn" onclick="removePhoto(${i})" aria-label="Remove photo">×</button></div>`).join('');
+    `<div class="photo"><img src="${src}" alt=""><button class="ico ico-del" onclick="removePhoto(${i})" aria-label="Delete photo" title="Delete photo"></button></div>`).join('');
   document.getElementById('voiceList').innerHTML = (entry.voice||[]).map(mSrc).map((src,i)=>
-    `<div class="voice"><audio controls src="${src}"></audio><button class="xBtn" onclick="removeVoice(${i})" aria-label="Remove voice note">×</button></div>`).join('');
+    `<div class="voice"><audio controls src="${src}"></audio><button class="ico ico-del" onclick="removeVoice(${i})" aria-label="Delete voice note" title="Delete voice note"></button></div>`).join('');
 }
 function pickPhoto(id){
   document.getElementById('photoPop').classList.add('hide');
@@ -1297,7 +1299,7 @@ function renderReminders(){
       <div class="top"><span class="name">${esc(r.title)}</span>${ph?`<a class="callIcon" href="tel:+${ph}" aria-label="Call">📞</a>`:''}</div>
       <div class="meta">${r.date?niceDate(r.date):'No date'} ${niceTime(r.time)}</div>
       ${r.notes?`<div class="meta multi">${esc(r.notes)}</div>`:''}
-      <div class="actions icons"><button class="ico ico-edit" onclick="editReminder('${r.id}')" aria-label="Edit" title="Edit"></button><button class="ico ico-wa" onclick="shareOneReminder('${r.id}')" aria-label="WhatsApp" title="WhatsApp"></button><button class="ico ico-del" onclick="deleteReminder('${r.id}')" aria-label="Delete" title="Delete"></button></div>
+      <div class="actions icons"><button class="ico ico-wa" onclick="shareOneReminder('${r.id}')" aria-label="WhatsApp" title="WhatsApp"></button><button class="ico ico-edit" onclick="editReminder('${r.id}')" aria-label="Edit" title="Edit"></button><button class="ico ico-del" onclick="deleteReminder('${r.id}')" aria-label="Delete" title="Delete"></button></div>
     </div>`; }).join('') : '<div class="empty">No reminders yet.</div>';
 }
 let editingReminderId = null;
@@ -1467,7 +1469,7 @@ function renderNotes(){
     <div class="item">
       <div class="top"><span class="name">${esc(n.heading)}</span></div>
       ${n.details?`<div class="details">${esc(n.details)}</div>`:''}
-      <div class="actions icons"><button class="ico ico-edit" onclick="editNote('${n.id}')" aria-label="Edit" title="Edit"></button><button class="ico ico-wa" onclick="shareOneNote('${n.id}')" aria-label="WhatsApp" title="WhatsApp"></button><button class="ico ico-del" onclick="deleteNote('${n.id}')" aria-label="Delete" title="Delete"></button></div>
+      <div class="actions icons"><button class="ico ico-wa" onclick="shareOneNote('${n.id}')" aria-label="WhatsApp" title="WhatsApp"></button><button class="ico ico-edit" onclick="editNote('${n.id}')" aria-label="Edit" title="Edit"></button><button class="ico ico-del" onclick="deleteNote('${n.id}')" aria-label="Delete" title="Delete"></button></div>
     </div>`).join('') : '<div class="empty">'+(notesAll().length ? 'No notes match these filters.' : 'No notes yet.')+'</div>';
 }
 function saveNote(){

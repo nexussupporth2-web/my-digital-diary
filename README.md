@@ -1,4 +1,4 @@
-# My Smart Diary v1.43 (simple version)
+# My Smart Diary v1.45 (simple version)
 
 A simple personal diary for your phone. Data stays on your phone (in the browser) and the app installs to the home screen.
 
@@ -14,7 +14,7 @@ Tap the ❓ button at the top right of the app (next to ☁️) to see this guid
 - Just type. It saves by itself ("Saved ✓").
 - To format: select words, then tap B (bold), I (italic), S (strike) or a code button. The buttons are on the left of the box and also pop up under selected text.
 - • and 1. start a list; press Enter on an empty item to stop it. “ adds a quote.
-- Under the box are 3 icons: camera (take a photo or choose from the gallery), WhatsApp (share the day) and mic (record a voice note; tap the red ⏹ to stop).
+- Under the box are 3 icons: camera (take a photo or choose from the gallery), WhatsApp (share the day) and mic (record a voice note; tap the red ⏹ to stop). Each photo and voice note has a red bin to delete it.
 - On a festival or bank-holiday date, the diary starts with that day's details.
 
 ### 💰 Payments
@@ -24,13 +24,13 @@ Tap the ❓ button at the top right of the app (next to ☁️) to see this guid
 ### ⏰ Reminders
 - Fill title, type, date, time and notes and tap Add reminder.
 - Daily, Weekly, Monthly and Yearly repeat by themselves until you delete them. Custom rings once. Birthday and Anniversary come every year.
-- Each reminder has icons for Edit (pencil), WhatsApp (send just that reminder) and Delete (red bin). Add a mobile number to a reminder to get a 📞 call button at the top right (WhatsApp then opens that person's chat).
+- Each reminder has icons for WhatsApp (send just that reminder), Edit (pencil) and Delete (red bin). Add a mobile number to a reminder to get a 📞 call button at the top right (WhatsApp then opens that person's chat).
 
 ### 🗒️ Notes
 - Save details like bank account numbers: Heading (party name), Type (e.g. account number) and Details.
 - The Heading is always written in BOLD CAPITAL letters, whatever you type.
 - Use the Heading / Type filters and the search box to find a note fast.
-- Each note has icons for Edit (pencil), WhatsApp (send just that note) and Delete (red bin).
+- Each note has icons for WhatsApp (send just that note), Edit (pencil) and Delete (red bin).
 
 ### 🟢 Sharing on WhatsApp
 - In the Diary, the WhatsApp icon between the camera and mic shares that day with all photos and voice notes. Payments, Reminders and Notes are shared one at a time with each entry's WhatsApp icon. Your name and number are added at the end ("Sent by - …").
