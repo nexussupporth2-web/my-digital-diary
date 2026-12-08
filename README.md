@@ -1,4 +1,4 @@
-# My Smart Diary v1.36 (simple version)
+# My Smart Diary v1.38 (simple version)
 
 A simple personal diary for your phone. Data stays on your phone (in the browser) and the app installs to the home screen.
 
@@ -19,12 +19,12 @@ Tap the ❓ button at the top right of the app (next to ☁️) to see this guid
 
 ### 💰 Payments
 - Fill name, mobile, amount, due date, notes and tap Add payment.
-- Each payment has Call, WhatsApp, Edit, Mark Paid / Unpaid and Delete.
+- Each payment has WhatsApp, Edit, Mark Paid / Unpaid and Delete. While a payment is Unpaid and has a mobile number, a 📞 call button shows at the top right; it goes away once marked Paid.
 
 ### ⏰ Reminders
 - Fill title, type, date, time and notes and tap Add reminder.
 - Daily, Weekly, Monthly and Yearly repeat by themselves until you delete them. Custom rings once. Birthday and Anniversary come every year.
-- Each reminder has WhatsApp (send just that reminder), Edit and Delete.
+- Each reminder has WhatsApp (send just that reminder), Edit and Delete. Add a mobile number to a reminder to get a 📞 call button at the top right (WhatsApp then opens that person's chat).
 
 ### 🗒️ Notes
 - Save details like bank account numbers: Heading (party name), Type (e.g. account number) and Details.
@@ -33,7 +33,7 @@ Tap the ❓ button at the top right of the app (next to ☁️) to see this guid
 - Each note has WhatsApp (send just that note), Edit and Delete.
 
 ### 🟢 Sharing on WhatsApp
-- The green button at the bottom of a page shares that page (Reminders share one at a time with each reminder's WhatsApp button). Your name and number are added at the end ("Sent by - …").
+- The green button at the bottom of Diary and Notes shares that page. Payments and Reminders are shared one at a time with each entry's WhatsApp button. Your name and number are added at the end ("Sent by - …").
 
 ### ☁️ Backup (top right)
 - Tap ☁️, choose what to include — 1. Only text, 2. Text with images, or 3. Text, images with voice notes — and tap "Make backup". One zip file is saved in your phone's Downloads; send it on WhatsApp or upload it to Google Drive.
@@ -48,4 +48,4 @@ Tap the ❓ button at the top right of the app (next to ☁️) to see this guid
 - Calendar: tap any date to open that day's diary.
 - Payments, Reminders and Notes: add, edit, delete (payments can also be marked paid / unpaid).
 - Diary sharing sends the text with all photos and voice notes. Each photo has its upload time stamped on it, and the message lists when the text was written and when each file was added.
-- Diary, Payments and Notes have one green "Share on WhatsApp" button; reminders are shared one at a time. Every shared message ends with "— Sent by - name (mobile number)".
+- Diary and Notes have one green "Share on WhatsApp" button; payments and reminders are shared one at a time. Every shared message ends with "— Sent by - name (mobile number)".

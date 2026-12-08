@@ -65,6 +65,7 @@ input,select,textarea{font-family:inherit; font-size:16px;}
 .syncBtn{flex-shrink:0; border:1px solid var(--line); background:var(--paper); color:var(--ink); border-radius:10px;
   width:52px; height:52px; padding:0; font-size:28px; line-height:1; text-align:center; box-shadow:0 2px 6px rgba(0,0,0,.06);}
 .syncBtn:active{background:var(--accent); color:var(--accent-ink);}
+.actions.four > *{flex:1 1 21%; padding-left:4px; padding-right:4px; font-size:14px; white-space:normal; line-height:1.15;}
 .topBtns{display:flex; gap:8px; flex-shrink:0;}
 #nHeading{text-transform:uppercase; font-weight:800;}
 #nHeading::placeholder{text-transform:none; font-weight:400;}
@@ -198,6 +199,10 @@ nav.tabs{
 .item.overdue{border-left:5px solid var(--red);}
 .item .top{display:flex; justify-content:space-between; align-items:center; gap:8px;}
 .item .name{font-weight:700; font-size:17px;}
+.topRight{display:flex; align-items:center; gap:8px; flex-shrink:0;}
+.callIcon{display:inline-flex; align-items:center; justify-content:center; width:40px; height:40px; border-radius:50%;
+  background:#E3F4E8; border:1.5px solid #9FD3AE; font-size:19px; text-decoration:none; flex-shrink:0;}
+.callIcon:active{transform:scale(.94);}
 .item .meta{font-size:14px; color:var(--ink-soft); margin-top:4px;}
 .tag{font-size:12px; padding:4px 10px; border-radius:20px; font-weight:700; white-space:nowrap;}
 .tag.paid{background:var(--green); color:#fff;}
@@ -341,7 +346,6 @@ nav.tabs{
     </div>
     <div id="paymentList"></div>
     <div class="shareWrap">
-      <button class="waBtn" onclick="sharePayments()">🟢 Share on WhatsApp</button>
     </div>
   </section>
 
@@ -350,6 +354,7 @@ nav.tabs{
     <div class="card">
       <h3 id="rFormTitle">Add reminder</h3>
       <div class="field"><label>Title</label><input type="text" id="rTitle"></div>
+      <div class="field"><label>Mobile (for 📞 call, optional)</label><input type="tel" id="rMobile" inputmode="tel" placeholder="98765 43210"></div>
       <div class="field"><label>Type</label>
         <select id="rType">
           <option>Daily</option><option>Weekly</option><option>Monthly</option><option>Yearly</option>
@@ -458,13 +463,13 @@ nav.tabs{
 
       <div class="helpSec"><h4>💰 Payments</h4><ul>
         <li>Fill name, mobile, amount, due date, notes and tap Add payment.</li>
-        <li>Each payment has Call, WhatsApp, Edit, Mark Paid / Unpaid and Delete.</li>
+        <li>Each payment has WhatsApp, Edit, Mark Paid / Unpaid and Delete. While a payment is Unpaid and has a mobile number, a 📞 call button shows at the top right; it goes away once marked Paid.</li>
       </ul></div>
 
       <div class="helpSec"><h4>⏰ Reminders</h4><ul>
         <li>Fill title, type, date, time and notes and tap Add reminder.</li>
         <li>Daily, Weekly, Monthly and Yearly repeat by themselves until you delete them. Custom rings once. Birthday and Anniversary come every year.</li>
-        <li>Each reminder has WhatsApp (send just that reminder), Edit and Delete.</li>
+        <li>Each reminder has WhatsApp (send just that reminder), Edit and Delete. Add a mobile number to a reminder to get a 📞 call button at the top right (WhatsApp then opens that person's chat).</li>
       </ul></div>
 
       <div class="helpSec"><h4>🗒️ Notes</h4><ul>
@@ -475,7 +480,7 @@ nav.tabs{
       </ul></div>
 
       <div class="helpSec"><h4>🟢 Sharing on WhatsApp</h4><ul>
-        <li>The green button at the bottom of a page shares that page (Reminders share one at a time with each reminder's WhatsApp button). Your name and number are added at the end ("Sent by - …").</li>
+        <li>The green button at the bottom of Diary and Notes shares that page. Payments and Reminders are shared one at a time with each entry's WhatsApp button. Your name and number are added at the end ("Sent by - …").</li>
       </ul></div>
 
       <div class="helpSec"><h4>☁️ Backup (top right)</h4><ul>
@@ -499,7 +504,7 @@ nav.tabs{
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-1.36';
+const APP_VERSION = 'V-1.38';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 const DB_PREFIX = 'smartDiary:';
@@ -1126,11 +1131,11 @@ function paymentCard(p){
   const overdue = p.status==='Unpaid' && p.dueDate && p.dueDate < todayStr();
   const phone = phoneFor(p.mobile);
   return `<div class="item ${overdue?'overdue':''}">
-    <div class="top"><span class="name">${esc(p.name)}</span><span class="tag ${p.status==='Paid'?'paid':'unpaid'}">${p.status}</span></div>
+    <div class="top"><span class="name">${esc(p.name)}</span><span class="topRight"><span class="tag ${p.status==='Paid'?'paid':'unpaid'}">${p.status}</span>${(phone && p.status!=='Paid')?`<a class="callIcon" href="tel:+${phone}" aria-label="Call">📞</a>`:''}</span></div>
     <div class="meta">${p.amount?('₹'+esc(p.amount)+' · '):''}${p.dueDate?('Due '+niceDate(p.dueDate)):'No due date'}${overdue?' · OVERDUE':''}</div>
     ${p.notes?`<div class="meta multi">${esc(p.notes)}</div>`:''}
-    <div class="actions">
-      ${phone?`<a href="tel:+${phone}">📞 Call</a><button onclick="whatsappPayee('${p.id}')">🟢 WhatsApp</button>`:''}
+    <div class="actions four">
+      <button onclick="whatsappPayee('${p.id}')">🟢 WhatsApp</button>
       <button onclick="editPayment('${p.id}')">Edit</button>
       <button onclick="togglePaid('${p.id}')">Mark ${p.status==='Paid'?'Unpaid':'Paid'}</button>
       <button onclick="deletePayment('${p.id}')">Delete</button>
@@ -1244,6 +1249,7 @@ function addReminder(){
   const reminders = dbGet('reminders', []);
   const data = {
     title, type:document.getElementById('rType').value,
+    mobile:document.getElementById('rMobile').value.trim(),
     date:document.getElementById('rDate').value, time:document.getElementById('rTime').value,
     notes:document.getElementById('rNotes').value.trim()
   };
@@ -1263,19 +1269,20 @@ function sortedReminders(){
 }
 function renderReminders(){
   const list = sortedReminders();
-  document.getElementById('reminderList').innerHTML = list.length ? list.map(r=>`
+  document.getElementById('reminderList').innerHTML = list.length ? list.map(r=>{ const ph = phoneFor(r.mobile); return `
     <div class="item">
-      <div class="top"><span class="name">${esc(r.title)}</span></div>
+      <div class="top"><span class="name">${esc(r.title)}</span>${ph?`<a class="callIcon" href="tel:+${ph}" aria-label="Call">📞</a>`:''}</div>
       <div class="meta">${r.date?niceDate(r.date):'No date'} ${niceTime(r.time)}</div>
       ${r.notes?`<div class="meta multi">${esc(r.notes)}</div>`:''}
       <div class="actions"><button onclick="shareOneReminder('${r.id}')">🟢 WhatsApp</button><button onclick="editReminder('${r.id}')">Edit</button><button onclick="deleteReminder('${r.id}')">Delete</button></div>
-    </div>`).join('') : '<div class="empty">No reminders yet.</div>';
+    </div>`; }).join('') : '<div class="empty">No reminders yet.</div>';
 }
 let editingReminderId = null;
 function editReminder(id){
   const r = dbGet('reminders', []).find(x=>x.id===id); if(!r) return;
   editingReminderId = id;
   document.getElementById('rTitle').value = r.title||'';
+  document.getElementById('rMobile').value = r.mobile||'';
   document.getElementById('rType').value = r.type||'Daily';
   document.getElementById('rDate').value = r.date||'';
   document.getElementById('rTime').value = r.time||'';
@@ -1287,7 +1294,7 @@ function editReminder(id){
 }
 function cancelReminderEdit(){
   editingReminderId = null;
-  ['rTitle','rDate','rTime','rNotes'].forEach(id=>document.getElementById(id).value='');
+  ['rTitle','rMobile','rDate','rTime','rNotes'].forEach(id=>document.getElementById(id).value='');
   document.getElementById('rFormTitle').textContent = 'Add reminder';
   document.getElementById('rSaveBtn').textContent = 'Add reminder';
   document.getElementById('rCancelBtn').classList.add('hide');
@@ -1301,7 +1308,7 @@ function deleteReminder(id){
 function shareOneReminder(id){
   const r = dbGet('reminders', []).find(x=>x.id===id); if(!r) return;
   const when = (r.date ? niceDate(r.date) : '') + (r.time ? (r.date?' ':'')+niceTime(r.time) : '');
-  openWhatsApp('⏰ *'+r.title+'*'+(r.type?' — _'+r.type+'_':'')+(when?'\n📅 '+when:'')+(r.notes?'\n'+r.notes:'')+signature());
+  openWhatsApp('⏰ *'+r.title+'*'+(r.type?' — _'+r.type+'_':'')+(when?'\n📅 '+when:'')+(r.notes?'\n'+r.notes:'')+signature(), phoneFor(r.mobile));
 }
 function shareReminders(){
   const list = sortedReminders().filter(r=>!r.date || r.date>=todayStr());
