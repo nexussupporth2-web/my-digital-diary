@@ -65,7 +65,6 @@ input,select,textarea{font-family:inherit; font-size:16px;}
 .syncBtn{flex-shrink:0; border:1px solid var(--line); background:var(--paper); color:var(--ink); border-radius:10px;
   width:52px; height:52px; padding:0; font-size:28px; line-height:1; text-align:center; box-shadow:0 2px 6px rgba(0,0,0,.06);}
 .syncBtn:active{background:var(--accent); color:var(--accent-ink);}
-.actions.four > *{flex:1 1 21%; padding-left:4px; padding-right:4px; font-size:14px; white-space:normal; line-height:1.15;}
 .topBtns{display:flex; gap:8px; flex-shrink:0;}
 #nHeading{text-transform:uppercase; font-weight:800;}
 #nHeading::placeholder{text-transform:none; font-weight:400;}
@@ -199,10 +198,13 @@ nav.tabs{
 .item.overdue{border-left:5px solid var(--red);}
 .item .top{display:flex; justify-content:space-between; align-items:center; gap:8px;}
 .item .name{font-weight:700; font-size:17px;}
-.actions .waIcon{flex:0 0 52px; width:52px; height:52px; min-width:0; padding:0; border-radius:50%;
+.waIcon, .actions .waIcon, .actions > button.waIcon{flex:0 0 52px; width:52px; height:52px; min-width:0; padding:0; border-radius:50%;
   background:#fff url('data:image/png;base64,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') center/38px no-repeat; border:1.5px solid #BFE5C8;}
-.actions .waIcon:active{transform:scale(.94);}
+.waIcon:active{transform:scale(.94);}
 .actions{align-items:center;}
+.actions > button:not(.waIcon), .actions > a{flex:1 1 0; min-width:0; height:52px; display:flex; align-items:center; justify-content:center; padding:0 6px; white-space:nowrap;}
+.row3{display:grid; grid-template-columns:1fr auto 1fr; gap:10px; align-items:center;}
+.row3 .waIcon, .row3 button.waIcon{width:60px; height:60px; background-size:44px;}
 .topRight{display:flex; align-items:center; gap:8px; flex-shrink:0;}
 .callIcon{display:inline-flex; align-items:center; justify-content:center; width:40px; height:40px; border-radius:50%;
   background:#E3F4E8; border:1.5px solid #9FD3AE; font-size:19px; text-decoration:none; flex-shrink:0;}
@@ -299,8 +301,9 @@ nav.tabs{
     </div>
     <div class="saved" id="savedState"></div>
 
-    <div class="row2">
+    <div class="row3">
       <button class="btn light" onclick="document.getElementById('photoPop').classList.remove('hide')">📷 Photo</button>
+      <button class="waIcon" onclick="shareDiary()" aria-label="Share on WhatsApp" title="Share on WhatsApp"></button>
       <button class="btn light" id="voiceBtn" onclick="toggleVoice()">🎤 Voice note</button>
     </div>
     <input type="file" id="photoInput" accept="image/*" multiple class="hide" onchange="addPhoto(this)">
@@ -309,7 +312,6 @@ nav.tabs{
     <div id="voiceList"></div>
 
     <div class="shareWrap" style="margin-top:18px;">
-      <button class="waBtn" onclick="shareDiary()">🟢 Share on WhatsApp</button>
     </div>
   </section>
 
@@ -394,7 +396,6 @@ nav.tabs{
     </div>
     <div id="noteList"></div>
     <div class="shareWrap">
-      <button class="waBtn" onclick="shareNotes()">🟢 Share on WhatsApp</button>
     </div>
   </section>
 
@@ -461,30 +462,30 @@ nav.tabs{
         <li>Just type. It saves by itself ("Saved ✓").</li>
         <li>To format: select words, then tap B (bold), I (italic), S (strike) or a code button. The buttons are on the left of the box and also pop up under selected text.</li>
         <li>• and 1. start a list; press Enter on an empty item to stop it. “ adds a quote.</li>
-        <li>📷 Photo: take a photo with the camera or choose from the gallery. 🎤 Voice note: record your voice.</li>
+        <li>📷 Photo: take a photo with the camera or choose from the gallery. 🎤 Voice note: record your voice. The round WhatsApp icon between them shares the day.</li>
         <li>On a festival or bank-holiday date, the diary starts with that day's details.</li>
       </ul></div>
 
       <div class="helpSec"><h4>💰 Payments</h4><ul>
         <li>Fill name, mobile, amount, due date, notes and tap Add payment.</li>
-        <li>Each payment has a round WhatsApp icon, Edit, Mark Paid / Unpaid and Delete. While a payment is Unpaid and has a mobile number, a 📞 call button shows at the top right; it goes away once marked Paid.</li>
+        <li>Each payment has a round WhatsApp icon, Edit, Paid / Unpaid and Delete. While a payment is Unpaid and has a mobile number, a 📞 call button shows at the top right; it goes away once set to Paid.</li>
       </ul></div>
 
       <div class="helpSec"><h4>⏰ Reminders</h4><ul>
         <li>Fill title, type, date, time and notes and tap Add reminder.</li>
         <li>Daily, Weekly, Monthly and Yearly repeat by themselves until you delete them. Custom rings once. Birthday and Anniversary come every year.</li>
-        <li>Each reminder has a round WhatsApp icon (send just that reminder), Edit and Delete. Add a mobile number to a reminder to get a 📞 call button at the top right (WhatsApp then opens that person's chat).</li>
+        <li>Each reminder has Edit, a round WhatsApp icon (send just that reminder) and Delete. Add a mobile number to a reminder to get a 📞 call button at the top right (WhatsApp then opens that person's chat).</li>
       </ul></div>
 
       <div class="helpSec"><h4>🗒️ Notes</h4><ul>
         <li>Save details like bank account numbers: Heading (party name), Type (e.g. account number) and Details.</li>
         <li>The Heading is always written in BOLD CAPITAL letters, whatever you type.</li>
         <li>Use the Heading / Type filters and the search box to find a note fast.</li>
-        <li>Each note has a round WhatsApp icon (send just that note), Edit and Delete.</li>
+        <li>Each note has Edit, a round WhatsApp icon (send just that note) and Delete.</li>
       </ul></div>
 
       <div class="helpSec"><h4>🟢 Sharing on WhatsApp</h4><ul>
-        <li>The green button at the bottom of Diary and Notes shares that page. Payments and Reminders are shared one at a time with each entry's WhatsApp button. Your name and number are added at the end ("Sent by - …").</li>
+        <li>In the Diary, the round WhatsApp icon between Photo and Voice note shares that day with all photos and voice notes. Payments, Reminders and Notes are shared one at a time with each entry's WhatsApp icon. Your name and number are added at the end ("Sent by - …").</li>
       </ul></div>
 
       <div class="helpSec"><h4>☁️ Backup (top right)</h4><ul>
@@ -508,7 +509,7 @@ nav.tabs{
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-1.39';
+const APP_VERSION = 'V-1.40';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 const DB_PREFIX = 'smartDiary:';
@@ -1138,10 +1139,10 @@ function paymentCard(p){
     <div class="top"><span class="name">${esc(p.name)}</span><span class="topRight"><span class="tag ${p.status==='Paid'?'paid':'unpaid'}">${p.status}</span>${(phone && p.status!=='Paid')?`<a class="callIcon" href="tel:+${phone}" aria-label="Call">📞</a>`:''}</span></div>
     <div class="meta">${p.amount?('₹'+esc(p.amount)+' · '):''}${p.dueDate?('Due '+niceDate(p.dueDate)):'No due date'}${overdue?' · OVERDUE':''}</div>
     ${p.notes?`<div class="meta multi">${esc(p.notes)}</div>`:''}
-    <div class="actions four">
+    <div class="actions">
       <button class="waIcon" onclick="whatsappPayee('${p.id}')" aria-label="WhatsApp" title="WhatsApp"></button>
       <button onclick="editPayment('${p.id}')">Edit</button>
-      <button onclick="togglePaid('${p.id}')">Mark ${p.status==='Paid'?'Unpaid':'Paid'}</button>
+      <button onclick="togglePaid('${p.id}')">${p.status==='Paid'?'Unpaid':'Paid'}</button>
       <button onclick="deletePayment('${p.id}')">Delete</button>
     </div>
   </div>`;
@@ -1278,7 +1279,7 @@ function renderReminders(){
       <div class="top"><span class="name">${esc(r.title)}</span>${ph?`<a class="callIcon" href="tel:+${ph}" aria-label="Call">📞</a>`:''}</div>
       <div class="meta">${r.date?niceDate(r.date):'No date'} ${niceTime(r.time)}</div>
       ${r.notes?`<div class="meta multi">${esc(r.notes)}</div>`:''}
-      <div class="actions"><button class="waIcon" onclick="shareOneReminder('${r.id}')" aria-label="WhatsApp" title="WhatsApp"></button><button onclick="editReminder('${r.id}')">Edit</button><button onclick="deleteReminder('${r.id}')">Delete</button></div>
+      <div class="actions"><button onclick="editReminder('${r.id}')">Edit</button><button class="waIcon" onclick="shareOneReminder('${r.id}')" aria-label="WhatsApp" title="WhatsApp"></button><button onclick="deleteReminder('${r.id}')">Delete</button></div>
     </div>`; }).join('') : '<div class="empty">No reminders yet.</div>';
 }
 let editingReminderId = null;
@@ -1448,7 +1449,7 @@ function renderNotes(){
     <div class="item">
       <div class="top"><span class="name">${esc(n.heading)}</span></div>
       ${n.details?`<div class="details">${esc(n.details)}</div>`:''}
-      <div class="actions"><button class="waIcon" onclick="shareOneNote('${n.id}')" aria-label="WhatsApp" title="WhatsApp"></button><button onclick="editNote('${n.id}')">Edit</button><button onclick="deleteNote('${n.id}')">Delete</button></div>
+      <div class="actions"><button onclick="editNote('${n.id}')">Edit</button><button class="waIcon" onclick="shareOneNote('${n.id}')" aria-label="WhatsApp" title="WhatsApp"></button><button onclick="deleteNote('${n.id}')">Delete</button></div>
     </div>`).join('') : '<div class="empty">'+(notesAll().length ? 'No notes match these filters.' : 'No notes yet.')+'</div>';
 }
 function saveNote(){

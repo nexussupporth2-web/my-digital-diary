@@ -1,4 +1,4 @@
-# My Smart Diary v1.39 (simple version)
+# My Smart Diary v1.40 (simple version)
 
 A simple personal diary for your phone. Data stays on your phone (in the browser) and the app installs to the home screen.
 
@@ -14,26 +14,26 @@ Tap the ❓ button at the top right of the app (next to ☁️) to see this guid
 - Just type. It saves by itself ("Saved ✓").
 - To format: select words, then tap B (bold), I (italic), S (strike) or a code button. The buttons are on the left of the box and also pop up under selected text.
 - • and 1. start a list; press Enter on an empty item to stop it. “ adds a quote.
-- 📷 Photo: take a photo with the camera or choose from the gallery. 🎤 Voice note: record your voice.
+- 📷 Photo: take a photo with the camera or choose from the gallery. 🎤 Voice note: record your voice. The round WhatsApp icon between them shares the day.
 - On a festival or bank-holiday date, the diary starts with that day's details.
 
 ### 💰 Payments
 - Fill name, mobile, amount, due date, notes and tap Add payment.
-- Each payment has a round WhatsApp icon, Edit, Mark Paid / Unpaid and Delete. While a payment is Unpaid and has a mobile number, a 📞 call button shows at the top right; it goes away once marked Paid.
+- Each payment has a round WhatsApp icon, Edit, Paid / Unpaid and Delete. While a payment is Unpaid and has a mobile number, a 📞 call button shows at the top right; it goes away once set to Paid.
 
 ### ⏰ Reminders
 - Fill title, type, date, time and notes and tap Add reminder.
 - Daily, Weekly, Monthly and Yearly repeat by themselves until you delete them. Custom rings once. Birthday and Anniversary come every year.
-- Each reminder has a round WhatsApp icon (send just that reminder), Edit and Delete. Add a mobile number to a reminder to get a 📞 call button at the top right (WhatsApp then opens that person's chat).
+- Each reminder has Edit, a round WhatsApp icon (send just that reminder) and Delete. Add a mobile number to a reminder to get a 📞 call button at the top right (WhatsApp then opens that person's chat).
 
 ### 🗒️ Notes
 - Save details like bank account numbers: Heading (party name), Type (e.g. account number) and Details.
 - The Heading is always written in BOLD CAPITAL letters, whatever you type.
 - Use the Heading / Type filters and the search box to find a note fast.
-- Each note has a round WhatsApp icon (send just that note), Edit and Delete.
+- Each note has Edit, a round WhatsApp icon (send just that note) and Delete.
 
 ### 🟢 Sharing on WhatsApp
-- The green button at the bottom of Diary and Notes shares that page. Payments and Reminders are shared one at a time with each entry's WhatsApp button. Your name and number are added at the end ("Sent by - …").
+- In the Diary, the round WhatsApp icon between Photo and Voice note shares that day with all photos and voice notes. Payments, Reminders and Notes are shared one at a time with each entry's WhatsApp icon. Your name and number are added at the end ("Sent by - …").
 
 ### ☁️ Backup (top right)
 - Tap ☁️, choose what to include — 1. Only text, 2. Text with images, or 3. Text, images with voice notes — and tap "Make backup". One zip file is saved in your phone's Downloads; send it on WhatsApp or upload it to Google Drive.
@@ -48,4 +48,4 @@ Tap the ❓ button at the top right of the app (next to ☁️) to see this guid
 - Calendar: tap any date to open that day's diary.
 - Payments, Reminders and Notes: add, edit, delete (payments can also be marked paid / unpaid).
 - Diary sharing sends the text with all photos and voice notes. Each photo has its upload time stamped on it, and the message lists when the text was written and when each file was added.
-- Diary and Notes have one green "Share on WhatsApp" button; payments and reminders are shared one at a time. Every shared message ends with "— Sent by - name (mobile number)".
+- Diary is shared with the round WhatsApp icon between Photo and Voice note; payments, reminders and notes are shared one at a time with each entry's WhatsApp icon. Every shared message ends with "— Sent by - name (mobile number)".
