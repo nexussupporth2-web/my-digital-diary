@@ -316,6 +316,29 @@ nav.tabs{background:#fff; border-top:none; box-shadow:0 -6px 20px rgba(61,90,254
 .fmtBar button:active{transform:scale(.88);}
 .tag.paid, .tag.unpaid{background:none; padding:0; font-size:14px; font-weight:800;}
 .tag.paid{color:#1E9E57;} .tag.unpaid{color:#E53935;}
+.hello{display:flex; align-items:center; gap:6px;}
+#profilePop{position:fixed; inset:0; z-index:100; background:rgba(20,24,36,.55); display:flex; align-items:center; justify-content:center; padding:16px;}
+#profilePop .greetCard{width:100%; max-width:480px; max-height:90vh; overflow:auto;}
+#profilePop .btn{width:100%; margin-top:10px;}
+#pfAddress{width:100%; padding:13px; border:1px solid var(--line); border-radius:12px; background:var(--paper); color:var(--ink); resize:vertical; line-height:1.45; font-family:inherit; font-size:16px;}
+.dpWrap{display:flex; flex-direction:column; align-items:center; gap:6px; margin:10px 0 14px;}
+.dpBig{width:104px; height:104px; border-radius:50%; background:#E8ECFF center/cover no-repeat; display:flex; align-items:center; justify-content:center; font-size:48px; cursor:pointer; box-shadow:0 4px 14px rgba(61,90,254,.25);}
+.dpChange{border:none; background:none; color:#4B3DE0; font-weight:700; font-size:15px; padding:4px;}
+.topbar{justify-content:flex-start;}
+.topText{flex:1; min-width:0;}
+.dpTop{width:58px; height:58px; border-radius:50%; flex-shrink:0; cursor:pointer; background:rgba(255,255,255,.22) center/cover no-repeat;
+  border:2.5px solid rgba(255,255,255,.9); box-shadow:0 3px 10px rgba(0,0,0,.2); display:flex; align-items:center; justify-content:center; font-size:30px;}
+.menuWrap{position:relative; flex-shrink:0;}
+.menuBtn{border:none; background:none; color:#fff; font-size:32px; font-weight:800; line-height:1; width:40px; height:48px; padding:0;}
+.menuBtn:active{transform:scale(.9);}
+.menuDrop{position:absolute; right:0; top:52px; min-width:230px; background:#fff; border-radius:14px; padding:6px; z-index:60;
+  box-shadow:0 12px 34px rgba(20,24,60,.28); animation:popIn .15s ease-out;}
+.menuDrop button{display:flex; align-items:center; gap:12px; width:100%; border:none; background:none; padding:12px 10px; font-size:16px; font-weight:600; color:var(--ink); text-align:left; border-radius:10px;}
+.menuDrop button:active{background:#EEF2FF;}
+.mIco{width:30px; height:30px; flex-shrink:0; background:center/contain no-repeat;}
+.mi-edit{background-image:url('data:image/png;base64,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');}
+.mi-drive{background-image:url('data:image/png;base64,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');}
+.mi-help{background-image:url('data:image/png;base64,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');}
 </style>
 </head>
 <body>
@@ -342,13 +365,18 @@ nav.tabs{background:#fff; border-top:none; box-shadow:0 -6px 20px rgba(61,90,254
 <!-- ============ APP ============ -->
 <div id="app" class="hide">
   <header class="topbar">
+    <div class="dpTop" id="dpMini" onclick="openProfile()" role="button" aria-label="My profile" title="My profile"></div>
     <div class="topText">
       <h1>My Smart Diary</h1>
-      <div class="hello" id="hello"></div>
+      <div class="hello"><span id="hello"></span></div>
     </div>
-    <div class="topBtns">
-      <button class="syncBtn topIco ico-help" onclick="document.getElementById('helpPop').classList.remove('hide')" aria-label="How to use" title="How to use"></button>
-      <button class="syncBtn topIco ico-drive" id="syncBtn" onclick="openBackupPop()" aria-label="Backup and restore" title="Backup and restore"></button>
+    <div class="menuWrap">
+      <button class="menuBtn" id="menuBtn" onclick="toggleMenu(event)" aria-label="Menu" title="Menu">⋮</button>
+      <div class="menuDrop hide" id="menuDrop">
+        <button onclick="closeMenu(); openProfile()"><span class="mIco mi-edit"></span>Edit my profile</button>
+        <button id="syncBtn" onclick="closeMenu(); openBackupPop()"><span class="mIco mi-drive"></span>Backup &amp; restore</button>
+        <button onclick="closeMenu(); document.getElementById('helpPop').classList.remove('hide')"><span class="mIco mi-help"></span>Help – how to use</button>
+      </div>
     </div>
   </header>
 
@@ -499,6 +527,26 @@ nav.tabs{background:#fff; border-top:none; box-shadow:0 -6px 20px rgba(61,90,254
     </div>
   </div>
 
+  <div id="profilePop" class="hide" onclick="if(event.target===this)closePop('profilePop')">
+    <div class="greetCard">
+      <h2>My profile</h2>
+      <div class="dpWrap">
+        <div class="dpBig" id="dpBig" onclick="document.getElementById('dpInput').click()"></div>
+        <button class="dpChange" onclick="document.getElementById('dpInput').click()">📷 Change photo</button>
+        <button class="dpChange hide" id="dpRemove" onclick="removeDp()">Remove photo</button>
+        <input type="file" id="dpInput" accept="image/*" class="hide" onchange="pickDp(this)">
+      </div>
+      <div class="field"><label>Name</label><input type="text" id="pfName"></div>
+      <div class="field"><label>Mobile number</label><input type="tel" id="pfMobile" inputmode="numeric" maxlength="10"></div>
+      <div class="field"><label>Alternate number</label><input type="tel" id="pfAlt" inputmode="numeric" maxlength="10"></div>
+      <div class="field"><label>Email</label><input type="email" id="pfEmail" inputmode="email"></div>
+      <div class="field"><label>Address</label><textarea id="pfAddress" rows="3"></textarea></div>
+      <div class="popNote" id="pfErr" style="color:#E53935"></div>
+      <button class="btn" onclick="saveProfile()">Save</button>
+      <button class="btn light" onclick="closePop('profilePop')">Cancel</button>
+    </div>
+  </div>
+
   <div id="photoPop" class="hide" onclick="if(event.target===this)this.classList.add('hide')">
     <div class="greetCard">
       <h2>Add photo</h2>
@@ -560,9 +608,13 @@ nav.tabs{background:#fff; border-top:none; box-shadow:0 -6px 20px rgba(61,90,254
         <li>In the Diary, the WhatsApp icon between the camera and mic shares that day with all photos and voice notes. Payments, Reminders and Notes are shared one at a time with each entry's WhatsApp icon. Your name and number are added at the end ("Sent by - …").</li>
       </ul></div>
 
-      <div class="helpSec"><h4>Backup (Drive icon, top right)</h4><ul>
-        <li>Tap the Drive icon, choose what to include — 1. Only text, 2. Text with images, or 3. Text, images with voice notes — and tap “Make backup”. One zip file is saved in your phone's Downloads; send it on WhatsApp or upload it to Google Drive.</li>
-        <li>To bring data back: tap the Drive icon › “Restore from backup”, pick the file, then choose “Add to my current data” or “Replace my current data”.</li>
+      <div class="helpSec"><h4>👤 My profile</h4><ul>
+        <li>Tap your photo at the top left, or ⋮ › “Edit my profile”, to see and change your photo, name, mobile number, alternate number, email and address. Tap Save.</li>
+      </ul></div>
+
+      <div class="helpSec"><h4>Backup (⋮ menu › Backup & restore)</h4><ul>
+        <li>Tap ⋮ › Backup & restore, choose what to include — 1. Only text, 2. Text with images, or 3. Text, images with voice notes — and tap “Make backup”. One zip file is saved in your phone's Downloads; send it on WhatsApp or upload it to Google Drive.</li>
+        <li>To bring data back: tap ⋮ › Backup &amp; restore › “Restore from backup”, pick the file, then choose “Add to my current data” or “Replace my current data”.</li>
         <li>New phone or after clearing Chrome: on the registration page tap “Restore from backup” and pick the latest backup file.</li>
       </ul></div>
 
@@ -581,7 +633,7 @@ nav.tabs{background:#fff; border-top:none; box-shadow:0 -6px 20px rgba(61,90,254
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-1.49';
+const APP_VERSION = 'V-2.1';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 const DB_PREFIX = 'smartDiary:';
@@ -636,6 +688,68 @@ function register(){
   startApp();
 }
 document.getElementById('regMobile').addEventListener('input', e=>{ e.target.value = e.target.value.replace(/\D/g,'').slice(0,10); });
+
+/* ---- My profile: photo, name, mobile, alternate number, email, address ---- */
+let pendingDp;
+function showUserTop(){
+  document.getElementById('hello').textContent = 'Hello, '+USER.name+' 👋';
+  const m = document.getElementById('dpMini');
+  m.style.backgroundImage = USER.dp ? 'url('+USER.dp+')' : '';
+  m.textContent = USER.dp ? '' : '👤';
+}
+function toggleMenu(e){ e.stopPropagation(); document.getElementById('menuDrop').classList.toggle('hide'); }
+function closeMenu(){ document.getElementById('menuDrop').classList.add('hide'); }
+document.addEventListener('click', e=>{ if(!e.target.closest('.menuWrap')) closeMenu(); });
+function paintDp(src){
+  const d = document.getElementById('dpBig');
+  d.style.backgroundImage = src ? 'url('+src+')' : '';
+  d.textContent = src ? '' : '👤';
+  document.getElementById('dpRemove').classList.toggle('hide', !src);
+}
+function openProfile(){
+  pendingDp = USER.dp || '';
+  paintDp(pendingDp);
+  document.getElementById('pfName').value = USER.name || '';
+  document.getElementById('pfMobile').value = USER.mobile || '';
+  document.getElementById('pfAlt').value = USER.altMobile || '';
+  document.getElementById('pfEmail').value = USER.email || '';
+  document.getElementById('pfAddress').value = USER.address || '';
+  document.getElementById('pfErr').textContent = '';
+  document.getElementById('profilePop').classList.remove('hide');
+}
+function pickDp(input){
+  const f = input.files && input.files[0]; input.value = '';
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = ()=>{
+    const img = new Image();
+    img.onload = ()=>{                                    // square, centre-cropped, small
+      const s = Math.min(img.width, img.height), c = document.createElement('canvas');
+      c.width = c.height = 240;
+      c.getContext('2d').drawImage(img, (img.width-s)/2, (img.height-s)/2, s, s, 0, 0, 240, 240);
+      pendingDp = c.toDataURL('image/jpeg', 0.8); paintDp(pendingDp);
+    };
+    img.src = r.result;
+  };
+  r.readAsDataURL(f);
+}
+function removeDp(){ pendingDp = ''; paintDp(''); }
+function saveProfile(){
+  const name = document.getElementById('pfName').value.trim();
+  const mobile = document.getElementById('pfMobile').value.replace(/\D/g,'');
+  const alt = document.getElementById('pfAlt').value.replace(/\D/g,'');
+  const email = document.getElementById('pfEmail').value.trim();
+  const err = document.getElementById('pfErr');
+  if(name.length < 2){ err.textContent = 'Please enter your name.'; return; }
+  if(!/^[6-9]\d{9}$/.test(mobile)){ err.textContent = 'Please enter a valid 10-digit mobile number.'; return; }
+  if(alt && !/^[6-9]\d{9}$/.test(alt)){ err.textContent = 'Alternate number should be a 10-digit mobile number (or leave it empty).'; return; }
+  if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ err.textContent = 'Please check the email address.'; return; }
+  Object.assign(USER, { name, mobile, altMobile:alt, email, address:document.getElementById('pfAddress').value.trim(), dp:pendingDp || '' });
+  try{ dbSet('user', USER); }catch(e){ err.textContent = 'Phone storage is full, so the photo could not be saved.'; return; }
+  showUserTop();
+  closePop('profilePop');
+}
+['pfMobile','pfAlt'].forEach(id=>document.getElementById(id).addEventListener('input', e=>{ e.target.value = e.target.value.replace(/\D/g,'').slice(0,10); }));
 
 function signature(){ return '\n\n— Sent by - '+USER.name+' ('+USER.mobile+')'; }
 // Opens WhatsApp Business directly on Android (falls back to normal WhatsApp link if Business isn't installed).
@@ -1780,7 +1894,7 @@ function applyRestore(mode){
 function startApp(){
   document.getElementById('registerScreen').classList.add('hide');
   document.getElementById('app').classList.remove('hide');
-  document.getElementById('hello').textContent = 'Hello, '+USER.name+' 👋';
+  showUserTop();
   loadDiary(todayStr());
   showTab(cameWithSharedText ? 'diary' : 'calendar');      // home page = Calendar
   showGreeting();
