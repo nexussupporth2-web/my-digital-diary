@@ -1,6 +1,6 @@
 # My Smart Diary — User manual
 
-**Version V-2.13**
+**Version V-2.14**
 
 A personal diary for your phone with a calendar, payments, reminders and notes. In the app, tap ⋮ › “Help – how to use” to open this manual at any time.
 
@@ -53,6 +53,7 @@ A personal diary for your phone with a calendar, payments, reminders and notes. 
 - “Total amount due” shows the balance of the bills in the list.
 - When a Title or Name is picked, “Share all” sends every listed bill in one message with the total amount due. If they share one mobile number, WhatsApp opens that chat.
 - When a Name is picked, “✅ Paid all” (next to Share all) marks every unpaid bill of that name as Paid in one tap, after you confirm.
+- Adding a new bill for a name (typed or pasted) permanently deletes that name's Paid bills, so only open bills stay on the list.
 - The share icon on a bill sends just that bill: amount, bill date, part payments, balance and due date.
 
 ### ⏰ Reminders

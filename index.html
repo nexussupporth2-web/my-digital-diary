@@ -736,6 +736,7 @@ nav.tabs{background:#fff; border-top:none; box-shadow:0 -6px 20px rgba(61,90,254
         <li>“Total amount due” shows the balance of the bills in the list.</li>
         <li>When a Title or Name is picked, “Share all” sends every listed bill in one message with the total amount due. If they share one mobile number, WhatsApp opens that chat.</li>
         <li>When a Name is picked, “✅ Paid all” (next to Share all) marks every unpaid bill of that name as Paid in one tap, after you confirm.</li>
+        <li>Adding a new bill for a name (typed or pasted) permanently deletes that name's Paid bills, so only open bills stay on the list.</li>
         <li>The share icon on a bill sends just that bill: amount, bill date, part payments, balance and due date.</li>
       </ul></div>
 
@@ -787,7 +788,7 @@ nav.tabs{background:#fff; border-top:none; box-shadow:0 -6px 20px rgba(61,90,254
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-2.13';
+const APP_VERSION = 'V-2.14';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('helpVer').textContent = 'My Smart Diary · Version '+APP_VERSION;
@@ -1578,10 +1579,16 @@ function billHint(){
   document.getElementById('pBillHint').textContent = v ? 'Due '+niceDate(addDays(v,90))+' · Over due from '+niceDate(addDays(v,95)) : 'Due date is 90 days after the bill date.';
 }
 let pPasteDue = '';
+// a new bill for a name permanently removes that name's Paid bills
+function dropPaidOf(payments, name){
+  const k = String(name||'').trim().toLowerCase();
+  return payments.filter(p=>!(p.status==='Paid' && String(p.name||'').trim().toLowerCase()===k));
+}
 function addPayment(){
   const name = document.getElementById('pName').value.trim();
   if(!name){ alert('Please enter a name.'); return; }
-  const payments = dbGet('payments', []);
+  let payments = dbGet('payments', []);
+  if(!editingPaymentId) payments = dropPaidOf(payments, name);
   const data = {
     title: document.getElementById('pTitle').value.trim(),
     name,
@@ -2144,7 +2151,7 @@ function parsePaymentText(text){
     { const dm = ppDateM(line);
       if(dm.d && line.toLowerCase().startsWith(dm.s.trim())){
         const rest = line.slice(dm.s.trim().length), a = ppAmount('₹'+rest.replace(/^[\s\-–:=,]+/,'').replace(/(₹|rs\.?|inr)/ig,'').replace(/\/-\s*$/,'').trim());
-        if(a){ newEntry(''); cur.billDate = dm.d; cur.amount = a; cur.dated = true; continue; }
+        if(a){ if(!(cur && !cur.amount && !cur.billDate && !cur.parts.length)) newEntry(cur ? cur.title : ''); cur.billDate = dm.d; cur.amount = a; cur.dated = true; continue; }
       }
     }
     const pureAmt = /^(?:₹|rs\.?|inr|amount|amt)\s*[:\-=]?\s*[\d,]+(?:\.\d+)?\s*(?:\/-)?$/i.test(line);
@@ -2252,7 +2259,7 @@ function addPastedPayments(){
   const name = r.name || document.getElementById('pName').value.trim();
   if(!name){ alert('No name found. Please type the name first, then paste again.'); return; }
   const mobile = r.mobile || document.getElementById('pMobile').value.trim();
-  const payments = dbGet('payments', []);
+  const payments = dropPaidOf(dbGet('payments', []), name);
   document.querySelectorAll('#ppList input:checked').forEach(cb=>{
     const x = r.entries[+cb.dataset.i];
     const p = { id:uid(), status:'Unpaid', title:x.title, name, mobile, amount:x.amount, billDate:x.billDate,
