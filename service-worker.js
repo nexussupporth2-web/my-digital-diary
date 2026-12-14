@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smart-diary-cache-v59';
+const CACHE_NAME = 'smart-diary-cache-v60';
 const ASSETS = [
   './',
   './index.html',
