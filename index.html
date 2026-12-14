@@ -720,6 +720,7 @@ nav.tabs{background:#fff; border-top:none; box-shadow:0 -6px 20px rgba(61,90,254
         <li>Write it like this (one line each): Name Fashion Focus · Title Cute Concept · Bill 1 jan 27 · Amount 27000 · Paid 20 jan 10000 · Paid 15 feb 7000.</li>
         <li>For several bills, write the Name once, then start each bill with a new Title line (or 1, 2, 3…). Its Bill, Amount and Paid lines go under it.</li>
         <li>Short style also works: first line the Name, second line the Title (e.g. supplier), then one line per bill as “date - amount” (14/08/26 - 55482/-), and a Total line at the end. Each date line becomes its own bill.</li>
+        <li>Several suppliers in one message: after a supplier's bills (and its Total / Net lines), write the next supplier's name on its own line, then its “date - amount” lines. Each supplier becomes the Title of its own bills, and the check screen shows each supplier's bills, total and Net.</li>
         <li>A “Found … payments” screen shows every bill with its balance and the total. Untick any you don't want, then tap Add. “Just keep it as a note” pastes the text as it is.</li>
         <li>No mobile in the message? The app uses the number saved on that person's earlier bills. Ordinary text pastes normally.</li>
       </ul></div>
@@ -788,7 +789,7 @@ nav.tabs{background:#fff; border-top:none; box-shadow:0 -6px 20px rgba(61,90,254
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-2.14';
+const APP_VERSION = 'V-2.15';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('helpVer').textContent = 'My Smart Diary · Version '+APP_VERSION;
@@ -2113,8 +2114,8 @@ function ppAmount(t){
 const MOBILE_RE = /(?:\+?91[\s\-]?)?([6-9]\d{4}[\s\-]?\d{5})(?!\d)/;
 function parsePaymentText(text){
   const lines = String(text).replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean);
-  const r = { name:'', mobile:'', amount:'', total:'', due:'', overdue:false, entries:[], extra:[] };
-  let cur = null, expect = 1, waitDue = false, found = false;
+  const r = { totals:[], nets:[], name:'', mobile:'', amount:'', total:'', due:'', overdue:false, entries:[], extra:[] };
+  let cur = null, expect = 1, waitDue = false, found = false, groupTitle = '';
   const newEntry = title => { cur = { title:title||'', amount:'', billDate:'', parts:[], details:[] }; r.entries.push(cur); found = true; return cur; };
   for(const raw of lines){
     let line = raw.replace(/^[*_~]+|[*_~]+$/g,'').trim();
@@ -2131,7 +2132,10 @@ function parsePaymentText(text){
       continue;
     }
     if((m = line.match(/^total(?:\s*(?:amount)?\s*(?:due|pending|balance))?\s*[:\-=]?\s*(.*)$/i))){
-      r.total = ppAmount('₹'+m[1].replace(/^(₹|rs\.?|inr)\s*/i,'')) || ''; found = true; continue;
+      r.total = ppAmount('₹'+m[1].replace(/^(₹|rs\.?|inr)\s*/i,'')) || ''; if(r.total) r.totals.push({ title: groupTitle || (cur ? cur.title : ''), amount:+r.total }); found = true; continue;
+    }
+    if((m = line.match(/^net\b\s*(?:amount)?\s*[:\-=]?\s*(.*)$/i))){
+      const a = ppAmount('₹'+m[1].replace(/^(₹|rs\.?|inr)\s*/i,'')); if(a){ r.nets.push({ title: groupTitle || (cur ? cur.title : ''), amount:+a }); found = true; continue; }
     }
     if((m = line.match(/^paid\b\s*[:\-]?\s*(.*)$/i))){
       if(!cur) newEntry('');
@@ -2151,7 +2155,7 @@ function parsePaymentText(text){
     { const dm = ppDateM(line);
       if(dm.d && line.toLowerCase().startsWith(dm.s.trim())){
         const rest = line.slice(dm.s.trim().length), a = ppAmount('₹'+rest.replace(/^[\s\-–:=,]+/,'').replace(/(₹|rs\.?|inr)/ig,'').replace(/\/-\s*$/,'').trim());
-        if(a){ if(!(cur && !cur.amount && !cur.billDate && !cur.parts.length)) newEntry(cur ? cur.title : ''); cur.billDate = dm.d; cur.amount = a; cur.dated = true; continue; }
+        if(a){ if(!(cur && !cur.amount && !cur.billDate && !cur.parts.length)) newEntry(groupTitle || (cur ? cur.title : '')); cur.billDate = dm.d; cur.amount = a; cur.dated = true; continue; }
       }
     }
     const pureAmt = /^(?:₹|rs\.?|inr|amount|amt)\s*[:\-=]?\s*[\d,]+(?:\.\d+)?\s*(?:\/-)?$/i.test(line);
@@ -2175,8 +2179,11 @@ function parsePaymentText(text){
       if(amt) title = title.replace(/\s*[\-=:]?\s*(?:₹|rs\.?|inr|amount|amt)?\s*[:\-=]?\s*[\d,]+(?:\.\d+)?\s*(?:\/-)?\s*$/i,'').trim();
       newEntry(title); cur.amount = amt; expect++; continue;
     }
+    // in the short style a plain line after bills starts a new group (e.g. next supplier)
+    if(cur && cur.dated && !ppAmount(line) && !ppDate(line)){ groupTitle = line; cur = null; continue; }
     if(cur){ const a = ppAmount(line); if(a && !cur.amount) cur.amount = a; if(!(pureAmt && a===cur.amount)) cur.details.push(line); continue; }
     if(!r.name){ r.name = line; continue; }
+    if(!groupTitle && !r.entries.length) groupTitle = line;
     r.extra.push(line);
   }
   // a plain line under the name (e.g. supplier) becomes the title of untitled bills
@@ -2241,11 +2248,21 @@ function showPastePop(){
       <b>${esc(x.title||'(no title)')}</b><span class="ppAmt">${x.amount?fmtINR(parseFloat(x.amount)):'No amount'}</span>
       ${lines.length?`<small>${esc(lines.join('\n'))}</small>`:''}</span></label>`;
   }).join('');
-  const tot = parseFloat(r.total)||0;
-  document.getElementById('ppCheck').innerHTML = (n>1 || r.entries.some(x=>x.parts.length)) ? (
-      `<div class="ppOk" style="color:#B4530A">Total amount due: ${fmtINR(balSum)}</div>` +
-      (tot && Math.abs(balSum-tot)>=0.5 && Math.abs(amtSum-tot)>=0.5 ? `<div class="ppWarn">⚠️ The message says Total due ${fmtINR(tot)}. Please check.</div>` : '')
-    ) : '';
+  // per title group: bills, sum, and the message's own Total / Net
+  const groups = [];
+  r.entries.forEach(x=>{ let g = groups.find(q=>q.title===x.title); if(!g){ g = { title:x.title, n:0, sum:0 }; groups.push(g); } g.n++; g.sum += parseFloat(x.amount)||0; });
+  let warn = '';
+  const gLines = groups.length>1 || r.nets.length ? groups.map(g=>{
+    const t = r.totals.find(q=>q.title===g.title), nt = r.nets.find(q=>q.title===g.title);
+    if(t && Math.abs(t.amount-g.sum)>=0.5) warn += `<div class="ppWarn">⚠️ ${esc(g.title)}: bills add up to ${fmtINR(g.sum)}, but Total says ${fmtINR(t.amount)}.</div>`;
+    return `<div class="popNote"><b>${esc(g.title||'(no title)')}</b> — ${g.n} bill${g.n===1?'':'s'} · ${fmtINR(g.sum)}${nt?' · Net '+fmtINR(nt.amount):''}</div>`;
+  }).join('') : '';
+  if(groups.length===1 && r.totals.length && !r.nets.length){
+    const t = r.totals[r.totals.length-1].amount;
+    if(Math.abs(balSum-t)>=0.5 && Math.abs(amtSum-t)>=0.5) warn += `<div class="ppWarn">⚠️ The message says Total ${fmtINR(t)}. Please check.</div>`;
+  }
+  document.getElementById('ppCheck').innerHTML = (n>1 || r.entries.some(x=>x.parts.length)) ?
+      gLines + `<div class="ppOk" style="color:#B4530A">Total amount due: ${fmtINR(balSum)}</div>` + warn : warn;
   ppCount();
   document.getElementById('payPastePop').classList.remove('hide');
 }
