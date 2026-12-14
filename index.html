@@ -186,6 +186,11 @@ nav.tabs{
 .sBal{border-top:1.5px solid var(--ink); font-size:17px;} .sBal b{color:#B4530A;}
 .okP{color:#1E9E57; font-weight:700;}
 .ico.ico-edit.on{outline:2px solid var(--accent); outline-offset:3px; border-radius:10px;}
+.formToggle{width:100%; display:flex; justify-content:space-between; align-items:center; background:none; border:none; padding:2px 0; font-family:'Fraunces',Georgia,serif; font-size:24px; font-weight:800; color:var(--accent); cursor:pointer; text-align:left;}
+.formToggle .chev{font-size:22px; color:var(--ink-soft);}
+.formBody{max-height:0; overflow:hidden; transition:max-height .35s ease;}
+.formBody.open{max-height:1600px; padding-top:12px;}
+.formToggle{font-size:19px;}
 .popNote{color:var(--ink-soft); font-size:14px; margin:4px 0 2px; line-height:1.4;}
 #photoPop{position:fixed; inset:0; z-index:100; background:rgba(20,24,36,.55); display:flex; align-items:flex-end; justify-content:center; padding:16px;}
 #photoPop .greetCard{width:100%; max-width:480px;}
@@ -494,13 +499,9 @@ nav.tabs{background:#fff; border-top:none; box-shadow:0 -6px 20px rgba(61,90,254
 
   <!-- PAYMENTS -->
   <section class="page hide" id="tab-payments">
-    <div class="card">
-      <h3>📊 Expense overview</h3>
-      <canvas id="expenseChart" width="600" height="200" style="width:100%; height:150px;"></canvas>
-      <div id="topPayees" class="meta" style="font-size:14px; color:var(--ink-soft); margin-top:6px;"></div>
-    </div>
     <div class="card" id="pFormCard">
-      <h3 id="pFormTitle">Add payment</h3>
+      <button class="formToggle" id="pFormToggle" onclick="togglePayForm()" aria-expanded="false"><span id="pFormTitle">➕ Add payment</span><span class="chev" id="pFormChev">▾</span></button>
+      <div id="pFormBody" class="formBody">
       <div class="field"><label>Title</label><input type="text" id="pTitle" list="pTitleList" placeholder="e.g. Fabric purchase, Rent, Salary"></div>
       <div class="field"><label>Name</label><input type="text" id="pName" list="pNameList"></div>
       <datalist id="pTitleList"></datalist><datalist id="pNameList"></datalist>
@@ -508,8 +509,9 @@ nav.tabs{background:#fff; border-top:none; box-shadow:0 -6px 20px rgba(61,90,254
       <div class="field"><label>Amount (₹)</label><input type="text" id="pAmount" inputmode="decimal" placeholder="₹"></div>
       <div class="field"><label>Bill date</label><input type="date" id="pBill" oninput="billHint()"><div class="fieldHint" id="pBillHint"></div></div>
       <div class="field"><label>Notes</label><textarea id="pNotes" rows="3"></textarea></div>
-      <button class="btn" style="width:100%;" id="pSaveBtn" onclick="addPayment()">Add payment</button>
+      <button class="btn" style="width:100%;" id="pSaveBtn" onclick="addPayment()">Save entry</button>
       <button class="todayLink hide" id="pCancelBtn" style="display:block; margin:10px auto 0;" onclick="cancelPaymentEdit()">Cancel editing</button>
+      </div>
     </div>
     <div class="filterRow" id="paymentFilterRow">
       <button class="on" data-f="all">All</button>
@@ -721,7 +723,7 @@ nav.tabs{background:#fff; border-top:none; box-shadow:0 -6px 20px rgba(61,90,254
       </ul></div>
 
       <div class="helpSec"><h4>💰 Payments – adding a bill</h4><ul>
-        <li>Fill Title (e.g. Fabric purchase, Rent), Name, Mobile, Amount, Bill date and Notes, then tap Add payment.</li>
+        <li>Tap the “➕ Add payment” bar to open the form, fill Title (e.g. Fabric purchase, Rent), Name, Mobile, Amount, Bill date and Notes, then tap Save entry. The form closes again by itself.</li>
         <li>Title and Name suggest what you typed before, so spellings stay the same.</li>
         <li>The due date is worked out from the Bill date: due 90 days after the bill. From day 91 to day 95 it shows “Due now” (orange). After 95 days it shows “OVER DUE” (red). Example: bill 1 Jan 2027 → due 1 Apr 2027 → over due from 6 Apr 2027.</li>
         <li>To change a bill, tap Edit (pencil), make the change and tap Save changes.</li>
@@ -807,7 +809,7 @@ nav.tabs{background:#fff; border-top:none; box-shadow:0 -6px 20px rgba(61,90,254
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-2.16';
+const APP_VERSION = 'V-2.17';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('helpVer').textContent = 'My Smart Diary · Version '+APP_VERSION;
@@ -1676,9 +1678,15 @@ function renderPayments(){
   td.classList.toggle('hide', !(dueSum>0 && paymentFilter!=='paid'));
   td.textContent = 'Total amount due: '+fmtINR(dueSum)+' ('+unpaid.length+' bill'+(unpaid.length===1?'':'s')+')';
   document.getElementById('paymentList').innerHTML = list.length ? renderPayList(list) : '<div class="empty">No payments here.</div>';
-  drawExpenseChart(dbGet('payments', []));
+}
+function togglePayForm(open){
+  const body = document.getElementById('pFormBody'), btn = document.getElementById('pFormToggle');
+  if(open===undefined) open = !body.classList.contains('open');
+  body.classList.toggle('open', open); btn.setAttribute('aria-expanded', open);
+  document.getElementById('pFormChev').textContent = open ? '▴' : '▾';
 }
 function drawExpenseChart(payments){
+  if(!document.getElementById('expenseChart')) return;
   const canvas = document.getElementById('expenseChart');
   const ctx = canvas.getContext('2d');
   ctx.clearRect(0,0,canvas.width,canvas.height);
@@ -1892,7 +1900,8 @@ function editPayment(id){
   document.getElementById('pAmount').value = p.amount||'';
   document.getElementById('pBill').value = p.billDate||''; billHint();
   document.getElementById('pNotes').value = p.notes||'';
-  document.getElementById('pFormTitle').textContent = 'Edit payment';
+  document.getElementById('pFormTitle').textContent = '✏️ Edit payment';
+  togglePayForm(true);
   document.getElementById('pSaveBtn').textContent = 'Save changes';
   document.getElementById('pCancelBtn').classList.remove('hide');
   const card = document.getElementById('pFormCard');
@@ -1901,8 +1910,9 @@ function editPayment(id){
 function cancelPaymentEdit(){
   editingPaymentId = null;
   ['pTitle','pName','pMobile','pAmount','pBill','pNotes'].forEach(id=>document.getElementById(id).value=''); pPasteDue=''; billHint();
-  document.getElementById('pFormTitle').textContent = 'Add payment';
-  document.getElementById('pSaveBtn').textContent = 'Add payment';
+  document.getElementById('pFormTitle').textContent = '➕ Add payment';
+  document.getElementById('pSaveBtn').textContent = 'Save entry';
+  togglePayForm(false);
   document.getElementById('pCancelBtn').classList.add('hide');
 }
 function deletePayment(id){

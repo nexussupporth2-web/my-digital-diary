@@ -1,6 +1,6 @@
 # My Smart Diary — User manual
 
-**Version V-2.16**
+**Version V-2.17**
 
 A personal diary for your phone with a calendar, payments, reminders and notes. In the app, tap ⋮ › “Help – how to use” to open this manual at any time.
 
@@ -29,7 +29,7 @@ A personal diary for your phone with a calendar, payments, reminders and notes. 
 - Sharing a day sends the text with all its photos and voice notes. Each photo shows the time it was added.
 
 ### 💰 Payments – adding a bill
-- Fill Title (e.g. Fabric purchase, Rent), Name, Mobile, Amount, Bill date and Notes, then tap Add payment.
+- Tap the “➕ Add payment” bar to open the form, fill Title (e.g. Fabric purchase, Rent), Name, Mobile, Amount, Bill date and Notes, then tap Save entry. The form closes again by itself.
 - Title and Name suggest what you typed before, so spellings stay the same.
 - The due date is worked out from the Bill date: due 90 days after the bill. From day 91 to day 95 it shows “Due now” (orange). After 95 days it shows “OVER DUE” (red). Example: bill 1 Jan 2027 → due 1 Apr 2027 → over due from 6 Apr 2027.
 - To change a bill, tap Edit (pencil), make the change and tap Save changes.
