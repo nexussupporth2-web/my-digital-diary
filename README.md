@@ -1,4 +1,4 @@
-# My Smart Diary v2.7 (simple version)
+# My Smart Diary v2.8 (simple version)
 
 A simple personal diary for your phone. Data stays on your phone (in the browser) and the app installs to the home screen.
 
@@ -18,7 +18,7 @@ Tap the ⋮ menu at the top right of the app and choose "Help – how to use" to
 - On a festival or bank-holiday date, the diary starts with that day's details.
 
 ### 💰 Payments
-- Fill title (e.g. Fabric purchase, Rent), name, mobile, amount, due date, notes and tap Add payment. Use the Title and Name filters (with All / Unpaid / Paid) to find payments fast.
+- Fill title (e.g. Fabric purchase, Rent), name, mobile, amount, due date, notes and tap Add payment. Use the Title and Name filters (with All / Unpaid / Paid) to find payments fast. When a Title or Name is picked, “Share all” sends every listed entry in one message with the total.
 - Each payment has icons for Share, Edit (pencil), a green Paid / red Unpaid button and Delete (red bin). While a payment is Unpaid, a 📞 call button shows at the top right (if no number is saved it asks for one first); it goes away once set to Paid.
 
 ### ⏰ Reminders
