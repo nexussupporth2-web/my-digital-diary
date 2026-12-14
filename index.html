@@ -713,6 +713,7 @@ nav.tabs{background:#fff; border-top:none; box-shadow:0 -6px 20px rgba(61,90,254
         <li>Copy a message and paste it into the Notes box. The app reads it and fills everything for you.</li>
         <li>Write it like this (one line each): Name Fashion Focus · Title Cute Concept · Bill 1 jan 27 · Amount 27000 · Paid 20 jan 10000 · Paid 15 feb 7000.</li>
         <li>For several bills, write the Name once, then start each bill with a new Title line (or 1, 2, 3…). Its Bill, Amount and Paid lines go under it.</li>
+        <li>Short style also works: first line the Name, second line the Title (e.g. supplier), then one line per bill as “date - amount” (14/08/26 - 55482/-), and a Total line at the end. Each date line becomes its own bill.</li>
         <li>A “Found … payments” screen shows every bill with its balance and the total. Untick any you don't want, then tap Add. “Just keep it as a note” pastes the text as it is.</li>
         <li>No mobile in the message? The app uses the number saved on that person's earlier bills. Ordinary text pastes normally.</li>
       </ul></div>
@@ -779,7 +780,7 @@ nav.tabs{background:#fff; border-top:none; box-shadow:0 -6px 20px rgba(61,90,254
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-2.11';
+const APP_VERSION = 'V-2.12';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('helpVer').textContent = 'My Smart Diary · Version '+APP_VERSION;
@@ -2122,6 +2123,12 @@ function parsePaymentText(text){
         continue;
       }
     }
+    { const dm = ppDateM(line);
+      if(dm.d && line.toLowerCase().startsWith(dm.s.trim())){
+        const rest = line.slice(dm.s.trim().length), a = ppAmount('₹'+rest.replace(/^[\s\-–:=,]+/,'').replace(/(₹|rs\.?|inr)/ig,'').replace(/\/-\s*$/,'').trim());
+        if(a){ newEntry(''); cur.billDate = dm.d; cur.amount = a; cur.dated = true; continue; }
+      }
+    }
     const pureAmt = /^(?:₹|rs\.?|inr|amount|amt)\s*[:\-=]?\s*[\d,]+(?:\.\d+)?\s*(?:\/-)?$/i.test(line);
     if(pureAmt && !cur && r.name){ r.amount = ppAmount(line); found = true; continue; }
     if((m = line.match(/^due(?:\s*(?:type|date|on|by))?\s*[:\-=]?\s*(.*)$/i)) || /^over\s*due\b/i.test(line)){
@@ -2147,6 +2154,8 @@ function parsePaymentText(text){
     if(!r.name){ r.name = line; continue; }
     r.extra.push(line);
   }
+  // a plain line under the name (e.g. supplier) becomes the title of untitled bills
+  if(r.entries.some(x=>!x.title) && r.extra.length){ const t = r.extra.shift(); r.entries.forEach(x=>{ if(!x.title) x.title = t; }); }
   if(r.overdue && !r.due){ const y = new Date(); y.setDate(y.getDate()-1); r.due = fmtDate(y); }
   // match an existing name (same spelling) and borrow its saved mobile
   const all = dbGet('payments', []);
@@ -2160,17 +2169,33 @@ function ppEntryState(r, x){
 }
 function onPayNotesPaste(e){
   const text = (e.clipboardData||window.clipboardData).getData('text');
-  if(!text || !text.includes('\n')) return;
+  if(handlePayText(text)) e.preventDefault();
+}
+// some phone keyboards paste without a paste event: catch a multi-line block arriving in one go
+let pNotesLast = '';
+function onPayNotesInput(e){
+  const el = e.target, val = el.value, delta = val.length - pNotesLast.length, end = el.selectionEnd;
+  if(delta >= 10 && end >= delta){
+    const ins = val.slice(end-delta, end);
+    if(ins.includes('\n') && val.slice(0,end-delta)+val.slice(end) === pNotesLast){
+      const before = pNotesLast;
+      if(handlePayText(ins)) el.value = before;
+    }
+  }
+  pNotesLast = el.value;
+}
+function handlePayText(text){
+  if(!text || !text.includes('\n')) return false;
   const r = parsePaymentText(text);
-  if(!r.useful) return;
-  e.preventDefault();
+  if(!r.useful) return false;
   pastedPay = Object.assign(r, { raw:text });
-  if(r.entries.length) return showPastePop();
+  if(r.entries.length){ showPastePop(); return true; }
   // no titles found: fill only the empty boxes
   const set = (id,v)=>{ const el = document.getElementById(id); if(v && !el.value.trim()) el.value = v; };
   set('pName', r.name); set('pMobile', r.mobile); set('pAmount', r.amount || r.total);
   if(r.due) pPasteDue = r.due;
-  const n = document.getElementById('pNotes'); n.value = (n.value.trim()? n.value.trim()+'\n' : '') + r.extra.join('\n');
+  setTimeout(()=>{ const n = document.getElementById('pNotes'); n.value = (n.value.trim()? n.value.trim()+'\n' : '') + r.extra.join('\n'); pNotesLast = n.value; },0);
+  return true;
 }
 function showPastePop(){
   const r = pastedPay;
@@ -2227,9 +2252,11 @@ function addPastedPayments(){
 function keepPasteAsNote(){
   if(!pastedPay) return;
   const n = document.getElementById('pNotes'); n.value = (n.value.trim()? n.value.trim()+'\n' : '') + pastedPay.raw.trim();
-  pastedPay = null;
+  pNotesLast = n.value; pastedPay = null;
 }
 document.getElementById('pNotes').addEventListener('paste', onPayNotesPaste);
+document.getElementById('pNotes').addEventListener('input', onPayNotesInput);
+document.getElementById('pNotes').addEventListener('focus', e=>{ pNotesLast = e.target.value; });
 
 function closePop(id){ document.getElementById(id).classList.add('hide'); }
 /* level 1 = only text, 2 = text + images, 3 = text + images + voice notes */

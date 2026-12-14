@@ -1,6 +1,6 @@
 # My Smart Diary — User manual
 
-**Version V-2.11**
+**Version V-2.12**
 
 A personal diary for your phone with a calendar, payments, reminders and notes. In the app, tap ⋮ › “Help – how to use” to open this manual at any time.
 
@@ -38,6 +38,7 @@ A personal diary for your phone with a calendar, payments, reminders and notes. 
 - Copy a message and paste it into the Notes box. The app reads it and fills everything for you.
 - Write it like this (one line each): Name Fashion Focus · Title Cute Concept · Bill 1 jan 27 · Amount 27000 · Paid 20 jan 10000 · Paid 15 feb 7000.
 - For several bills, write the Name once, then start each bill with a new Title line (or 1, 2, 3…). Its Bill, Amount and Paid lines go under it.
+- Short style also works: first line the Name, second line the Title (e.g. supplier), then one line per bill as “date - amount” (14/08/26 - 55482/-), and a Total line at the end. Each date line becomes its own bill.
 - A “Found … payments” screen shows every bill with its balance and the total. Untick any you don't want, then tap Add. “Just keep it as a note” pastes the text as it is.
 - No mobile in the message? The app uses the number saved on that person's earlier bills. Ordinary text pastes normally.
 
