@@ -1,6 +1,6 @@
 # My Smart Diary — User manual
 
-**Version V-2.15**
+**Version V-2.16**
 
 A personal diary for your phone with a calendar, payments, reminders and notes. In the app, tap ⋮ › “Help – how to use” to open this manual at any time.
 
@@ -42,6 +42,11 @@ A personal diary for your phone with a calendar, payments, reminders and notes. 
 - Several suppliers in one message: after a supplier's bills (and its Total / Net lines), write the next supplier's name on its own line, then its “date - amount” lines. Each supplier becomes the Title of its own bills, and the check screen shows each supplier's bills, total and Net.
 - A “Found … payments” screen shows every bill with its balance and the total. Untick any you don't want, then tap Add. “Just keep it as a note” pastes the text as it is.
 - No mobile in the message? The app uses the number saved on that person's earlier bills. Ordinary text pastes normally.
+
+### 📑 Payments – statement box (many bills, one title)
+- When one name has 2 or more bills with the same title, they show together in one box, like a statement: each bill's date, status and amount, then the Total.
+- Tap “+ Paid” in the box to add money received (date + amount). It is taken off the total (oldest bills first), shown with its date, and the Balance is at the end.
+- The buttons at the bottom of the box work on all its bills: Share (sends the whole statement), Paid / Unpaid, Delete. Edit shows a pencil and bin on each bill line to change or remove one bill.
 
 ### 💵 Payments – part payments, balance & status
 - Tap “+ Paid” on a bill to add money received (date + amount). The card lists each payment and the Balance.

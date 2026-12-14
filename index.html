@@ -161,8 +161,8 @@ nav.tabs{
 .totDue{margin:10px 2px 4px; padding:10px 14px; border-radius:12px; border:1.5px solid #F2C9A0; color:#B4530A; font-weight:700; font-size:16px; background:none;}
 .payLines{margin-top:4px; font-size:14px; color:var(--ink-soft); line-height:1.5;}
 .payLines .bal{font-weight:800; color:var(--ink); font-size:15px;}
-.payLines .dueNow{color:#E8761C; font-weight:700;}
-.payLines .od{color:#E53935; font-weight:800;}
+.payLines .dueNow, .sRow .dueNow{color:#E8761C; font-weight:700;}
+.payLines .od, .sRow .od{color:#E53935; font-weight:800;}
 .plusPaid{border:1.5px solid #1E9E57; color:#1E9E57; background:none; border-radius:999px; padding:2px 10px; font-weight:700; font-size:13px; margin-left:8px; cursor:pointer;}
 #partPop{position:fixed; inset:0; z-index:100; background:rgba(20,24,36,.55); display:flex; align-items:flex-end; justify-content:center; padding:16px;}
 #partPop .greetCard{width:100%; max-width:480px;}
@@ -174,6 +174,18 @@ nav.tabs{
 .allRow{display:flex; gap:10px;}
 .allRow .shareAllBtn{flex:1; min-width:0;}
 .paidAllBtn{border-color:#1E9E57 !important; color:#1E9E57 !important;}
+.stmt{margin-top:8px; border-top:1px dashed var(--line); padding-top:6px;}
+.sRow{display:flex; align-items:center; gap:8px; padding:5px 0; font-size:15px; border-bottom:1px solid rgba(0,0,0,.04);}
+.sRow .sDate{flex:0 0 74px; color:var(--ink); font-weight:600;}
+.sRow .sSt{flex:1; font-size:13px; color:var(--ink-soft);}
+.sRow .sAmt{font-weight:700; color:var(--ink); text-align:right;}
+.sRow .sEd{display:flex; gap:4px;} .sRow .sEd .ico{width:26px; height:26px;}
+.sRow.sPaid .sAmt, .sRow.sPaid .sSt{color:#1E9E57;}
+.sTot, .sBal{display:flex; justify-content:space-between; padding:7px 0; font-size:15px; color:var(--ink);}
+.sTot{border-top:1.5px solid var(--line); margin-top:2px;}
+.sBal{border-top:1.5px solid var(--ink); font-size:17px;} .sBal b{color:#B4530A;}
+.okP{color:#1E9E57; font-weight:700;}
+.ico.ico-edit.on{outline:2px solid var(--accent); outline-offset:3px; border-radius:10px;}
 .popNote{color:var(--ink-soft); font-size:14px; margin:4px 0 2px; line-height:1.4;}
 #photoPop{position:fixed; inset:0; z-index:100; background:rgba(20,24,36,.55); display:flex; align-items:flex-end; justify-content:center; padding:16px;}
 #photoPop .greetCard{width:100%; max-width:480px;}
@@ -725,6 +737,12 @@ nav.tabs{background:#fff; border-top:none; box-shadow:0 -6px 20px rgba(61,90,254
         <li>No mobile in the message? The app uses the number saved on that person's earlier bills. Ordinary text pastes normally.</li>
       </ul></div>
 
+      <div class="helpSec"><h4>📑 Payments – statement box (many bills, one title)</h4><ul>
+        <li>When one name has 2 or more bills with the same title, they show together in one box, like a statement: each bill's date, status and amount, then the Total.</li>
+        <li>Tap “+ Paid” in the box to add money received (date + amount). It is taken off the total (oldest bills first), shown with its date, and the Balance is at the end.</li>
+        <li>The buttons at the bottom of the box work on all its bills: Share (sends the whole statement), Paid / Unpaid, Delete. Edit shows a pencil and bin on each bill line to change or remove one bill.</li>
+      </ul></div>
+
       <div class="helpSec"><h4>💵 Payments – part payments, balance &amp; status</h4><ul>
         <li>Tap “+ Paid” on a bill to add money received (date + amount). The card lists each payment and the Balance.</li>
         <li>When the balance reaches ₹0, the bill turns Paid by itself. Open “+ Paid” again to see or delete (red bin) a part payment.</li>
@@ -789,7 +807,7 @@ nav.tabs{background:#fff; border-top:none; box-shadow:0 -6px 20px rgba(61,90,254
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-2.15';
+const APP_VERSION = 'V-2.16';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('helpVer').textContent = 'My Smart Diary · Version '+APP_VERSION;
@@ -933,6 +951,7 @@ function shareFor(kind, id){
   let d = null;
   if(kind==='payment')  d = captureShare(()=>whatsappPayee(id));
   if(kind==='payments') d = paymentsShareData();
+  if(kind==='group')    d = groupShareData(id);
   if(kind==='reminder') d = captureShare(()=>shareOneReminder(id));
   if(kind==='note')     d = captureShare(()=>shareOneNote(id));
   if(kind==='diary'){
@@ -1656,7 +1675,7 @@ function renderPayments(){
   const td = document.getElementById('pTotalDue');
   td.classList.toggle('hide', !(dueSum>0 && paymentFilter!=='paid'));
   td.textContent = 'Total amount due: '+fmtINR(dueSum)+' ('+unpaid.length+' bill'+(unpaid.length===1?'':'s')+')';
-  document.getElementById('paymentList').innerHTML = list.length ? list.map(paymentCard).join('') : '<div class="empty">No payments here.</div>';
+  document.getElementById('paymentList').innerHTML = list.length ? renderPayList(list) : '<div class="empty">No payments here.</div>';
   drawExpenseChart(dbGet('payments', []));
 }
 function drawExpenseChart(payments){
@@ -1709,10 +1728,131 @@ function paidAll(){
   list.forEach(p=>p.status='Paid');
   dbSet('payments',payments); renderPayments();
 }
+/* ---------- grouped statement card (same name + same title, 2+ bills) ---------- */
+let payGroups = [], editGroups = new Set(), partGroupIds = null;
+const groupKey = p => String(p.name||'').trim().toLowerCase()+'|'+String(p.title||'').trim().toLowerCase();
+function shortDate(ds){ if(!ds) return ''; const d = new Date(ds+'T00:00:00'); return d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+String(d.getFullYear()).slice(2); }
+function billSort(a,b){ return (a.billDate||a.dueDate||'').localeCompare(b.billDate||b.dueDate||''); }
+// payments received on a group: parts sharing a gp id are one payment
+function groupReceipts(bills){
+  const m = new Map();
+  bills.forEach(p=>(p.parts||[]).forEach((x,i)=>{
+    const k = x.gp || (p.id+':'+i);
+    const r = m.get(k) || { key:k, date:x.date, amount:0 };
+    r.amount += parseFloat(x.amount)||0; m.set(k, r);
+  }));
+  return [...m.values()].sort((a,b)=>a.date.localeCompare(b.date));
+}
+function groupStatusText(st, plain){
+  if(st.state==='paid') return plain ? 'Paid' : '<span class="okP">✅ Paid</span>';
+  if(st.state==='overdue') return plain ? 'OVER DUE' : '<span class="od">OVER DUE</span>';
+  if(st.state==='duenow') return plain ? 'Due now' : '<span class="dueNow">Due now</span>';
+  return st.due ? 'Due '+shortDate(st.due) : '';
+}
+function groupCard(g, gi){
+  const bills = g.slice().sort(billSort), first = bills[0], key = groupKey(first), editing = editGroups.has(key);
+  const sts = bills.map(payState), total = sts.reduce((a,s)=>a+s.amt,0), bal = sts.reduce((a,s)=>a+s.bal,0);
+  const allPaid = bills.every(p=>p.status==='Paid'), anyOd = sts.some(s=>s.state==='overdue');
+  const phone = phoneFor((bills.find(p=>p.mobile)||{}).mobile);
+  const rec = groupReceipts(bills);
+  return `<div class="item group ${anyOd?'overdue':''}">
+    ${first.title?`<div class="payTitle">${esc(first.title)}</div>`:''}
+    <div class="top"><span class="name">${esc(first.name)}</span><span class="topRight"><span class="tag ${allPaid?'paid':'unpaid'}">${allPaid?'Paid':'Unpaid'}</span>${!allPaid?(phone?`<a class="callIcon" href="tel:+${phone}" aria-label="Call">📞</a>`:`<a class="callIcon" href="#" onclick="addNumberAndCall('${first.id}');return false;" aria-label="Call">📞</a>`):''}</span></div>
+    <div class="stmt">
+      ${bills.map((p,i)=>`<div class="sRow"><span class="sDate">${esc(shortDate(p.billDate||p.dueDate)||'—')}</span><span class="sSt">${groupStatusText(sts[i])}</span><span class="sAmt">${fmtINR(sts[i].amt)}</span>${editing?`<span class="sEd"><button class="ico ico-edit" onclick="editPayment('${p.id}')" aria-label="Edit bill"></button><button class="ico ico-del" onclick="deletePayment('${p.id}')" aria-label="Delete bill"></button></span>`:''}</div>`).join('')}
+      <div class="sTot"><span>Total · ${bills.length} bills</span><b>${fmtINR(total)}</b></div>
+      ${rec.map(r=>`<div class="sRow sPaid"><span class="sDate">${esc(shortDate(r.date))}</span><span class="sSt">Paid</span><span class="sAmt">− ${fmtINR(r.amount)}</span></div>`).join('')}
+      <div class="sBal"><span>Balance</span><b>${fmtINR(bal)}</b></div>
+      ${!allPaid?`<div style="text-align:right"><button class="plusPaid" onclick="openGroupPart(${gi})">+ Paid</button></div>`:''}
+    </div>
+    <div class="actions icons">
+      <button class="ico ico-share" onclick="shareGroup(${gi})" aria-label="Share" title="Share"></button>
+      <button class="ico ico-edit ${editing?'on':''}" onclick="toggleGroupEdit(${gi})" aria-label="Edit" title="Edit"></button>
+      <button class="ico pill ${allPaid?'ico-unpaid':'ico-paid'}" onclick="groupSetPaid(${gi}, ${allPaid?'false':'true'})" aria-label="${allPaid?'Set unpaid':'Set paid'}" title="${allPaid?'Set unpaid':'Set paid'}"></button>
+      <button class="ico ico-del" onclick="deleteGroup(${gi})" aria-label="Delete" title="Delete"></button>
+    </div>
+  </div>`;
+}
+function renderPayList(list){
+  const map = new Map();
+  list.forEach(p=>{ const k = groupKey(p); if(!map.has(k)) map.set(k, []); map.get(k).push(p); });
+  payGroups = [];
+  return [...map.values()].map(g=>{
+    if(g.length<2) return paymentCard(g[0]);
+    payGroups.push(g.map(p=>p.id)); return groupCard(g, payGroups.length-1);
+  }).join('');
+}
+const groupBills = gi => { const ids = payGroups[gi]||[]; return dbGet('payments',[]).filter(p=>ids.includes(p.id)); };
+function toggleGroupEdit(gi){ const b = groupBills(gi); if(!b.length) return; const k = groupKey(b[0]); editGroups.has(k) ? editGroups.delete(k) : editGroups.add(k); renderPayments(); }
+function groupSetPaid(gi, paid){
+  const ids = payGroups[gi]||[], payments = dbGet('payments',[]);
+  payments.forEach(p=>{ if(ids.includes(p.id)) p.status = paid ? 'Paid' : 'Unpaid'; });
+  dbSet('payments',payments); renderPayments();
+}
+function deleteGroup(gi){
+  const b = groupBills(gi); if(!b.length) return;
+  if(!confirm('Delete all '+b.length+' bills of '+(b[0].title||'this title')+' for '+b[0].name+'?')) return;
+  const ids = payGroups[gi]; dbSet('payments', dbGet('payments',[]).filter(p=>!ids.includes(p.id)));
+  if(ids.includes(editingPaymentId)) cancelPaymentEdit();
+  renderPayments();
+}
+function openGroupPart(gi){
+  const bills = groupBills(gi).sort(billSort); if(!bills.length) return;
+  partFor = null; partGroupIds = payGroups[gi].slice();
+  const sts = bills.map(payState), total = sts.reduce((a,s)=>a+s.amt,0), bal = sts.reduce((a,s)=>a+s.bal,0);
+  document.getElementById('partInfo').innerHTML = '<b>'+esc(bills[0].title||'Bills')+'</b> · '+esc(bills[0].name)+'<br>Total '+fmtINR(total)+' · Paid '+fmtINR(total-bal)+' · <b>Balance '+fmtINR(bal)+'</b>';
+  document.getElementById('partList').innerHTML = groupReceipts(bills).map(r=>`<div class="partRow"><span>${esc(niceDate(r.date))} — ${fmtINR(r.amount)}</span><button class="ico ico-del" onclick="deleteGroupPart('${r.key}')" aria-label="Delete" title="Delete"></button></div>`).join('');
+  document.getElementById('partDate').value = todayStr();
+  document.getElementById('partAmt').value = '';
+  document.getElementById('partAmt').placeholder = bal ? 'Balance '+fmtINR(bal) : '₹';
+  document.getElementById('partPop').classList.remove('hide');
+}
+// a payment on a group is taken off the oldest bills first
+function saveGroupPart(amt, date){
+  const payments = dbGet('payments',[]), bills = payments.filter(p=>partGroupIds.includes(p.id)).sort(billSort);
+  const bal = bills.reduce((a,p)=>a+payState(p).bal,0);
+  if(amt > bal+0.5 && !confirm('This is more than the balance ('+fmtINR(bal)+'). Save only '+fmtINR(bal)+'?')) return;
+  let left = Math.min(amt, bal); const gp = 'gp'+uid();
+  bills.forEach(p=>{
+    if(left<=0) return; const b = Math.max(0, amountOf(p)-paidOf(p)); if(b<=0) return;
+    const take = Math.min(b, left); left -= take;
+    (p.parts = p.parts||[]).push({ date, amount:String(Math.round(take*100)/100), gp }); settleStatus(p);
+  });
+  dbSet('payments',payments); closePop('partPop'); renderPayments();
+}
+function deleteGroupPart(key){
+  if(!confirm('Delete this payment?')) return;
+  const payments = dbGet('payments',[]);
+  payments.filter(p=>partGroupIds.includes(p.id)).forEach(p=>{
+    const before = (p.parts||[]).length;
+    p.parts = (p.parts||[]).filter((x,i)=> (x.gp || (p.id+':'+i)) !== key);
+    if(p.parts.length!==before){ settleStatus(p); if(!p.parts.length) p.status = 'Unpaid'; }
+  });
+  dbSet('payments',payments); renderPayments();
+  const gi = payGroups.findIndex(ids=>ids.some(id=>partGroupIds.includes(id)));
+  if(gi>=0) openGroupPart(gi); else closePop('partPop');
+}
+function groupMessage(bills){
+  bills = bills.slice().sort(billSort);
+  const sts = bills.map(payState), total = sts.reduce((a,s)=>a+s.amt,0), bal = sts.reduce((a,s)=>a+s.bal,0);
+  let msg = 'Hello '+bills[0].name+',\n\n💰 *Statement'+(bills[0].title?' — '+bills[0].title:'')+'*\n\n';
+  msg += bills.map((p,i)=>shortDate(p.billDate||p.dueDate)+' — '+fmtINR(sts[i].amt)+(groupStatusText(sts[i],true)?' ('+groupStatusText(sts[i],true)+')':'')).join('\n');
+  msg += '\n\n*Total: '+fmtINR(total)+' ('+bills.length+' bills)*';
+  const rec = groupReceipts(bills);
+  if(rec.length) msg += '\n'+rec.map(r=>'Paid '+shortDate(r.date)+' — '+fmtINR(r.amount)).join('\n');
+  msg += '\n*Balance: '+fmtINR(bal)+'*';
+  return msg;
+}
+function shareGroup(gi){ shareFor('group', gi); }
+function groupShareData(gi){
+  const bills = groupBills(gi); if(!bills.length) return null;
+  return { text: groupMessage(bills)+signature(), phone: phoneFor((bills.find(p=>p.mobile)||{}).mobile) };
+}
+
 let partFor = null;
 function openPart(id){
   const p = dbGet('payments',[]).find(x=>x.id===id); if(!p) return;
-  partFor = id; const st = payState(p);
+  partFor = id; partGroupIds = null; const st = payState(p);
   document.getElementById('partInfo').innerHTML = '<b>'+esc(p.title||'Bill')+'</b> · '+esc(p.name)+'<br>Bill '+fmtINR(st.amt)+' · Paid '+fmtINR(st.paid)+' · <b>Balance '+fmtINR(st.bal)+'</b>';
   document.getElementById('partList').innerHTML = (p.parts||[]).map((x,i)=>`<div class="partRow"><span>${esc(niceDate(x.date))} — ${fmtINR(parseFloat(x.amount)||0)}</span><button class="ico ico-del" onclick="deletePart(${i})" aria-label="Delete" title="Delete"></button></div>`).join('');
   document.getElementById('partDate').value = todayStr();
@@ -1724,6 +1864,7 @@ function settleStatus(p){ if(amountOf(p)>0 && (p.parts||[]).length) p.status = (
 function savePart(){
   const amt = parseFloat(String(document.getElementById('partAmt').value).replace(/[^\d.]/g,''));
   if(!amt){ alert('Please enter the amount paid.'); return; }
+  if(partGroupIds) return saveGroupPart(amt, document.getElementById('partDate').value||todayStr());
   const payments = dbGet('payments',[]), p = payments.find(x=>x.id===partFor); if(!p) return;
   (p.parts = p.parts||[]).push({ date: document.getElementById('partDate').value||todayStr(), amount: String(amt) });
   p.parts.sort((a,b)=>a.date.localeCompare(b.date));
