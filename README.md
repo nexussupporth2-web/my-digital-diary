@@ -19,6 +19,9 @@ Tap the ⋮ menu at the top right of the app and choose "Help – how to use" to
 
 ### 💰 Payments
 - Fill title (e.g. Fabric purchase, Rent), name, mobile, amount, due date, notes and tap Add payment. Use the Title and Name filters (with All / Unpaid / Paid) to find payments fast. When a Title or Name is picked, “Share all” sends every listed entry in one message with the total.
+- Bill date: the due date is 90 days after the bill date; from day 91 it shows “Due now” and after 95 days “OVER DUE”.
+- “+ Paid” on a bill adds a part payment; the balance is worked out and the bill turns Paid when nothing is left. “Total amount due” shows the balance of the listed bills.
+- Quick fill: copy a message and paste it into the Notes box (Name …, Title …, Bill 1 jan 27, Amount 27000, Paid 20 jan 10000). Several Title lines (or 1, 2, 3…) become separate payments.
 - Each payment has icons for Share, Edit (pencil), a green Paid / red Unpaid button and Delete (red bin). While a payment is Unpaid, a 📞 call button shows at the top right (if no number is saved it asks for one first); it goes away once set to Paid.
 
 ### ⏰ Reminders
