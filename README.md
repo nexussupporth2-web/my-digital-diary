@@ -1,6 +1,6 @@
 # My Smart Diary — User manual
 
-**Version V-2.18**
+**Version V-2.20**
 
 A personal diary for your phone with a calendar, payments, reminders and notes. In the app, tap ⋮ › “Help – how to use” to open this manual at any time.
 
@@ -66,6 +66,8 @@ A personal diary for your phone with a calendar, payments, reminders and notes. 
 - Tap the “➕ Add reminder” bar to open the form, fill title, type, mobile (optional), date, time and notes and tap Save Reminder. The form closes again by itself.
 - Daily, Weekly, Monthly and Yearly repeat by themselves until you delete them. Custom rings once. Birthday and Anniversary come every year.
 - Each reminder has icons for Share, Edit (pencil) and Delete (red bin). With a mobile number saved, a 📞 call button shows at the top right and WhatsApp opens that person's chat.
+- When a reminder's time comes and the app is open (or the next time you open it that day), a popup shows it with a short beep. Tap OK, or Snooze 10 min to see it again later.
+- The app can't ring while it is closed. For that, tap “📅 Add to phone calendar” on a reminder — your phone's calendar then reminds you even when the app is closed.
 
 ### 🗒️ Notes
 - Tap the “➕ Add note” bar to open the form and save details like bank account numbers: Heading (party name), Type (e.g. account number) and Details, then tap Save Note.
@@ -79,6 +81,7 @@ A personal diary for your phone with a calendar, payments, reminders and notes. 
 
 ### 👤 My profile
 - Tap your photo at the top left, or ⋮ › “Edit my profile”, to change your photo, name, mobile number, alternate number, email and address. Tap Save.
+- Startup tone: in My profile tap “🎵 Choose” and pick a short sound from your phone (under 1 MB). It plays when the diary opens (some phones play it at your first touch). ▶ plays it, Remove takes it off.
 
 ### 💾 Backup & restore
 - Tap ⋮ › Backup & restore, choose 1. Only text, 2. Text with images, or 3. Text, images with voice notes, and tap “Make backup”. One zip file is saved in your phone's Downloads — send it to yourself on WhatsApp or keep it in Google Drive.
