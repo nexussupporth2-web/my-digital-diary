@@ -509,7 +509,7 @@ nav.tabs{background:#fff; border-top:none; box-shadow:0 -6px 20px rgba(61,90,254
       <div class="field"><label>Amount (₹)</label><input type="text" id="pAmount" inputmode="decimal" placeholder="₹"></div>
       <div class="field"><label>Bill date</label><input type="date" id="pBill" oninput="billHint()"><div class="fieldHint" id="pBillHint"></div></div>
       <div class="field"><label>Notes</label><textarea id="pNotes" rows="3"></textarea></div>
-      <button class="btn" style="width:100%;" id="pSaveBtn" onclick="addPayment()">Save entry</button>
+      <button class="btn" style="width:100%;" id="pSaveBtn" onclick="addPayment()">Add Payment</button>
       <button class="todayLink hide" id="pCancelBtn" style="display:block; margin:10px auto 0;" onclick="cancelPaymentEdit()">Cancel editing</button>
       </div>
     </div>
@@ -535,7 +535,8 @@ nav.tabs{background:#fff; border-top:none; box-shadow:0 -6px 20px rgba(61,90,254
   <!-- REMINDERS -->
   <section class="page hide" id="tab-reminders">
     <div class="card">
-      <h3 id="rFormTitle">Add reminder</h3>
+      <button class="formToggle" id="rFormToggle" onclick="toggleForm('r')" aria-expanded="false"><span id="rFormTitle">➕ Add reminder</span><span class="chev" id="rFormChev">▾</span></button>
+      <div id="rFormBody" class="formBody">
       <div class="field"><label>Title</label><input type="text" id="rTitle"></div>
       <div class="field"><label>Mobile (for 📞 call, optional)</label><input type="tel" id="rMobile" inputmode="tel" placeholder="98765 43210"></div>
       <div class="field"><label>Type</label>
@@ -547,8 +548,9 @@ nav.tabs{background:#fff; border-top:none; box-shadow:0 -6px 20px rgba(61,90,254
       <div class="field"><label>Date</label><input type="date" id="rDate"></div>
       <div class="field"><label>Time</label><input type="time" id="rTime"></div>
       <div class="field"><label>Notes</label><textarea id="rNotes" rows="3"></textarea></div>
-      <button class="btn" style="width:100%;" id="rSaveBtn" onclick="addReminder()">Add reminder</button>
+      <button class="btn" style="width:100%;" id="rSaveBtn" onclick="addReminder()">Save Reminder</button>
       <button class="todayLink hide" id="rCancelBtn" style="display:block; margin:10px auto 0;" onclick="cancelReminderEdit()">Cancel editing</button>
+      </div>
     </div>
     <div id="reminderList"></div>
     <div class="shareWrap">
@@ -558,13 +560,15 @@ nav.tabs{background:#fff; border-top:none; box-shadow:0 -6px 20px rgba(61,90,254
   <!-- NOTES -->
   <section class="page hide" id="tab-notes">
     <div class="card">
-      <h3 id="nFormTitle">Add note</h3>
+      <button class="formToggle" id="nFormToggle" onclick="toggleForm('n')" aria-expanded="false"><span id="nFormTitle">➕ Add note</span><span class="chev" id="nFormChev">▾</span></button>
+      <div id="nFormBody" class="formBody">
       <div class="field"><label>Heading</label><input type="text" id="nHeading" list="nHeadingList" placeholder="e.g. Party name"></div>
       <div class="field"><label>Type</label><input type="text" id="nType" list="nTypeList" placeholder="e.g. Account number"></div>
       <div class="field"><label>Details</label><textarea id="nDetails" rows="3" placeholder="Write the details here"></textarea></div>
       <datalist id="nHeadingList"></datalist><datalist id="nTypeList"></datalist>
-      <button class="btn" style="width:100%;" id="nSaveBtn" onclick="saveNote()">Add note</button>
+      <button class="btn" style="width:100%;" id="nSaveBtn" onclick="saveNote()">Save Note</button>
       <button class="todayLink hide" id="nCancelBtn" style="display:block; margin:10px auto 0;" onclick="cancelNoteEdit()">Cancel editing</button>
+      </div>
     </div>
     <div class="nFilters">
       <select id="fHeading" onchange="renderNotes()"></select>
@@ -723,7 +727,7 @@ nav.tabs{background:#fff; border-top:none; box-shadow:0 -6px 20px rgba(61,90,254
       </ul></div>
 
       <div class="helpSec"><h4>💰 Payments – adding a bill</h4><ul>
-        <li>Tap the “➕ Add payment” bar to open the form, fill Title (e.g. Fabric purchase, Rent), Name, Mobile, Amount, Bill date and Notes, then tap Save entry. The form closes again by itself.</li>
+        <li>Tap the “➕ Add payment” bar to open the form, fill Title (e.g. Fabric purchase, Rent), Name, Mobile, Amount, Bill date and Notes, then tap Add Payment. The form closes again by itself.</li>
         <li>Title and Name suggest what you typed before, so spellings stay the same.</li>
         <li>The due date is worked out from the Bill date: due 90 days after the bill. From day 91 to day 95 it shows “Due now” (orange). After 95 days it shows “OVER DUE” (red). Example: bill 1 Jan 2027 → due 1 Apr 2027 → over due from 6 Apr 2027.</li>
         <li>To change a bill, tap Edit (pencil), make the change and tap Save changes.</li>
@@ -762,13 +766,13 @@ nav.tabs{background:#fff; border-top:none; box-shadow:0 -6px 20px rgba(61,90,254
       </ul></div>
 
       <div class="helpSec"><h4>⏰ Reminders</h4><ul>
-        <li>Fill title, type, mobile (optional), date, time and notes and tap Add reminder.</li>
+        <li>Tap the “➕ Add reminder” bar to open the form, fill title, type, mobile (optional), date, time and notes and tap Save Reminder. The form closes again by itself.</li>
         <li>Daily, Weekly, Monthly and Yearly repeat by themselves until you delete them. Custom rings once. Birthday and Anniversary come every year.</li>
         <li>Each reminder has icons for Share, Edit (pencil) and Delete (red bin). With a mobile number saved, a 📞 call button shows at the top right and WhatsApp opens that person's chat.</li>
       </ul></div>
 
       <div class="helpSec"><h4>🗒️ Notes</h4><ul>
-        <li>Save details like bank account numbers: Heading (party name), Type (e.g. account number) and Details.</li>
+        <li>Tap the “➕ Add note” bar to open the form and save details like bank account numbers: Heading (party name), Type (e.g. account number) and Details, then tap Save Note.</li>
         <li>The Heading is always written in BOLD CAPITAL letters, whatever you type.</li>
         <li>Use the Heading / Type filters and the search box to find a note fast.</li>
         <li>Each note has icons for Share, Edit (pencil) and Delete (red bin).</li>
@@ -809,7 +813,7 @@ nav.tabs{background:#fff; border-top:none; box-shadow:0 -6px 20px rgba(61,90,254
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-2.17';
+const APP_VERSION = 'V-2.18';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('helpVer').textContent = 'My Smart Diary · Version '+APP_VERSION;
@@ -1679,6 +1683,12 @@ function renderPayments(){
   td.textContent = 'Total amount due: '+fmtINR(dueSum)+' ('+unpaid.length+' bill'+(unpaid.length===1?'':'s')+')';
   document.getElementById('paymentList').innerHTML = list.length ? renderPayList(list) : '<div class="empty">No payments here.</div>';
 }
+function toggleForm(k, open){
+  const body = document.getElementById(k+'FormBody'), btn = document.getElementById(k+'FormToggle');
+  if(open===undefined) open = !body.classList.contains('open');
+  body.classList.toggle('open', open); btn.setAttribute('aria-expanded', open);
+  document.getElementById(k+'FormChev').textContent = open ? '▴' : '▾';
+}
 function togglePayForm(open){
   const body = document.getElementById('pFormBody'), btn = document.getElementById('pFormToggle');
   if(open===undefined) open = !body.classList.contains('open');
@@ -1911,7 +1921,7 @@ function cancelPaymentEdit(){
   editingPaymentId = null;
   ['pTitle','pName','pMobile','pAmount','pBill','pNotes'].forEach(id=>document.getElementById(id).value=''); pPasteDue=''; billHint();
   document.getElementById('pFormTitle').textContent = '➕ Add payment';
-  document.getElementById('pSaveBtn').textContent = 'Save entry';
+  document.getElementById('pSaveBtn').textContent = 'Add Payment';
   togglePayForm(false);
   document.getElementById('pCancelBtn').classList.add('hide');
 }
@@ -1991,7 +2001,8 @@ function editReminder(id){
   document.getElementById('rDate').value = r.date||'';
   document.getElementById('rTime').value = r.time||'';
   document.getElementById('rNotes').value = r.notes||'';
-  document.getElementById('rFormTitle').textContent = 'Edit reminder';
+  document.getElementById('rFormTitle').textContent = '✏️ Edit reminder';
+  toggleForm('r', true);
   document.getElementById('rSaveBtn').textContent = 'Save changes';
   document.getElementById('rCancelBtn').classList.remove('hide');
   window.scrollTo({top:0, behavior:'smooth'});
@@ -1999,8 +2010,9 @@ function editReminder(id){
 function cancelReminderEdit(){
   editingReminderId = null;
   ['rTitle','rMobile','rDate','rTime','rNotes'].forEach(id=>document.getElementById(id).value='');
-  document.getElementById('rFormTitle').textContent = 'Add reminder';
-  document.getElementById('rSaveBtn').textContent = 'Add reminder';
+  document.getElementById('rFormTitle').textContent = '➕ Add reminder';
+  toggleForm('r', false);
+  document.getElementById('rSaveBtn').textContent = 'Save Reminder';
   document.getElementById('rCancelBtn').classList.add('hide');
 }
 function deleteReminder(id){
@@ -2174,7 +2186,8 @@ function editNote(id){
   document.getElementById('nHeading').value = n.heading;
   document.getElementById('nType').value = n.type;
   document.getElementById('nDetails').value = n.details||'';
-  document.getElementById('nFormTitle').textContent = 'Edit note';
+  document.getElementById('nFormTitle').textContent = '✏️ Edit note';
+  toggleForm('n', true);
   document.getElementById('nSaveBtn').textContent = 'Save changes';
   document.getElementById('nCancelBtn').classList.remove('hide');
   window.scrollTo({top:0, behavior:'smooth'});
@@ -2182,8 +2195,9 @@ function editNote(id){
 function cancelNoteEdit(){
   editingNoteId = null;
   ['nHeading','nType','nDetails'].forEach(id=>document.getElementById(id).value='');
-  document.getElementById('nFormTitle').textContent = 'Add note';
-  document.getElementById('nSaveBtn').textContent = 'Add note';
+  document.getElementById('nFormTitle').textContent = '➕ Add note';
+  toggleForm('n', false);
+  document.getElementById('nSaveBtn').textContent = 'Save Note';
   document.getElementById('nCancelBtn').classList.add('hide');
 }
 function deleteNote(id){

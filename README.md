@@ -1,6 +1,6 @@
 # My Smart Diary — User manual
 
-**Version V-2.17**
+**Version V-2.18**
 
 A personal diary for your phone with a calendar, payments, reminders and notes. In the app, tap ⋮ › “Help – how to use” to open this manual at any time.
 
@@ -29,7 +29,7 @@ A personal diary for your phone with a calendar, payments, reminders and notes. 
 - Sharing a day sends the text with all its photos and voice notes. Each photo shows the time it was added.
 
 ### 💰 Payments – adding a bill
-- Tap the “➕ Add payment” bar to open the form, fill Title (e.g. Fabric purchase, Rent), Name, Mobile, Amount, Bill date and Notes, then tap Save entry. The form closes again by itself.
+- Tap the “➕ Add payment” bar to open the form, fill Title (e.g. Fabric purchase, Rent), Name, Mobile, Amount, Bill date and Notes, then tap Add Payment. The form closes again by itself.
 - Title and Name suggest what you typed before, so spellings stay the same.
 - The due date is worked out from the Bill date: due 90 days after the bill. From day 91 to day 95 it shows “Due now” (orange). After 95 days it shows “OVER DUE” (red). Example: bill 1 Jan 2027 → due 1 Apr 2027 → over due from 6 Apr 2027.
 - To change a bill, tap Edit (pencil), make the change and tap Save changes.
@@ -63,12 +63,12 @@ A personal diary for your phone with a calendar, payments, reminders and notes. 
 - The share icon on a bill sends just that bill: amount, bill date, part payments, balance and due date.
 
 ### ⏰ Reminders
-- Fill title, type, mobile (optional), date, time and notes and tap Add reminder.
+- Tap the “➕ Add reminder” bar to open the form, fill title, type, mobile (optional), date, time and notes and tap Save Reminder. The form closes again by itself.
 - Daily, Weekly, Monthly and Yearly repeat by themselves until you delete them. Custom rings once. Birthday and Anniversary come every year.
 - Each reminder has icons for Share, Edit (pencil) and Delete (red bin). With a mobile number saved, a 📞 call button shows at the top right and WhatsApp opens that person's chat.
 
 ### 🗒️ Notes
-- Save details like bank account numbers: Heading (party name), Type (e.g. account number) and Details.
+- Tap the “➕ Add note” bar to open the form and save details like bank account numbers: Heading (party name), Type (e.g. account number) and Details, then tap Save Note.
 - The Heading is always written in BOLD CAPITAL letters, whatever you type.
 - Use the Heading / Type filters and the search box to find a note fast.
 - Each note has icons for Share, Edit (pencil) and Delete (red bin).
