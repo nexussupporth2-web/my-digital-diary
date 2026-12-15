@@ -416,6 +416,34 @@ nav.tabs{background:#fff; border-top:none; box-shadow:0 -6px 20px rgba(61,90,254
 .shareAllBtn .ico{flex:0 0 34px; width:34px; height:34px;}
 .shareAllBtn:active{transform:scale(.97);}
 </style>
+<script>
+(function(){ var t='system'; try{ t = JSON.parse(localStorage.getItem('smartDiary:theme')) || 'system'; }catch(e){}
+  var d = t==='dark' || (t==='system' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  if(d) document.documentElement.classList.add('dark'); })();
+</script>
+<style>
+html.dark{ --paper:#161C2C; --paper2:#1F2740; --ink:#E9EDF8; --ink-soft:#A8B2D1; --line:#33405F; --accent:#8C9EFF; color-scheme:dark; }
+html.dark body{background:linear-gradient(180deg,#0F1424 0%,#1A1530 100%) fixed; color:var(--ink);}
+html.dark h2, html.dark h3, html.dark .formToggle{color:#A9B4FF;}
+html.dark .field label{color:#C3A9FF;}
+html.dark .btn.light, html.dark nav.tabs, html.dark .calHead button, html.dark .calCell, html.dark .fmtBar button,
+html.dark .filterRow button, html.dark .menuDrop, html.dark #diaryText, html.dark .card, html.dark .item, html.dark .greetCard{background:var(--paper2); color:var(--ink);}
+html.dark .calHead button{color:#A9B4FF;}
+html.dark .calCell{color:var(--ink);}
+html.dark .calCell.fest{background:linear-gradient(135deg,#7A5A1E,#8A4A2A); color:#FFE3B0;}
+html.dark .filterRow button.on, html.dark .calCell.today{background:var(--grad); color:#fff;}
+html.dark .field input, html.dark .field select, html.dark .field textarea, html.dark #pNotes, html.dark #rNotes, html.dark #partPop input,
+html.dark .ppRow, html.dark .bkChoice, html.dark .tag.plain{background:var(--paper); color:var(--ink); border-color:var(--line);}
+html.dark .menuDrop button{color:var(--ink);}
+html.dark .ppWarn{background:#3A2A12; color:#FFCF8A;}
+html.dark .totDue{border-color:#7A4A1A; color:#FFB36B;}
+html.dark .sBal b{color:#FFB36B;} html.dark .sBal{border-top-color:var(--ink-soft);}
+html.dark .credit b{color:var(--ink);}
+html.dark .payTitle{color:#FFA552;}
+html.dark .payLines .od, html.dark .sRow .od{color:#FF6B6B;}
+html.dark .shareAllBtn{color:#A9B4FF; border-color:#5A6AC8;}
+html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
+</style>
 </head>
 <body>
 
@@ -580,7 +608,6 @@ nav.tabs{background:#fff; border-top:none; box-shadow:0 -6px 20px rgba(61,90,254
     <div class="nFilters">
       <select id="fHeading" onchange="renderNotes()"></select>
       <select id="fType" onchange="renderNotes()"></select>
-      <input type="search" id="fSearch" placeholder="🔍 Search notes" oninput="renderNotes()">
     </div>
     <div id="noteList"></div>
     <div class="shareWrap">
@@ -678,9 +705,12 @@ nav.tabs{background:#fff; border-top:none; box-shadow:0 -6px 20px rgba(61,90,254
         <input type="file" id="toneInput_reminder" accept="audio/*" class="hide" onchange="pickTone('reminder', this)">
         <div class="fieldHint">Plays when a reminder pops up. Use a short sound, under 1 MB. No tone = silent popup.</div>
       </div>
+      <div class="field"><label>Theme</label>
+        <select id="pfTheme" onchange="applyTheme(this.value)"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System default</option></select>
+      </div>
       <div class="popNote" id="pfErr" style="color:#E53935"></div>
       <button class="btn" onclick="saveProfile()">Save</button>
-      <button class="btn light" onclick="closePop('profilePop')">Cancel</button>
+      <button class="btn light" onclick="applyTheme(dbGet('theme','system')); closePop('profilePop')">Cancel</button>
     </div>
   </div>
 
@@ -808,7 +838,7 @@ nav.tabs{background:#fff; border-top:none; box-shadow:0 -6px 20px rgba(61,90,254
       <div class="helpSec"><h4>🗒️ Notes</h4><ul>
         <li>Tap the “➕ Add note” bar to open the form and save details like bank account numbers: Heading (party name), Type (e.g. account number) and Details, then tap Save Note.</li>
         <li>The Heading is always written in BOLD CAPITAL letters, whatever you type.</li>
-        <li>Use the Heading / Type filters and the search box to find a note fast.</li>
+        <li>Use the Heading / Type filters to find a note fast.</li>
         <li>Each note has icons for Share, Edit (pencil) and Delete (red bin).</li>
       </ul></div>
 
@@ -820,6 +850,7 @@ nav.tabs{background:#fff; border-top:none; box-shadow:0 -6px 20px rgba(61,90,254
       <div class="helpSec"><h4>👤 My profile</h4><ul>
         <li>Tap your photo at the top left, or ⋮ › “Edit my profile”, to change your photo, name, mobile number, alternate number, email and address. Tap Save.</li>
         <li>Startup tone and Reminder tone: in My profile tap “🎵 Choose” and pick your own short sound (under 1 MB) for each. The startup tone plays when the diary opens (some phones play it at your first touch); the reminder tone plays with the reminder popup. ▶ plays it, Remove takes it off. No tone chosen = no sound.</li>
+        <li>Theme: in My profile pick Light, Dark or System default (follows your phone's light/dark setting), then tap Save.</li>
       </ul></div>
 
       <div class="helpSec"><h4>💾 Backup &amp; restore</h4><ul>
@@ -848,7 +879,7 @@ nav.tabs{background:#fff; border-top:none; box-shadow:0 -6px 20px rgba(61,90,254
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-2.21';
+const APP_VERSION = 'V-2.22';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('helpVer').textContent = 'My Smart Diary · Version '+APP_VERSION;
@@ -944,7 +975,13 @@ function playSavedTone(key){
     document.addEventListener('pointerdown', once, true);
   });
 }
+function applyTheme(t){
+  const dark = t==='dark' || (t==='system' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.classList.toggle('dark', dark);
+}
+if(window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ()=>applyTheme(dbGet('theme','system')));
 function openProfile(){
+  document.getElementById('pfTheme').value = dbGet('theme','system');
   Object.keys(TONE_KEYS).forEach(k=>setPendingTone(k, dbGet(TONE_KEYS[k],'')));
   pendingDp = USER.dp || '';
   paintDp(pendingDp);
@@ -985,6 +1022,7 @@ function saveProfile(){
   if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ err.textContent = 'Please check the email address.'; return; }
   Object.assign(USER, { name, mobile, altMobile:alt, email, address:document.getElementById('pfAddress').value.trim(), dp:pendingDp || '' });
   if(!dbSet('user', USER)){ err.textContent = 'Phone storage is full, so the photo could not be saved.'; return; }
+  dbSet('theme', document.getElementById('pfTheme').value);
   for(const k of Object.keys(TONE_KEYS)){
     if(pendingTones[k]){ if(!dbSet(TONE_KEYS[k], pendingTones[k])){ err.textContent = 'Phone storage is full, so the tone could not be saved.'; return; } }
     else localStorage.removeItem(DB_PREFIX+TONE_KEYS[k]);
@@ -2238,9 +2276,7 @@ function fillNoteOptions(){
 }
 function filteredNotes(){
   const h = document.getElementById('fHeading').value, t = document.getElementById('fType').value;
-  const q = document.getElementById('fSearch').value.trim().toLowerCase();
-  return notesAll().filter(n=>(!h || n.heading===h) && (!t || n.type===t) &&
-    (!q || (n.heading+' '+n.type+' '+(n.details||'')).toLowerCase().includes(q)))
+  return notesAll().filter(n=>(!h || n.heading===h) && (!t || n.type===t))
     .sort((a,b)=> a.heading.localeCompare(b.heading,'en',{sensitivity:'base'}) || a.type.localeCompare(b.type,'en',{sensitivity:'base'}));
 }
 function renderNotes(){

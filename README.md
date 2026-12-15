@@ -1,6 +1,6 @@
 # My Smart Diary — User manual
 
-**Version V-2.21**
+**Version V-2.22**
 
 A personal diary for your phone with a calendar, payments, reminders and notes. In the app, tap ⋮ › “Help – how to use” to open this manual at any time.
 
@@ -72,7 +72,7 @@ A personal diary for your phone with a calendar, payments, reminders and notes. 
 ### 🗒️ Notes
 - Tap the “➕ Add note” bar to open the form and save details like bank account numbers: Heading (party name), Type (e.g. account number) and Details, then tap Save Note.
 - The Heading is always written in BOLD CAPITAL letters, whatever you type.
-- Use the Heading / Type filters and the search box to find a note fast.
+- Use the Heading / Type filters to find a note fast.
 - Each note has icons for Share, Edit (pencil) and Delete (red bin).
 
 ### 📤 Sharing
@@ -82,6 +82,7 @@ A personal diary for your phone with a calendar, payments, reminders and notes. 
 ### 👤 My profile
 - Tap your photo at the top left, or ⋮ › “Edit my profile”, to change your photo, name, mobile number, alternate number, email and address. Tap Save.
 - Startup tone and Reminder tone: in My profile tap “🎵 Choose” and pick your own short sound (under 1 MB) for each. The startup tone plays when the diary opens (some phones play it at your first touch); the reminder tone plays with the reminder popup. ▶ plays it, Remove takes it off. No tone chosen = no sound.
+- Theme: in My profile pick Light, Dark or System default (follows your phone's light/dark setting), then tap Save.
 
 ### 💾 Backup & restore
 - Tap ⋮ › Backup & restore, choose 1. Only text, 2. Text with images, or 3. Text, images with voice notes, and tap “Make backup”. One zip file is saved in your phone's Downloads — send it to yourself on WhatsApp or keep it in Google Drive.
