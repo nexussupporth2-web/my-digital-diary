@@ -663,12 +663,20 @@ nav.tabs{background:#fff; border-top:none; box-shadow:0 -6px 20px rgba(61,90,254
       <div class="field"><label>Email</label><input type="email" id="pfEmail" inputmode="email"></div>
       <div class="field"><label>Address</label><textarea id="pfAddress" rows="3"></textarea></div>
       <div class="field"><label>Startup tone</label>
-        <div class="toneRow"><span id="toneInfo" class="toneInfo">None</span>
-          <button class="tonePlay hide" id="tonePlayBtn" onclick="playTone(pendingTone)" aria-label="Play">▶</button>
-          <button class="dpChange" onclick="document.getElementById('toneInput').click()">🎵 Choose</button>
-          <button class="dpChange hide" id="toneRemove" onclick="setPendingTone('')">Remove</button></div>
-        <input type="file" id="toneInput" accept="audio/*" class="hide" onchange="pickTone(this)">
+        <div class="toneRow"><span id="toneInfo_startup" class="toneInfo">None</span>
+          <button class="tonePlay hide" id="tonePlay_startup" onclick="playTone(pendingTones.startup)" aria-label="Play">▶</button>
+          <button class="dpChange" onclick="document.getElementById('toneInput_startup').click()">🎵 Choose</button>
+          <button class="dpChange hide" id="toneRemove_startup" onclick="setPendingTone('startup','')">Remove</button></div>
+        <input type="file" id="toneInput_startup" accept="audio/*" class="hide" onchange="pickTone('startup', this)">
         <div class="fieldHint">Plays when the diary opens. Use a short sound, under 1 MB.</div>
+      </div>
+      <div class="field"><label>Reminder tone</label>
+        <div class="toneRow"><span id="toneInfo_reminder" class="toneInfo">None</span>
+          <button class="tonePlay hide" id="tonePlay_reminder" onclick="playTone(pendingTones.reminder)" aria-label="Play">▶</button>
+          <button class="dpChange" onclick="document.getElementById('toneInput_reminder').click()">🎵 Choose</button>
+          <button class="dpChange hide" id="toneRemove_reminder" onclick="setPendingTone('reminder','')">Remove</button></div>
+        <input type="file" id="toneInput_reminder" accept="audio/*" class="hide" onchange="pickTone('reminder', this)">
+        <div class="fieldHint">Plays when a reminder pops up. Use a short sound, under 1 MB. No tone = silent popup.</div>
       </div>
       <div class="popNote" id="pfErr" style="color:#E53935"></div>
       <button class="btn" onclick="saveProfile()">Save</button>
@@ -793,7 +801,7 @@ nav.tabs{background:#fff; border-top:none; box-shadow:0 -6px 20px rgba(61,90,254
         <li>Tap the “➕ Add reminder” bar to open the form, fill title, type, mobile (optional), date, time and notes and tap Save Reminder. The form closes again by itself.</li>
         <li>Daily, Weekly, Monthly and Yearly repeat by themselves until you delete them. Custom rings once. Birthday and Anniversary come every year.</li>
         <li>Each reminder has icons for Share, Edit (pencil) and Delete (red bin). With a mobile number saved, a 📞 call button shows at the top right and WhatsApp opens that person's chat.</li>
-        <li>When a reminder's time comes and the app is open (or the next time you open it that day), a popup shows it with a short beep. Tap OK, or Snooze 10 min to see it again later.</li>
+        <li>When a reminder's time comes and the app is open (or the next time you open it that day), a popup shows it and plays your Reminder tone (set in My profile; no tone = silent). Tap OK, or Snooze 10 min to see it again later.</li>
         <li>The app can't ring while it is closed. For that, tap “📅 Add to phone calendar” on a reminder — your phone's calendar then reminds you even when the app is closed.</li>
       </ul></div>
 
@@ -811,7 +819,7 @@ nav.tabs{background:#fff; border-top:none; box-shadow:0 -6px 20px rgba(61,90,254
 
       <div class="helpSec"><h4>👤 My profile</h4><ul>
         <li>Tap your photo at the top left, or ⋮ › “Edit my profile”, to change your photo, name, mobile number, alternate number, email and address. Tap Save.</li>
-        <li>Startup tone: in My profile tap “🎵 Choose” and pick a short sound from your phone (under 1 MB). It plays when the diary opens (some phones play it at your first touch). ▶ plays it, Remove takes it off.</li>
+        <li>Startup tone and Reminder tone: in My profile tap “🎵 Choose” and pick your own short sound (under 1 MB) for each. The startup tone plays when the diary opens (some phones play it at your first touch); the reminder tone plays with the reminder popup. ▶ plays it, Remove takes it off. No tone chosen = no sound.</li>
       </ul></div>
 
       <div class="helpSec"><h4>💾 Backup &amp; restore</h4><ul>
@@ -840,7 +848,7 @@ nav.tabs{background:#fff; border-top:none; box-shadow:0 -6px 20px rgba(61,90,254
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-2.20';
+const APP_VERSION = 'V-2.21';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('helpVer').textContent = 'My Smart Diary · Version '+APP_VERSION;
@@ -914,28 +922,30 @@ function paintDp(src){
   d.textContent = src ? '' : '👤';
   document.getElementById('dpRemove').classList.toggle('hide', !src);
 }
-let pendingTone = '';
-function setPendingTone(src){
-  pendingTone = src;
-  document.getElementById('toneInfo').textContent = src ? 'Added ('+Math.max(1,Math.round(src.length*0.75/1024))+' KB)' : 'None';
-  document.getElementById('tonePlayBtn').classList.toggle('hide', !src);
-  document.getElementById('toneRemove').classList.toggle('hide', !src);
+const TONE_KEYS = { startup:'startupTone', reminder:'reminderTone' };
+let pendingTones = { startup:'', reminder:'' };
+function setPendingTone(k, src){
+  pendingTones[k] = src;
+  document.getElementById('toneInfo_'+k).textContent = src ? 'Added ('+Math.max(1,Math.round(src.length*0.75/1024))+' KB)' : 'None';
+  document.getElementById('tonePlay_'+k).classList.toggle('hide', !src);
+  document.getElementById('toneRemove_'+k).classList.toggle('hide', !src);
 }
-function pickTone(input){
+function pickTone(k, input){
   const f = input.files && input.files[0]; input.value = ''; if(!f) return;
   if(f.size > 1024*1024){ alert('This sound is too big ('+Math.round(f.size/1024)+' KB). Please pick a short sound under 1 MB.'); return; }
-  const rd = new FileReader(); rd.onload = ()=>{ setPendingTone(rd.result); playTone(rd.result); }; rd.readAsDataURL(f);
+  const rd = new FileReader(); rd.onload = ()=>{ setPendingTone(k, rd.result); playTone(rd.result); }; rd.readAsDataURL(f);
 }
 function playTone(src){ if(!src) return Promise.reject(); try{ const a = new Audio(src); return a.play(); }catch(e){ return Promise.reject(e); } }
-function playStartupTone(){
-  const src = dbGet('startupTone',''); if(!src) return;
+function playStartupTone(){ playSavedTone('startupTone'); }
+function playSavedTone(key){
+  const src = dbGet(key,''); if(!src) return;
   playTone(src).catch(()=>{                       // phones block sound until the first touch
     const once = ()=>{ playTone(src).catch(()=>{}); document.removeEventListener('pointerdown', once, true); };
     document.addEventListener('pointerdown', once, true);
   });
 }
 function openProfile(){
-  setPendingTone(dbGet('startupTone',''));
+  Object.keys(TONE_KEYS).forEach(k=>setPendingTone(k, dbGet(TONE_KEYS[k],'')));
   pendingDp = USER.dp || '';
   paintDp(pendingDp);
   document.getElementById('profName').value = USER.name || '';
@@ -975,8 +985,10 @@ function saveProfile(){
   if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ err.textContent = 'Please check the email address.'; return; }
   Object.assign(USER, { name, mobile, altMobile:alt, email, address:document.getElementById('pfAddress').value.trim(), dp:pendingDp || '' });
   if(!dbSet('user', USER)){ err.textContent = 'Phone storage is full, so the photo could not be saved.'; return; }
-  if(pendingTone){ if(!dbSet('startupTone', pendingTone)){ err.textContent = 'Phone storage is full, so the tone could not be saved.'; return; } }
-  else localStorage.removeItem(DB_PREFIX+'startupTone');
+  for(const k of Object.keys(TONE_KEYS)){
+    if(pendingTones[k]){ if(!dbSet(TONE_KEYS[k], pendingTones[k])){ err.textContent = 'Phone storage is full, so the tone could not be saved.'; return; } }
+    else localStorage.removeItem(DB_PREFIX+TONE_KEYS[k]);
+  }
   showUserTop();
   closePop('profilePop');
 }
@@ -2107,18 +2119,6 @@ function occursOn(r, ds){
 }
 
 let dueNow = [];
-function beep(){
-  try{
-    const C = window.AudioContext || window.webkitAudioContext; if(!C) return;
-    const ctx = new C(), t = ctx.currentTime;
-    [[880,0],[1175,.18],[880,.36],[1175,.54]].forEach(([f,d])=>{
-      const o = ctx.createOscillator(), g = ctx.createGain(); o.type='sine'; o.frequency.value=f;
-      g.gain.setValueAtTime(0.0001,t+d); g.gain.exponentialRampToValueAtTime(0.35,t+d+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+d+0.16);
-      o.connect(g); g.connect(ctx.destination); o.start(t+d); o.stop(t+d+0.18);
-    });
-    if(ctx.state==='suspended'){ const once=()=>{ ctx.resume(); document.removeEventListener('pointerdown',once,true); }; document.addEventListener('pointerdown',once,true); }
-  }catch(e){}
-}
 function checkDueReminders(){
   const reminders = dbGet('reminders', []);
   const now = new Date(), hm = pad(now.getHours())+':'+pad(now.getMinutes()), today = todayStr();
@@ -2133,7 +2133,7 @@ function checkDueReminders(){
     fresh.forEach(r=>{ try{ new Notification('⏰ '+r.title, {body:r.notes||'', tag:r.id, icon:'icon-192.png?v=2'}); }catch(e){} });
   document.getElementById('dueList').innerHTML = due.map(r=>{ const ph = phoneFor(r.mobile); return `<div class="dueItem"><span style="flex:1"><b>${esc(r.title)}</b><small>${niceTime(r.time)}${r.notes?'\n'+esc(r.notes):''}</small></span>${ph?`<a class="callIcon" href="tel:+${ph}" aria-label="Call">📞</a>`:''}</div>`; }).join('');
   document.getElementById('duePop').classList.remove('hide');
-  beep();
+  playSavedTone('reminderTone');
 }
 function dueClose(snooze){
   const ids = dueNow.map(r=>r.id), reminders = dbGet('reminders', []), today = todayStr();
