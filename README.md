@@ -1,6 +1,6 @@
 # My Smart Diary — User manual
 
-**Version V-2.22**
+**Version V-2.23**
 
 A personal diary for your phone with a calendar, payments, reminders and notes. In the app, tap ⋮ › “Help – how to use” to open this manual at any time.
 
@@ -85,9 +85,11 @@ A personal diary for your phone with a calendar, payments, reminders and notes. 
 - Theme: in My profile pick Light, Dark or System default (follows your phone's light/dark setting), then tap Save.
 
 ### 💾 Backup & restore
-- Tap ⋮ › Backup & restore, choose 1. Only text, 2. Text with images, or 3. Text, images with voice notes, and tap “Make backup”. One zip file is saved in your phone's Downloads — send it to yourself on WhatsApp or keep it in Google Drive.
-- To bring data back: ⋮ › Backup & restore › “Restore from backup”, pick the file, then choose “Add to my current data” or “Replace my current data”.
-- New phone or after clearing the browser: on the first page tap “Restore from backup” and pick your latest backup.
+- Tap ⋮ › Backup & restore. Tick what to back up: Calendar, Diary, Payments, Reminders, Notes, or All. Calendar and Diary both mean what you wrote on dates.
+- Pick With images (photos and voice notes) or Without images (text only, smallest file), then tap “Make backup”. One zip file is saved in your phone's Downloads — send it on WhatsApp or keep it in Google Drive.
+- Your profile (name, photo, tones, theme) is not in the backup, so a backup can be restored on anyone's phone — an easy way to hand your data to someone else.
+- To bring data back: ⋮ › Backup & restore › “Restore from backup” and pick the file. Only the parts inside that backup can be ticked; choose With or Without images, then “Add to my current data” or “Replace my current data” (replace changes only the ticked parts).
+- New phone or after clearing the browser: on the first page tap “Restore from backup”, pick your backup, then type your name and mobile number and tap Start.
 
 ### 💡 Tips
 - Not seeing the newest version? Close the app fully and open it again. The version number is shown at the top of this manual and at the bottom of the app.

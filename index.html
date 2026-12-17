@@ -198,6 +198,12 @@ nav.tabs{
 .toneRow{display:flex; align-items:center; gap:8px; flex-wrap:wrap;} .toneInfo{flex:1; color:var(--ink-soft); font-size:15px;}
 .tonePlay{width:38px; height:38px; border-radius:50%; border:1.5px solid var(--accent); color:var(--accent); background:none; font-size:16px; cursor:pointer;}
 .calBtn{border:1.5px solid #3F6CF0; color:#3F6CF0; background:none; border-radius:999px; padding:3px 12px; font-weight:700; font-size:13px; margin-top:6px; cursor:pointer;}
+.bkGrid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;}
+.bkImg{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;}
+.bkTick{display:flex; align-items:center; gap:10px; padding:11px 12px; border:1.5px solid var(--line); border-radius:12px; background:var(--paper); font-weight:600; color:var(--ink); cursor:pointer;}
+.bkTick input{width:20px; height:20px; accent-color:var(--accent); flex-shrink:0;}
+.bkTick:has(input:checked){border-color:var(--accent);}
+.bkTick:has(input:disabled){opacity:.4;}
 .popNote{color:var(--ink-soft); font-size:14px; margin:4px 0 2px; line-height:1.4;}
 #photoPop{position:fixed; inset:0; z-index:100; background:rgba(20,24,36,.55); display:flex; align-items:flex-end; justify-content:center; padding:16px;}
 #photoPop .greetCard{width:100%; max-width:480px;}
@@ -620,10 +626,10 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
     <div class="greetCard">
       <h2>Backup &amp; restore</h2>
       <div class="popNote">What should the backup include?</div>
-      <label class="bkChoice"><input type="radio" name="bkLevel" value="1"><span>1. Only text<small>Smallest file</small></span></label>
-      <label class="bkChoice"><input type="radio" name="bkLevel" value="2"><span>2. Text with images<small>Text + photos</small></span></label>
-      <label class="bkChoice"><input type="radio" name="bkLevel" value="3" checked><span>3. Text, images with voice notes<small>Everything (biggest file)</small></span></label>
-      <button class="btn" onclick="closePop('backupPop'); makeBackup()">📦 Make backup (zip file)</button>
+      <div class="bkGrid"><label class="bkTick"><input type="checkbox" name="bkPart" value="calendar" onchange="bkTick('bkPart', this)"><span>Calendar</span></label><label class="bkTick"><input type="checkbox" name="bkPart" value="diary" onchange="bkTick('bkPart', this)"><span>Diary</span></label><label class="bkTick"><input type="checkbox" name="bkPart" value="payments" onchange="bkTick('bkPart', this)"><span>Payments</span></label><label class="bkTick"><input type="checkbox" name="bkPart" value="reminders" onchange="bkTick('bkPart', this)"><span>Reminders</span></label><label class="bkTick"><input type="checkbox" name="bkPart" value="notes" onchange="bkTick('bkPart', this)"><span>Notes</span></label><label class="bkTick"><input type="checkbox" name="bkPart" value="all" onchange="bkTick('bkPart', this)"><span>All</span></label></div>
+      <div class="bkImg"><label class="bkTick"><input type="radio" name="bkImg" value="1" checked><span>With images</span></label><label class="bkTick"><input type="radio" name="bkImg" value="0"><span>Without images</span></label></div>
+      <div class="popNote" style="font-size:13px">With images also keeps voice notes. Your profile is not included, so the backup can be restored on any phone.</div>
+      <button class="btn" onclick="if(!tickedParts('bkPart').length){alert('Please tick what to back up.');return;} closePop('backupPop'); makeBackup()">📦 Make backup (zip file)</button>
       <button class="btn" onclick="closePop('backupPop'); document.getElementById('appRestoreInput').click()">⤴️ Restore from backup</button>
       <button class="btn light" onclick="closePop('backupPop')">Cancel</button>
       <input type="file" id="appRestoreInput" accept=".zip,.txt,.json,application/zip,application/x-zip-compressed,text/plain,application/json" class="hide" onchange="pickRestoreFile(this)">
@@ -667,6 +673,9 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
     <div class="greetCard">
       <h2>Restore backup</h2>
       <div class="popNote" id="restoreInfo"></div>
+      <div class="popNote">What should be restored?</div>
+      <div class="bkGrid"><label class="bkTick"><input type="checkbox" name="rsPart" value="calendar" onchange="bkTick('rsPart', this)"><span>Calendar</span></label><label class="bkTick"><input type="checkbox" name="rsPart" value="diary" onchange="bkTick('rsPart', this)"><span>Diary</span></label><label class="bkTick"><input type="checkbox" name="rsPart" value="payments" onchange="bkTick('rsPart', this)"><span>Payments</span></label><label class="bkTick"><input type="checkbox" name="rsPart" value="reminders" onchange="bkTick('rsPart', this)"><span>Reminders</span></label><label class="bkTick"><input type="checkbox" name="rsPart" value="notes" onchange="bkTick('rsPart', this)"><span>Notes</span></label><label class="bkTick"><input type="checkbox" name="rsPart" value="all" onchange="bkTick('rsPart', this)"><span>All</span></label></div>
+      <div class="bkImg"><label class="bkTick"><input type="radio" name="rsImg" value="1" checked><span>With images</span></label><label class="bkTick"><input type="radio" name="rsImg" value="0"><span>Without images</span></label></div>
       <button class="btn" onclick="closePop('restorePop'); applyRestore('add')">➕ Add to my current data</button>
       <div class="popNote">Keeps everything you have now and adds what is in the backup.</div>
       <button class="btn" onclick="closePop('restorePop'); applyRestore('replace')">♻️ Replace my current data</button>
@@ -854,9 +863,11 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
       </ul></div>
 
       <div class="helpSec"><h4>💾 Backup &amp; restore</h4><ul>
-        <li>Tap ⋮ › Backup &amp; restore, choose 1. Only text, 2. Text with images, or 3. Text, images with voice notes, and tap “Make backup”. One zip file is saved in your phone's Downloads — send it to yourself on WhatsApp or keep it in Google Drive.</li>
-        <li>To bring data back: ⋮ › Backup &amp; restore › “Restore from backup”, pick the file, then choose “Add to my current data” or “Replace my current data”.</li>
-        <li>New phone or after clearing the browser: on the first page tap “Restore from backup” and pick your latest backup.</li>
+        <li>Tap ⋮ › Backup &amp; restore. Tick what to back up: Calendar, Diary, Payments, Reminders, Notes, or All. Calendar and Diary both mean what you wrote on dates.</li>
+        <li>Pick With images (photos and voice notes) or Without images (text only, smallest file), then tap “Make backup”. One zip file is saved in your phone's Downloads — send it on WhatsApp or keep it in Google Drive.</li>
+        <li>Your profile (name, photo, tones, theme) is not in the backup, so a backup can be restored on anyone's phone — an easy way to hand your data to someone else.</li>
+        <li>To bring data back: ⋮ › Backup &amp; restore › “Restore from backup” and pick the file. Only the parts inside that backup can be ticked; choose With or Without images, then “Add to my current data” or “Replace my current data” (replace changes only the ticked parts).</li>
+        <li>New phone or after clearing the browser: on the first page tap “Restore from backup”, pick your backup, then type your name and mobile number and tap Start.</li>
       </ul></div>
 
       <div class="helpSec"><h4>💡 Tips</h4><ul>
@@ -879,7 +890,7 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-2.22';
+const APP_VERSION = 'V-2.23';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('helpVer').textContent = 'My Smart Diary · Version '+APP_VERSION;
@@ -2352,20 +2363,37 @@ function backupStamp(){
   const d = new Date();
   return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+'.'+pad(d.getMinutes());
 }
-function buildBackup(){
+// what each backup choice covers (Calendar and Diary are both the data written on dates)
+const PART_KEYS = { calendar:k=>k.startsWith('diary:'), diary:k=>k.startsWith('diary:'), payments:k=>k==='payments', reminders:k=>k==='reminders', notes:k=>k==='notes' };
+const PART_NAMES = ['calendar','diary','payments','reminders','notes'];
+const keyWanted = (k, parts) => parts.some(p=>PART_KEYS[p](k));
+function buildBackup(parts){
+  parts = parts || PART_NAMES;
   const data = {};
   for(let i=0;i<localStorage.length;i++){
     const k = localStorage.key(i);
     if(!k || !k.startsWith(DB_PREFIX)) continue;
     const short = k.slice(DB_PREFIX.length);
-    if(/^(drive|driveToken)$/.test(short)) continue;
+    if(!keyWanted(short, parts)) continue;                 // profile, tones, theme and settings stay on this phone
     data[short] = localStorage.getItem(k);
   }
-  return { app:'My Smart Diary', version:APP_VERSION, savedAt:new Date().toISOString(), data };
+  return { app:'My Smart Diary', version:APP_VERSION, savedAt:new Date().toISOString(), parts, data };
 }
+function bkTick(name, box){
+  const boxes = [...document.querySelectorAll('input[name="'+name+'"]')].filter(x=>!x.disabled);
+  const all = boxes.find(x=>x.value==='all'), rest = boxes.filter(x=>x.value!=='all');
+  if(box.value==='all') rest.forEach(x=>x.checked = box.checked);
+  else if(all) all.checked = rest.every(x=>x.checked);
+  if(box.value==='calendar' || box.value==='diary'){        // same data: keep them together
+    const twin = boxes.find(x=>x.value===(box.value==='calendar'?'diary':'calendar')); if(twin) twin.checked = box.checked;
+    if(all) all.checked = rest.every(x=>x.checked);
+  }
+}
+const tickedParts = name => [...document.querySelectorAll('input[name="'+name+'"]:checked')].map(x=>x.value).filter(v=>v!=='all');
 function openBackupPop(){
-  const lv = dbGet('backupLevel', 3), r = document.querySelector('input[name="bkLevel"][value="'+lv+'"]');
-  if(r) r.checked = true;
+  const c = dbGet('backupChoice', { parts:PART_NAMES, img:1 });
+  document.querySelectorAll('input[name="bkPart"]').forEach(x=>{ x.checked = x.value==='all' ? PART_NAMES.every(p=>c.parts.includes(p)) : c.parts.includes(x.value); });
+  document.querySelector('input[name="bkImg"][value="'+(c.img?1:0)+'"]').checked = true;
   document.getElementById('backupPop').classList.remove('hide');
 }
 
@@ -2662,12 +2690,14 @@ async function readBackupFile(f){
 }
 
 async function makeBackup(){
-  const picked = document.querySelector('input[name="bkLevel"]:checked');
-  const level = picked ? +picked.value : 3;
-  dbSet('backupLevel', level);
+  const parts = tickedParts('bkPart'), img = +document.querySelector('input[name="bkImg"]:checked').value;
+  if(!parts.length){ alert('Please tick what to back up.'); document.getElementById('backupPop').classList.remove('hide'); return; }
+  dbSet('backupChoice', { parts, img });
+  const level = img ? 3 : 1;
   if(saveTimer){ clearTimeout(saveTimer); saveDiary(); }           // include what you just typed
-  const b = stripMedia(buildBackup(), level);
-  const label = ['','text only','text and images','full'][level];
+  const b = stripMedia(buildBackup(parts), level);
+  const names = PART_NAMES.every(p=>parts.includes(p)) ? 'all' : parts.filter(p=>p!=='calendar' || !parts.includes('diary')).join(' ');
+  const label = names+(img?' with images':' without images');
   const base = 'My Smart Diary backup ('+label+') '+backupStamp();
   let file;
   try{ file = new File([await makeZip('My Smart Diary backup.json', JSON.stringify(b))], base+'.zip', { type:'application/zip' }); }
@@ -2692,6 +2722,7 @@ async function restoreBackup(input){
   if(!confirm('Restore backup from '+stampText(b.savedAt)+'?\n'+days+' diary day(s) will be brought back.')) return;
   try{ Object.keys(b.data).forEach(k=>{ localStorage.setItem(DB_PREFIX+k, b.data[k]); }); }
   catch(e){ alert('Phone storage is full, so the backup could not be fully restored.'); }
+  if(!b.data.user) alert('Backup restored. Now type your name and mobile number and tap Start.');
   location.reload();
 }
 
@@ -2702,9 +2733,15 @@ async function pickRestoreFile(input){
   if(!f) return;
   let b; try{ b = await readBackupFile(f); }catch(e){ alert('This is not a My Smart Diary backup file.'); return; }
   pendingRestore = b;
-  const days = Object.keys(b.data).filter(k=>k.startsWith('diary:')).length;
-  document.getElementById('restoreInfo').textContent = 'Backup from '+stampText(b.savedAt)+' · '+days+' diary day(s) · '+
-    ['','only text','text with images','text, images with voice notes'][b.level];
+  const keys = Object.keys(b.data), days = keys.filter(k=>k.startsWith('diary:')).length;
+  const has = p => keys.some(k=>PART_KEYS[p](k));
+  document.getElementById('restoreInfo').textContent = 'Backup from '+stampText(b.savedAt)+' · '+days+' diary day(s) · '+(b.hasPhotos?'with images':'without images');
+  document.querySelectorAll('input[name="rsPart"]').forEach(x=>{
+    const ok = x.value==='all' ? PART_NAMES.some(has) : has(x.value);
+    x.disabled = !ok; x.checked = ok;
+  });
+  const wi = document.querySelector('input[name="rsImg"][value="1"]');
+  wi.disabled = !b.hasPhotos; document.querySelector('input[name="rsImg"][value="'+(b.hasPhotos?1:0)+'"]').checked = true;
   document.getElementById('restorePop').classList.remove('hide');
 }
 function mergeList(cur, add){                              // payments, reminders, notes: join by id
@@ -2724,17 +2761,23 @@ function mergeDay(cur, add){
   return out;
 }
 function applyRestore(mode){
-  const b = pendingRestore; pendingRestore = null; if(!b) return;
+  const b0 = pendingRestore; pendingRestore = null; if(!b0) return;
+  const parts = tickedParts('rsPart'), img = +document.querySelector('input[name="rsImg"]:checked').value;
+  if(!parts.length){ alert('Nothing was ticked, so nothing was restored.'); return; }
+  // only the ticked parts, and media only when "With images" is picked
+  const b = Object.assign({}, b0, { data:{} });
+  Object.keys(b0.data).forEach(k=>{ if(keyWanted(k, parts)) b.data[k] = b0.data[k]; });
+  if(!img){ stripMedia(b, 1); b.hasPhotos = false; b.hasVoice = false; }
   if(saveTimer){ clearTimeout(saveTimer); saveDiary(); }
   try{
     if(mode==='replace'){
-      if(!confirm('Replace ALL data on this phone with this backup?')) return;
+      if(!confirm('Replace the ticked data on this phone with this backup?')) return;
       const keepMedia = {};                                // a text-only backup keeps the photos you already have
       if(!b.hasPhotos || !b.hasVoice) Object.keys(localStorage).forEach(k=>{
         if(!k.startsWith(DB_PREFIX+'diary:')) return;
         try{ const e = JSON.parse(localStorage.getItem(k)); keepMedia[k.slice(DB_PREFIX.length)] = { photos:e.photos||[], voice:e.voice||[] }; }catch(_){}
       });
-      Object.keys(localStorage).filter(k=>k.startsWith(DB_PREFIX) && k!==DB_PREFIX+'user').forEach(k=>localStorage.removeItem(k));
+      Object.keys(localStorage).filter(k=>k.startsWith(DB_PREFIX) && keyWanted(k.slice(DB_PREFIX.length), parts)).forEach(k=>localStorage.removeItem(k));
       Object.keys(b.data).forEach(k=>{
         if(k==='user') return;                             // keep the name and number registered on this phone
         let v = b.data[k];
