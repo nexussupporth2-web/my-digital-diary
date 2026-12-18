@@ -1,6 +1,6 @@
 # My Smart Diary — User manual
 
-**Version V-2.31**
+**Version V-2.32**
 
 A personal diary for your phone with a calendar, payments, reminders and notes. In the app, tap ⋮ › “Help – how to use” to open this manual at any time.
 
