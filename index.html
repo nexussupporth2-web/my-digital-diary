@@ -235,6 +235,8 @@ nav.tabs{
 .soonImg{height:100%; width:auto; max-width:100%; object-fit:contain; pointer-events:none;}
 .soonPad{position:absolute; inset:0; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(4,1fr); touch-action:manipulation;}
 .soonPad span{display:block; -webkit-tap-highlight-color:transparent;}
+#partPop select{width:100%; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--paper); color:var(--ink); font-size:16px; margin-top:4px;}
+.sNote{font-size:11px; color:var(--ink-soft); font-weight:400;}
 .popNote{color:var(--ink-soft); font-size:14px; margin:4px 0 2px; line-height:1.4;}
 #photoPop{position:fixed; inset:0; z-index:100; background:rgba(20,24,36,.55); display:flex; align-items:flex-end; justify-content:center; padding:16px;}
 #photoPop .greetCard{width:100%; max-width:480px;}
@@ -698,7 +700,8 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
       <h2>Add part payment</h2>
       <div class="popNote" id="partInfo"></div>
       <div id="partList"></div>
-      <label>Date paid</label><input type="date" id="partDate">
+      <label>Type</label><select id="partType" class="partSel"><option>Received</option><option>Paid</option><option>Transfer</option></select>
+      <label>Date</label><input type="date" id="partDate">
       <label>Amount paid (₹)</label><input type="text" id="partAmt" inputmode="decimal">
       <button class="btn" onclick="savePart()">✔ Save payment</button>
       <button class="btn light" onclick="closePop('partPop')">Cancel</button>
@@ -800,6 +803,11 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
         <label class="bkTick hide" id="bioRow" style="margin-top:8px"><input type="checkbox" id="bioChk" onchange="toggleBio(this)"><span>Also unlock with fingerprint / face</span></label>
         <div class="fieldHint">Diary PIN: asked when the diary opens, when you come back after 1 minute, and before My profile opens. Kite PIN: a separate 4-digit PIN for the Kite page.</div>
       </div>
+      <div class="field"><label>Notifications</label>
+        <div class="toneRow"><span id="notifInfo" class="toneInfo">Off</span>
+          <button class="dpChange" id="notifBtn" onclick="turnOnNotifications()">🔔 Turn on notifications</button></div>
+        <div class="fieldHint">For reminder alerts. On iPhone this works only when the diary is opened from its Home Screen icon.</div>
+      </div>
       <div class="field"><label>Theme</label>
         <select id="pfTheme" onchange="applyTheme(this.value)"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System default</option></select>
       </div>
@@ -883,7 +891,8 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
         <li>Under the box are 3 icons: camera (take a photo or choose from the gallery), share (send the day) and mic (record a voice note; tap the red ⏹ to stop). Each photo and voice note has a red bin to delete it.</li>
         <li>On a festival or bank-holiday date, the diary starts with that day's details.</li>
         <li>Sharing a day sends the text with all its photos and voice notes. Each photo shows the time it was added.</li>
-        <li>Expenses: write a line “Expenses”, then one expense per line (e.g. Petrol - 500, Tea 40). A moment after you stop typing, the app adds “Total expenses: ₹…” two lines below the list and keeps it up to date. Only lines under “Expenses” are counted, up to the first empty line; anything above it is never counted.</li>
+        <li>Expenses: write a line “Expenses”, then one expense per line (e.g. Petrol - 500, Tea 40). A moment after you stop typing, “Total expenses: ₹…” appears two lines below the list. Only lines under “Expenses”, up to the first empty line, are counted.</li>
+        <li>Bills and money received: write a list with one bill per line as “date amount” (e.g. 8/8/26 1,20,000), and money received as “Received 50,000”, “Paid 25,000” or “Transfer 50,000”. Two lines below the list the diary writes: Total (all bills added), each Received / Paid / Transfer, Done (all money received) and Balance (Total − Due). The same works under “Expenses”.</li>
       </ul></div>
 
       <div class="helpSec"><h4>💰 Payments – adding a bill</h4><ul>
@@ -901,16 +910,17 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
         <li>Several suppliers in one message: after a supplier's bills (and its Total / Net lines), write the next supplier's name on its own line, then its “date - amount” lines. Each supplier becomes the Title of its own bills, and the check screen shows each supplier's bills, total and Net.</li>
         <li>A “Found … payments” screen shows every bill with its balance and the total. Untick any you don't want, then tap Add. “Just keep it as a note” pastes the text as it is.</li>
         <li>No mobile in the message? The app uses the number saved on that person's earlier bills. Ordinary text pastes normally.</li>
+        <li>Money received: lines starting with Received, Paid or Transfer are part payments (no date = today). Under “date - amount” bills they count for the whole group and are taken off the oldest bills first. The statement box shows Total, each Received / Paid / Transfer with its date, Done and Balance.</li>
       </ul></div>
 
       <div class="helpSec"><h4>📑 Payments – statement box (many bills, one title)</h4><ul>
         <li>When one name has 2 or more bills with the same title, they show together in one box, like a statement: each bill's date, status and amount, then the Total.</li>
-        <li>Tap “+ Paid” in the box to add money received (date + amount). It is taken off the total (oldest bills first), shown with its date, and the Balance is at the end.</li>
+        <li>Tap “+ Paid” in the box to add money received (Received, Paid or Transfer, date and amount). It is taken off the total (oldest bills first), shown with its date, and the Balance is at the end.</li>
         <li>The buttons at the bottom of the box work on all its bills: Share (sends the whole statement), Paid / Unpaid, Delete. Edit shows a pencil and bin on each bill line to change or remove one bill.</li>
       </ul></div>
 
       <div class="helpSec"><h4>💵 Payments – part payments, balance &amp; status</h4><ul>
-        <li>Tap “+ Paid” on a bill to add money received (date + amount). The card lists each payment and the Balance.</li>
+        <li>Tap “+ Paid” on a bill to add money received: pick Received, Paid or Transfer, the date and the amount. The card lists each payment and the Balance.</li>
         <li>When the balance reaches ₹0, the bill turns Paid by itself. Open “+ Paid” again to see or delete (red bin) a part payment.</li>
         <li>The green Paid / red Unpaid button changes the status by hand.</li>
         <li>While a bill is unpaid, a 📞 call button shows at the top right (if no number is saved it asks for one first).</li>
@@ -955,6 +965,7 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
       <div class="helpSec"><h4>👤 My profile</h4><ul>
         <li>Tap your photo at the top left, or ⋮ › “Edit my profile”, to change your photo, name, mobile number, alternate number, email and address. Tap Save.</li>
         <li>Startup tone and Reminder tone: in My profile tap “🎵 Choose” and pick your own short sound (under 1 MB) for each. The startup tone plays when the diary opens (some phones play it at your first touch); the reminder tone plays with the reminder popup. ▶ plays it, Remove takes it off. No tone chosen = no sound.</li>
+        <li>Notifications: in My profile tap “🔔 Turn on notifications” and allow them. On iPhone this only works in the Home Screen version of the diary (iOS 16.4 or newer).</li>
         <li>Theme: in My profile pick Light, Dark or System default (follows your phone's light/dark setting), then tap Save.</li>
         <li>PIN lock: in My profile tap “Set PIN” and type a 4-digit PIN twice. The diary then asks for it when it opens, and when you come back after 1 minute. You can also tick “Also unlock with fingerprint / face”. After 5 wrong tries it waits 30 seconds. Change or Turn off needs the current PIN. Forgot it? “Forgot PIN?” erases the data on this phone — then restore your latest backup.</li>
       </ul></div>
@@ -988,7 +999,7 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-2.33';
+const APP_VERSION = 'V-2.34';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('helpVer').textContent = 'My Smart Diary · Version '+APP_VERSION;
@@ -1091,7 +1102,7 @@ function applyTheme(t){
 if(window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ()=>applyTheme(dbGet('theme','system')));
 function openProfile(){
   if(pinOn() && !profileOk){ afterUnlock = ()=>{ profileOk = true; openProfile(); profileOk = false; }; showLock('Enter your PIN to open My profile'); return; }
-  refreshPinRow();
+  refreshPinRow(); refreshNotif();
   document.getElementById('pfTheme').value = dbGet('theme','system');
   Object.keys(TONE_KEYS).forEach(k=>setPendingTone(k, dbGet(TONE_KEYS[k],'')));
   pendingDp = USER.dp || '';
@@ -1332,24 +1343,60 @@ function loadDiary(ds){
 /* lines under "Expenses" (until an empty line) are added up; the total goes two lines below them */
 const EXP_PLAIN = l => l.replace(/[*_~`\u200B-\u200D\uFEFF]/g,'').replace(/\u00A0/g,' ').trim();
 const EXP_HEAD = /^expenses?\s*:?$/i, EXP_TOTAL = /^total expenses\s*:/i;
+// words that mean money received (taken off the total)
+const PAY_WORD = /^(paid|received|recieved|recived|receive|rcvd|transfer(?:red)?|trf)\b/i;
+const payLabel = w => /^pa/i.test(w) ? 'Paid' : /^(t|trf)/i.test(w) ? 'Transfer' : 'Received';
+const CALC_TOTAL = /^total\s+[\d,]+(?:\.\d+)?\s+←/i, CALC_BAL = /^balance\s+-?[\d,]+(?:\.\d+)?\s+←/i;
+const inr0 = v => (Math.round(v*100)/100).toLocaleString('en-IN', v%1 ? {minimumFractionDigits:2, maximumFractionDigits:2} : {});
+function lastNum(t){
+  let x = EXP_PLAIN(t).replace(/\/-/g,'');
+  const dm = (typeof ppDateM==='function') ? ppDateM(x) : {s:''}; if(dm.s) x = x.replace(dm.s,' ');
+  const nums = x.match(/\d[\d,]*(?:\.\d+)?/g); return nums ? parseFloat(nums[nums.length-1].replace(/,/g,''))||0 : null;
+}
+function datedBill(t){                       // "8/8/26 1,20,000" or "14/08/26 - 55482/-"
+  const x = EXP_PLAIN(t); if(typeof ppDateM!=='function') return null;
+  const dm = ppDateM(x); if(!dm.d || !x.toLowerCase().startsWith(dm.s.trim())) return null;
+  const rest = x.slice(dm.s.trim().length);
+  const m = rest.match(/^[\s\-–:=,]*(?:₹|rs\.?|inr)?\s*(\d[\d,]*(?:\.\d+)?)\s*(?:\/-)?\s*$/i);   // only "date amount" lines count
+  return m ? parseFloat(m[1].replace(/,/g,''))||0 : null;
+}
+function calcSummary(bills, pays){
+  const total = bills.reduce((a,b)=>a+b,0), done = pays.reduce((a,p)=>a+p.amt,0);
+  return ['Total '+inr0(total)+'      ← all bills added',
+          ...pays.map(p=>p.label+' '+inr0(p.amt)),
+          'Done '+inr0(done)+'       ← Received + Paid + Transfer',
+          'Balance '+inr0(total-done)+'      ← Total − Due'];
+}
+const isCalcRun = run => run.length && (EXP_TOTAL.test(EXP_PLAIN(run[0])) || CALC_TOTAL.test(EXP_PLAIN(run[0])));
 function withExpenseTotals(text){
   const L = String(text||'').split('\n'), out = [];
   let i = 0;
   while(i < L.length){
-    const line = L[i]; out.push(line); i++;
-    if(!EXP_HEAD.test(EXP_PLAIN(line))) continue;
-    let sum = 0, found = false;
-    while(i < L.length && EXP_PLAIN(L[i]) !== '' && !EXP_TOTAL.test(EXP_PLAIN(L[i])) && !EXP_HEAD.test(EXP_PLAIN(L[i]))){
-      const nums = EXP_PLAIN(L[i]).match(/\d[\d,]*(?:\.\d+)?/g);
-      if(nums){ sum += parseFloat(nums[nums.length-1].replace(/,/g,''))||0; found = true; }
-      out.push(L[i]); i++;
+    if(EXP_PLAIN(L[i])===''){ out.push(L[i]); i++; continue; }
+    let j = i; while(j < L.length && EXP_PLAIN(L[j])!=='') j++;
+    const run = L.slice(i, j); run.forEach(l=>out.push(l)); i = j;
+    if(isCalcRun(run)) continue;                                  // an old summary on its own: leave it
+    // what in this block is counted?
+    const hi = run.findIndex(l=>EXP_HEAD.test(EXP_PLAIN(l)));
+    let bills = [], pays = [], expenses = false;
+    if(hi>=0){
+      expenses = true;
+      run.slice(hi+1).forEach(l=>{ const t = EXP_PLAIN(l), n = lastNum(l); if(n===null) return;
+        if(PAY_WORD.test(t)) pays.push({ label:payLabel(t.match(PAY_WORD)[1]), amt:n }); else bills.push(n); });
+    } else {
+      run.forEach(l=>{ const t = EXP_PLAIN(l);
+        if(PAY_WORD.test(t)){ const n = lastNum(l); if(n!==null) pays.push({ label:payLabel(t.match(PAY_WORD)[1]), amt:n }); return; }
+        const d = datedBill(l); if(d!==null) bills.push(d); });
+      if(!bills.length) continue;                                 // ordinary writing: nothing to add up
     }
-    let j = i; while(j < L.length && EXP_PLAIN(L[j])==='') j++;          // drop the old total line
-    if(j < L.length && EXP_TOTAL.test(EXP_PLAIN(L[j]))) i = j+1;
-    if(found){
-      out.push('', '*Total expenses: ₹'+(Math.round(sum*100)/100).toLocaleString('en-IN', sum%1 ? {minimumFractionDigits:2, maximumFractionDigits:2} : {})+'*');
-      if(i < L.length && EXP_PLAIN(L[i])!=='' ) out.push('');
-    }
+    if(!bills.length && !pays.length) continue;
+    // drop the old summary right after this block, then write the new one
+    let k = i; while(k < L.length && EXP_PLAIN(L[k])==='') k++;
+    if(k < L.length){ let e = k; while(e < L.length && EXP_PLAIN(L[e])!=='') e++; if(isCalcRun(L.slice(k,e))) i = e; }
+    out.push('');
+    if(expenses && !pays.length) out.push('*Total expenses: ₹'+inr0(bills.reduce((a,b)=>a+b,0))+'*');
+    else calcSummary(bills, pays).forEach(l=>out.push(l));
+    if(i < L.length && EXP_PLAIN(L[i])!=='') out.push('');
   }
   return out.join('\n');
 }
@@ -1936,7 +1983,7 @@ function paymentCard(p){
     ${p.title?`<div class="payTitle">${esc(p.title)}</div>`:''}
     <div class="top"><span class="name">${esc(p.name)}</span><span class="topRight"><span class="tag ${p.status==='Paid'?'paid':'unpaid'}">${p.status}</span>${p.status!=='Paid'?(phone?`<a class="callIcon" href="tel:+${phone}" aria-label="Call">📞</a>`:`<a class="callIcon" href="#" onclick="addNumberAndCall('${p.id}');return false;" aria-label="Call">📞</a>`):''}</span></div>
     <div class="meta">${p.amount?fmtINR(st.amt):'No amount'}${p.billDate?' · Bill '+esc(niceDate(p.billDate)):''}</div>
-    <div class="payLines">${(p.parts||[]).map(x=>'Paid '+esc(niceDate(x.date))+' — '+fmtINR(parseFloat(x.amount)||0)).join('<br>')}${np?'<br>':''}${np&&st.state!=='paid'?'<span class="bal">Balance '+fmtINR(st.bal)+'</span> · ':''}${dueText(st)||(st.state==='paid'?'':'No due date')}${st.state!=='paid'?`<button class="plusPaid" onclick="openPart('${p.id}')">+ Paid</button>`:''}</div>
+    <div class="payLines">${(p.parts||[]).map(x=>esc(x.label||'Paid')+' '+esc(niceDate(x.date))+' — '+fmtINR(parseFloat(x.amount)||0)).join('<br>')}${np?'<br>':''}${np&&st.state!=='paid'?'<span class="bal">Balance '+fmtINR(st.bal)+'</span> · ':''}${dueText(st)||(st.state==='paid'?'':'No due date')}${st.state!=='paid'?`<button class="plusPaid" onclick="openPart('${p.id}')">+ Paid</button>`:''}</div>
     ${p.notes?`<div class="meta multi">${esc(p.notes)}</div>`:''}
     <div class="actions icons">
       <button class="ico ico-share" onclick="shareFor('payment','${p.id}')" aria-label="Share" title="Share"></button>
@@ -2054,7 +2101,7 @@ function groupReceipts(bills){
   const m = new Map();
   bills.forEach(p=>(p.parts||[]).forEach((x,i)=>{
     const k = x.gp || (p.id+':'+i);
-    const r = m.get(k) || { key:k, date:x.date, amount:0 };
+    const r = m.get(k) || { key:k, date:x.date, amount:0, label:x.label||'Paid' };
     r.amount += parseFloat(x.amount)||0; m.set(k, r);
   }));
   return [...m.values()].sort((a,b)=>a.date.localeCompare(b.date));
@@ -2076,9 +2123,10 @@ function groupCard(g, gi){
     <div class="top"><span class="name">${esc(first.name)}</span><span class="topRight"><span class="tag ${allPaid?'paid':'unpaid'}">${allPaid?'Paid':'Unpaid'}</span>${!allPaid?(phone?`<a class="callIcon" href="tel:+${phone}" aria-label="Call">📞</a>`:`<a class="callIcon" href="#" onclick="addNumberAndCall('${first.id}');return false;" aria-label="Call">📞</a>`):''}</span></div>
     <div class="stmt">
       ${bills.map((p,i)=>`<div class="sRow"><span class="sDate">${esc(shortDate(p.billDate||p.dueDate)||'—')}</span><span class="sSt">${groupStatusText(sts[i])}</span><span class="sAmt">${fmtINR(sts[i].amt)}</span>${editing?`<span class="sEd"><button class="ico ico-edit" onclick="editPayment('${p.id}')" aria-label="Edit bill"></button><button class="ico ico-del" onclick="deletePayment('${p.id}')" aria-label="Delete bill"></button></span>`:''}</div>`).join('')}
-      <div class="sTot"><span>Total · ${bills.length} bills</span><b>${fmtINR(total)}</b></div>
-      ${rec.map(r=>`<div class="sRow sPaid"><span class="sDate">${esc(shortDate(r.date))}</span><span class="sSt">Paid</span><span class="sAmt">− ${fmtINR(r.amount)}</span></div>`).join('')}
-      <div class="sBal"><span>Balance</span><b>${fmtINR(bal)}</b></div>
+      <div class="sTot"><span>Total · ${bills.length} bills <small class="sNote">← all bills added</small></span><b>${fmtINR(total)}</b></div>
+      ${rec.map(r=>`<div class="sRow sPaid"><span class="sDate">${esc(shortDate(r.date))}</span><span class="sSt">${esc(r.label)}</span><span class="sAmt">− ${fmtINR(r.amount)}</span></div>`).join('')}
+      ${rec.length?`<div class="sTot"><span>Done <small class="sNote">← Received + Paid + Transfer</small></span><b>${fmtINR(total-bal)}</b></div>`:''}
+      <div class="sBal"><span>Balance <small class="sNote">← Total − Due</small></span><b>${fmtINR(bal)}</b></div>
       ${!allPaid?`<div style="text-align:right"><button class="plusPaid" onclick="openGroupPart(${gi})">+ Paid</button></div>`:''}
     </div>
     <div class="actions icons">
@@ -2117,14 +2165,14 @@ function openGroupPart(gi){
   partFor = null; partGroupIds = payGroups[gi].slice();
   const sts = bills.map(payState), total = sts.reduce((a,s)=>a+s.amt,0), bal = sts.reduce((a,s)=>a+s.bal,0);
   document.getElementById('partInfo').innerHTML = '<b>'+esc(bills[0].title||'Bills')+'</b> · '+esc(bills[0].name)+'<br>Total '+fmtINR(total)+' · Paid '+fmtINR(total-bal)+' · <b>Balance '+fmtINR(bal)+'</b>';
-  document.getElementById('partList').innerHTML = groupReceipts(bills).map(r=>`<div class="partRow"><span>${esc(niceDate(r.date))} — ${fmtINR(r.amount)}</span><button class="ico ico-del" onclick="deleteGroupPart('${r.key}')" aria-label="Delete" title="Delete"></button></div>`).join('');
+  document.getElementById('partList').innerHTML = groupReceipts(bills).map(r=>`<div class="partRow"><span>${esc(r.label)} ${esc(niceDate(r.date))} — ${fmtINR(r.amount)}</span><button class="ico ico-del" onclick="deleteGroupPart('${r.key}')" aria-label="Delete" title="Delete"></button></div>`).join('');
   document.getElementById('partDate').value = todayStr();
   document.getElementById('partAmt').value = '';
   document.getElementById('partAmt').placeholder = bal ? 'Balance '+fmtINR(bal) : '₹';
   document.getElementById('partPop').classList.remove('hide');
 }
 // a payment on a group is taken off the oldest bills first
-function saveGroupPart(amt, date){
+function saveGroupPart(amt, date, label){
   const payments = dbGet('payments',[]), bills = payments.filter(p=>partGroupIds.includes(p.id)).sort(billSort);
   const bal = bills.reduce((a,p)=>a+payState(p).bal,0);
   if(amt > bal+0.5 && !confirm('This is more than the balance ('+fmtINR(bal)+'). Save only '+fmtINR(bal)+'?')) return;
@@ -2132,7 +2180,7 @@ function saveGroupPart(amt, date){
   bills.forEach(p=>{
     if(left<=0) return; const b = Math.max(0, amountOf(p)-paidOf(p)); if(b<=0) return;
     const take = Math.min(b, left); left -= take;
-    (p.parts = p.parts||[]).push({ date, amount:String(Math.round(take*100)/100), gp }); settleStatus(p);
+    (p.parts = p.parts||[]).push({ date, amount:String(Math.round(take*100)/100), gp, label:label||'Received' }); settleStatus(p);
   });
   dbSet('payments',payments); closePop('partPop'); renderPayments();
 }
@@ -2153,10 +2201,11 @@ function groupMessage(bills){
   const sts = bills.map(payState), total = sts.reduce((a,s)=>a+s.amt,0), bal = sts.reduce((a,s)=>a+s.bal,0);
   let msg = 'Hello '+bills[0].name+',\n\n💰 *Statement'+(bills[0].title?' — '+bills[0].title:'')+'*\n\n';
   msg += bills.map((p,i)=>shortDate(p.billDate||p.dueDate)+' — '+fmtINR(sts[i].amt)+(groupStatusText(sts[i],true)?' ('+groupStatusText(sts[i],true)+')':'')).join('\n');
-  msg += '\n\n*Total: '+fmtINR(total)+' ('+bills.length+' bills)*';
+  msg += '\n\n*Total '+fmtINR(total)+'*  ← all bills added ('+bills.length+' bills)';
   const rec = groupReceipts(bills);
-  if(rec.length) msg += '\n'+rec.map(r=>'Paid '+shortDate(r.date)+' — '+fmtINR(r.amount)).join('\n');
-  msg += '\n*Balance: '+fmtINR(bal)+'*';
+  if(rec.length){ msg += '\n'+rec.map(r=>r.label+' '+shortDate(r.date)+' — '+fmtINR(r.amount)).join('\n');
+    msg += '\n*Done '+fmtINR(total-bal)+'*  ← Received + Paid + Transfer'; }
+  msg += '\n*Balance '+fmtINR(bal)+'*  ← Total − Due';
   return msg;
 }
 function shareGroup(gi){ shareFor('group', gi); }
@@ -2170,7 +2219,7 @@ function openPart(id){
   const p = dbGet('payments',[]).find(x=>x.id===id); if(!p) return;
   partFor = id; partGroupIds = null; const st = payState(p);
   document.getElementById('partInfo').innerHTML = '<b>'+esc(p.title||'Bill')+'</b> · '+esc(p.name)+'<br>Bill '+fmtINR(st.amt)+' · Paid '+fmtINR(st.paid)+' · <b>Balance '+fmtINR(st.bal)+'</b>';
-  document.getElementById('partList').innerHTML = (p.parts||[]).map((x,i)=>`<div class="partRow"><span>${esc(niceDate(x.date))} — ${fmtINR(parseFloat(x.amount)||0)}</span><button class="ico ico-del" onclick="deletePart(${i})" aria-label="Delete" title="Delete"></button></div>`).join('');
+  document.getElementById('partList').innerHTML = (p.parts||[]).map((x,i)=>`<div class="partRow"><span>${esc(x.label||'Paid')} ${esc(niceDate(x.date))} — ${fmtINR(parseFloat(x.amount)||0)}</span><button class="ico ico-del" onclick="deletePart(${i})" aria-label="Delete" title="Delete"></button></div>`).join('');
   document.getElementById('partDate').value = todayStr();
   document.getElementById('partAmt').value = '';
   document.getElementById('partAmt').placeholder = st.bal ? 'Balance '+fmtINR(st.bal) : '₹';
@@ -2180,9 +2229,9 @@ function settleStatus(p){ if(amountOf(p)>0 && (p.parts||[]).length) p.status = (
 function savePart(){
   const amt = parseFloat(String(document.getElementById('partAmt').value).replace(/[^\d.]/g,''));
   if(!amt){ alert('Please enter the amount paid.'); return; }
-  if(partGroupIds) return saveGroupPart(amt, document.getElementById('partDate').value||todayStr());
+  if(partGroupIds) return saveGroupPart(amt, document.getElementById('partDate').value||todayStr(), document.getElementById('partType').value);
   const payments = dbGet('payments',[]), p = payments.find(x=>x.id===partFor); if(!p) return;
-  (p.parts = p.parts||[]).push({ date: document.getElementById('partDate').value||todayStr(), amount: String(amt) });
+  (p.parts = p.parts||[]).push({ date: document.getElementById('partDate').value||todayStr(), amount: String(amt), label: document.getElementById('partType').value });
   p.parts.sort((a,b)=>a.date.localeCompare(b.date));
   settleStatus(p); dbSet('payments',payments); closePop('partPop'); renderPayments();
 }
@@ -2236,7 +2285,8 @@ function whatsappPayee(id){
   const st = payState(p);
   if(p.amount) msg += '\nBill amount: '+fmtINR(st.amt);
   if(p.billDate) msg += '\nBill date: '+niceDate(p.billDate);
-  (p.parts||[]).forEach(x=> msg += '\nPaid '+niceDate(x.date)+': '+fmtINR(parseFloat(x.amount)||0));
+  (p.parts||[]).forEach(x=> msg += '\n'+(x.label||'Paid')+' '+niceDate(x.date)+': '+fmtINR(parseFloat(x.amount)||0));
+  if((p.parts||[]).length) msg += '\nDone: '+fmtINR(st.paid);
   if((p.parts||[]).length && st.state!=='paid') msg += '\n*Balance: '+fmtINR(st.bal)+'*';
   if(dueText(st,true)) msg += '\n'+dueText(st,true);
   if(p.notes) msg += '\nNote: '+p.notes;
@@ -2274,7 +2324,30 @@ function addReminder(){
   cancelReminderEdit();
   renderReminders();
   // Ask once for permission to pop up alerts (no settings page needed)
-  if('Notification' in window && Notification.permission==='default') Notification.requestPermission();
+  if('Notification' in window && Notification.permission==='default') Notification.requestPermission().then(refreshNotif).catch(()=>{});
+}
+function refreshNotif(){
+  const info = document.getElementById('notifInfo'), btn = document.getElementById('notifBtn'); if(!info) return;
+  const perm = ('Notification' in window) ? Notification.permission : 'none';
+  info.textContent = perm==='granted' ? 'On' : perm==='denied' ? 'Blocked' : 'Off';
+  btn.classList.toggle('hide', perm==='granted');
+}
+function turnOnNotifications(){
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  const standalone = window.navigator.standalone===true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  if(!('Notification' in window)){
+    alert(ios && !standalone ? 'On iPhone, notifications only work in the Home Screen version of the diary:\n\n1. In Safari tap Share › Add to Home Screen.\n2. Open the diary from that new icon.\n3. Tap “Turn on notifications” there.\n\n(Needs iOS 16.4 or newer.)' : 'This phone or browser does not allow notifications for the diary.');
+    return;
+  }
+  if(Notification.permission==='denied'){ alert('Notifications are blocked for the diary. Turn them on in your phone settings (Settings › Notifications), then try again.'); return; }
+  Notification.requestPermission().then(()=>{ refreshNotif(); if(Notification.permission==='granted') showNote('🔔 Notifications are on', 'Reminders will alert you here.', 'test'); }).catch(()=>{});
+}
+// shows an alert the way every phone accepts (iPhone needs the service worker)
+function showNote(title, body, tag){
+  const opts = { body:body||'', tag:tag||'', icon:'icon-192.png?v=2', badge:'icon-192.png?v=2' };
+  if(navigator.serviceWorker && navigator.serviceWorker.ready){
+    navigator.serviceWorker.ready.then(reg=>reg.showNotification(title, opts)).catch(()=>{ try{ new Notification(title, opts); }catch(e){} });
+  } else { try{ new Notification(title, opts); }catch(e){} }
 }
 function sortedReminders(){
   return dbGet('reminders', []).sort((a,b)=>((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||'')));
@@ -2366,7 +2439,7 @@ function checkDueReminders(){
   if(!fresh.length) return;
   dueNow = due;
   if('Notification' in window && Notification.permission==='granted')
-    fresh.forEach(r=>{ try{ new Notification('⏰ '+r.title, {body:r.notes||'', tag:r.id, icon:'icon-192.png?v=2'}); }catch(e){} });
+    fresh.forEach(r=>showNote('⏰ '+r.title, r.notes||'', r.id));
   document.getElementById('dueList').innerHTML = due.map(r=>{ const ph = phoneFor(r.mobile); return `<div class="dueItem"><span style="flex:1"><b>${esc(r.title)}</b><small>${niceTime(r.time)}${r.notes?'\n'+esc(r.notes):''}</small></span>${ph?`<a class="callIcon" href="tel:+${ph}" aria-label="Call">📞</a>`:''}</div>`; }).join('');
   document.getElementById('duePop').classList.remove('hide');
   playSavedTone('reminderTone');
@@ -2620,7 +2693,7 @@ function ppAmount(t){
 const MOBILE_RE = /(?:\+?91[\s\-]?)?([6-9]\d{4}[\s\-]?\d{5})(?!\d)/;
 function parsePaymentText(text){
   const lines = String(text).replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean);
-  const r = { totals:[], nets:[], name:'', mobile:'', amount:'', total:'', due:'', overdue:false, entries:[], extra:[] };
+  const r = { groupPays:[], totals:[], nets:[], name:'', mobile:'', amount:'', total:'', due:'', overdue:false, entries:[], extra:[] };
   let cur = null, expect = 1, waitDue = false, found = false, groupTitle = '';
   const newEntry = title => { cur = { title:title||'', amount:'', billDate:'', parts:[], details:[] }; r.entries.push(cur); found = true; return cur; };
   for(const raw of lines){
@@ -2643,11 +2716,16 @@ function parsePaymentText(text){
     if((m = line.match(/^net\b\s*(?:amount)?\s*[:\-=]?\s*(.*)$/i))){
       const a = ppAmount('₹'+m[1].replace(/^(₹|rs\.?|inr)\s*/i,'')); if(a){ r.nets.push({ title: groupTitle || (cur ? cur.title : ''), amount:+a }); found = true; continue; }
     }
-    if((m = line.match(/^paid\b\s*[:\-]?\s*(.*)$/i))){
-      if(!cur) newEntry('');
-      const dm = ppDateM(m[1], cur.billDate||'');
-      const a = ppAmount('₹'+m[1].replace(dm.s,' ').replace(/(₹|rs\.?|inr)/ig,' ').trim());
-      if(a){ cur.parts.push({ date: dm.d || todayStr(), amount:a }); continue; }
+    if((m = line.match(/^(paid|received|recieved|recived|receive|rcvd|transfer(?:red)?|trf)\b\s*[:\-]?\s*(.*)$/i))){
+      const label = payLabel(m[1]);
+      const dm = ppDateM(m[2], cur && cur.billDate || '');
+      const a = ppAmount('₹'+m[2].replace(dm.s,' ').replace(/(₹|rs\.?|inr)/ig,' ').replace(/\/-/g,' ').trim().split(/\s+/).pop());
+      if(a){
+        const pay = { date: dm.d || todayStr(), amount:a, label };
+        if(cur && cur.dated) r.groupPays.push(Object.assign({ title: groupTitle || cur.title || '' }, pay));   // short style: for the whole group
+        else { if(!cur) newEntry(''); cur.parts.push(pay); }
+        found = true; continue;
+      }
     }
     if((m = line.match(/^bill\b\s*(?:date)?\s*[:\-]?\s*(.*)$/i))){
       const dm = ppDateM(m[1]);
@@ -2693,7 +2771,7 @@ function parsePaymentText(text){
     r.extra.push(line);
   }
   // a plain line under the name (e.g. supplier) becomes the title of untitled bills
-  if(r.entries.some(x=>!x.title) && r.extra.length){ const t = r.extra.shift(); r.entries.forEach(x=>{ if(!x.title) x.title = t; }); }
+  if(r.entries.some(x=>!x.title) && r.extra.length){ const t = r.extra.shift(); r.entries.forEach(x=>{ if(!x.title) x.title = t; }); r.groupPays.forEach(g=>{ if(!g.title) g.title = t; }); }
   if(r.overdue && !r.due){ const y = new Date(); y.setDate(y.getDate()-1); r.due = fmtDate(y); }
   // match an existing name (same spelling) and borrow its saved mobile
   const all = dbGet('payments', []);
@@ -2746,7 +2824,7 @@ function showPastePop(){
     const st = ppEntryState(r, x); balSum += st.bal; amtSum += st.amt;
     const lines = [];
     if(x.billDate) lines.push('Bill '+niceDate(x.billDate));
-    x.parts.forEach(q=>lines.push('Paid '+niceDate(q.date)+' — '+fmtINR(parseFloat(q.amount)||0)));
+    x.parts.forEach(q=>lines.push((q.label||'Paid')+' '+niceDate(q.date)+' — '+fmtINR(parseFloat(q.amount)||0)));
     if(x.parts.length) lines.push((st.bal<=0?'✅ Fully paid':'Balance '+fmtINR(st.bal)));
     if(st.bal>0 && dueText(st,true)) lines.push(dueText(st,true));
     lines.push(...x.details);
@@ -2756,18 +2834,21 @@ function showPastePop(){
   }).join('');
   // per title group: bills, sum, and the message's own Total / Net
   const groups = [];
-  r.entries.forEach(x=>{ let g = groups.find(q=>q.title===x.title); if(!g){ g = { title:x.title, n:0, sum:0 }; groups.push(g); } g.n++; g.sum += parseFloat(x.amount)||0; });
+  r.entries.forEach(x=>{ let g = groups.find(q=>q.title===x.title); if(!g){ g = { title:x.title, n:0, sum:0, done:0 }; groups.push(g); } g.n++; g.sum += parseFloat(x.amount)||0; });
+  r.groupPays.forEach(q=>{ const g = groups.find(z=>z.title===q.title); if(g) g.done += parseFloat(q.amount)||0; });
+  groups.forEach(g=>{ if(g.done){ balSum -= Math.min(g.done, g.sum); } });
   let warn = '';
-  const gLines = groups.length>1 || r.nets.length ? groups.map(g=>{
+  const gLines = groups.length>1 || r.nets.length || r.groupPays.length ? groups.map(g=>{
     const t = r.totals.find(q=>q.title===g.title), nt = r.nets.find(q=>q.title===g.title);
     if(t && Math.abs(t.amount-g.sum)>=0.5) warn += `<div class="ppWarn">⚠️ ${esc(g.title)}: bills add up to ${fmtINR(g.sum)}, but Total says ${fmtINR(t.amount)}.</div>`;
-    return `<div class="popNote"><b>${esc(g.title||'(no title)')}</b> — ${g.n} bill${g.n===1?'':'s'} · ${fmtINR(g.sum)}${nt?' · Net '+fmtINR(nt.amount):''}</div>`;
+    const ps = r.groupPays.filter(q=>q.title===g.title);
+    return `<div class="popNote"><b>${esc(g.title||'(no title)')}</b> — ${g.n} bill${g.n===1?'':'s'} · Total ${fmtINR(g.sum)}${nt?' · Net '+fmtINR(nt.amount):''}${ps.length?'<br>'+ps.map(q=>esc(q.label)+' '+fmtINR(parseFloat(q.amount)||0)).join(' · ')+'<br>Done '+fmtINR(g.done)+' · <b>Balance '+fmtINR(Math.max(0,g.sum-g.done))+'</b>':''}</div>`;
   }).join('') : '';
   if(groups.length===1 && r.totals.length && !r.nets.length){
     const t = r.totals[r.totals.length-1].amount;
     if(Math.abs(balSum-t)>=0.5 && Math.abs(amtSum-t)>=0.5) warn += `<div class="ppWarn">⚠️ The message says Total ${fmtINR(t)}. Please check.</div>`;
   }
-  document.getElementById('ppCheck').innerHTML = (n>1 || r.entries.some(x=>x.parts.length)) ?
+  document.getElementById('ppCheck').innerHTML = (n>1 || r.entries.some(x=>x.parts.length) || r.groupPays.length) ?
       gLines + `<div class="ppOk" style="color:#B4530A">Total amount due: ${fmtINR(balSum)}</div>` + warn : warn;
   ppCount();
   document.getElementById('payPastePop').classList.remove('hide');
@@ -2782,12 +2863,17 @@ function addPastedPayments(){
   const name = r.name || document.getElementById('pName').value.trim();
   if(!name){ alert('No name found. Please type the name first, then paste again.'); return; }
   const mobile = r.mobile || document.getElementById('pMobile').value.trim();
-  const payments = dropPaidOf(dbGet('payments', []), name);
+  const payments = dropPaidOf(dbGet('payments', []), name), added = {};
   document.querySelectorAll('#ppList input:checked').forEach(cb=>{
     const x = r.entries[+cb.dataset.i];
     const p = { id:uid(), status:'Unpaid', title:x.title, name, mobile, amount:x.amount, billDate:x.billDate,
                 dueDate: x.billDate ? '' : r.due, parts:x.parts, notes:x.details.join('\n') };
-    settleStatus(p); payments.push(p);
+    settleStatus(p); payments.push(p); (added[x.title] = added[x.title]||[]).push(p);
+  });
+  r.groupPays.forEach(q=>{                                    // Received / Paid / Transfer for a whole group: oldest bills first
+    const bills = (added[q.title]||[]).slice().sort(billSort); let left = parseFloat(q.amount)||0; const gp = 'gp'+uid();
+    bills.forEach(p=>{ if(left<=0) return; const b = Math.max(0, amountOf(p)-paidOf(p)); if(b<=0) return;
+      const take = Math.min(b, left); left -= take; (p.parts = p.parts||[]).push({ date:q.date, amount:String(Math.round(take*100)/100), gp, label:q.label }); settleStatus(p); });
   });
   dbSet('payments', payments);
   closePop('payPastePop'); pastedPay = null;

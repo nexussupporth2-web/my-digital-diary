@@ -1,6 +1,6 @@
 # My Smart Diary — User manual
 
-**Version V-2.33**
+**Version V-2.34**
 
 A personal diary for your phone with a calendar, payments, reminders and notes. In the app, tap ⋮ › “Help – how to use” to open this manual at any time.
 
@@ -28,7 +28,8 @@ A personal diary for your phone with a calendar, payments, reminders and notes. 
 - Under the box are 3 icons: camera (take a photo or choose from the gallery), share (send the day) and mic (record a voice note; tap the red ⏹ to stop). Each photo and voice note has a red bin to delete it.
 - On a festival or bank-holiday date, the diary starts with that day's details.
 - Sharing a day sends the text with all its photos and voice notes. Each photo shows the time it was added.
-- Expenses: write a line “Expenses”, then one expense per line (e.g. Petrol - 500, Tea 40). A moment after you stop typing, the app adds “Total expenses: ₹…” two lines below the list and keeps it up to date. Only lines under “Expenses” are counted, up to the first empty line; anything above it is never counted.
+- Expenses: write a line “Expenses”, then one expense per line (e.g. Petrol - 500, Tea 40). A moment after you stop typing, “Total expenses: ₹…” appears two lines below the list. Only lines under “Expenses”, up to the first empty line, are counted.
+- Bills and money received: write a list with one bill per line as “date amount” (e.g. 8/8/26 1,20,000), and money received as “Received 50,000”, “Paid 25,000” or “Transfer 50,000”. Two lines below the list the diary writes: Total (all bills added), each Received / Paid / Transfer, Done (all money received) and Balance (Total − Due). The same works under “Expenses”.
 
 ### 💰 Payments – adding a bill
 - Tap the “➕ Add payment” bar to open the form, fill Title (e.g. Fabric purchase, Rent), Name, Mobile, Amount, Bill date and Notes, then tap Add Payment. The form closes again by itself.
@@ -44,14 +45,15 @@ A personal diary for your phone with a calendar, payments, reminders and notes. 
 - Several suppliers in one message: after a supplier's bills (and its Total / Net lines), write the next supplier's name on its own line, then its “date - amount” lines. Each supplier becomes the Title of its own bills, and the check screen shows each supplier's bills, total and Net.
 - A “Found … payments” screen shows every bill with its balance and the total. Untick any you don't want, then tap Add. “Just keep it as a note” pastes the text as it is.
 - No mobile in the message? The app uses the number saved on that person's earlier bills. Ordinary text pastes normally.
+- Money received: lines starting with Received, Paid or Transfer are part payments (no date = today). Under “date - amount” bills they count for the whole group and are taken off the oldest bills first. The statement box shows Total, each Received / Paid / Transfer with its date, Done and Balance.
 
 ### 📑 Payments – statement box (many bills, one title)
 - When one name has 2 or more bills with the same title, they show together in one box, like a statement: each bill's date, status and amount, then the Total.
-- Tap “+ Paid” in the box to add money received (date + amount). It is taken off the total (oldest bills first), shown with its date, and the Balance is at the end.
+- Tap “+ Paid” in the box to add money received (Received, Paid or Transfer, date and amount). It is taken off the total (oldest bills first), shown with its date, and the Balance is at the end.
 - The buttons at the bottom of the box work on all its bills: Share (sends the whole statement), Paid / Unpaid, Delete. Edit shows a pencil and bin on each bill line to change or remove one bill.
 
 ### 💵 Payments – part payments, balance & status
-- Tap “+ Paid” on a bill to add money received (date + amount). The card lists each payment and the Balance.
+- Tap “+ Paid” on a bill to add money received: pick Received, Paid or Transfer, the date and the amount. The card lists each payment and the Balance.
 - When the balance reaches ₹0, the bill turns Paid by itself. Open “+ Paid” again to see or delete (red bin) a part payment.
 - The green Paid / red Unpaid button changes the status by hand.
 - While a bill is unpaid, a 📞 call button shows at the top right (if no number is saved it asks for one first).
@@ -90,6 +92,7 @@ A personal diary for your phone with a calendar, payments, reminders and notes. 
 ### 👤 My profile
 - Tap your photo at the top left, or ⋮ › “Edit my profile”, to change your photo, name, mobile number, alternate number, email and address. Tap Save.
 - Startup tone and Reminder tone: in My profile tap “🎵 Choose” and pick your own short sound (under 1 MB) for each. The startup tone plays when the diary opens (some phones play it at your first touch); the reminder tone plays with the reminder popup. ▶ plays it, Remove takes it off. No tone chosen = no sound.
+- Notifications: in My profile tap “🔔 Turn on notifications” and allow them. On iPhone this only works in the Home Screen version of the diary (iOS 16.4 or newer).
 - Theme: in My profile pick Light, Dark or System default (follows your phone's light/dark setting), then tap Save.
 - PIN lock: in My profile tap “Set PIN” and type a 4-digit PIN twice. The diary then asks for it when it opens, and when you come back after 1 minute. You can also tick “Also unlock with fingerprint / face”. After 5 wrong tries it waits 30 seconds. Change or Turn off needs the current PIN. Forgot it? “Forgot PIN?” erases the data on this phone — then restore your latest backup.
 

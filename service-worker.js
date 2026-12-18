@@ -1,4 +1,4 @@
-const CACHE_NAME = 'smart-diary-cache-v86';
+const CACHE_NAME = 'smart-diary-cache-v87';
 const ASSETS = [
   './',
   './index.html',
@@ -44,4 +44,13 @@ self.addEventListener('fetch', (event) => {
         .then((c) => c || caches.match('./'))
     )
   );
+});
+
+// tapping a reminder notification opens the diary
+self.addEventListener('notificationclick', e=>{
+  e.notification.close();
+  e.waitUntil(clients.matchAll({ type:'window', includeUncontrolled:true }).then(list=>{
+    for(const c of list){ if('focus' in c) return c.focus(); }
+    return clients.openWindow('./');
+  }));
 });
