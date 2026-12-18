@@ -209,6 +209,25 @@ nav.tabs{
 .page.swL{animation:swInL .22s ease-out;} .page.swR{animation:swInR .22s ease-out;}
 .sgIco.kiteIco{font-size:46px;}
 .tabBtn{font-size:11px;} .tabBtn .em{font-size:21px;} .kiteTab{color:#F2994A !important;} .kiteTab .em{height:22px; display:flex; align-items:center; justify-content:center;} .kiteTab .lbl{display:block; line-height:1.2;}
+#pinSetPop{position:fixed; inset:0; z-index:310; background:rgba(20,24,36,.6); display:flex; align-items:center; justify-content:center; padding:16px;}
+#pinSetPop .greetCard{width:100%; max-width:420px;} #pinSetPop .btn{width:100%; margin-top:10px;}
+#pinSetPop input{width:100%; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--paper); color:var(--ink); font-size:22px; letter-spacing:10px; text-align:center;}
+#lockScreen{position:fixed; inset:0; z-index:300; background:var(--grad); display:flex; align-items:center; justify-content:center; padding:20px; color:#fff;}
+.lockBox{width:100%; max-width:340px; text-align:center;}
+.lockDp{width:96px; height:96px; border-radius:50%; margin:0 auto 10px; background:#fff center/cover no-repeat; border:3px solid rgba(255,255,255,.8); display:flex; align-items:center; justify-content:center; font-size:44px;}
+.lockName{font-size:20px; font-weight:800;}
+.lockMsg{margin-top:14px; font-size:15px; opacity:.95; min-height:20px;}
+.lockDots{display:flex; gap:16px; justify-content:center; margin:16px 0 22px;}
+.lockDots i{width:16px; height:16px; border-radius:50%; border:2px solid #fff;}
+.lockDots i.on{background:#fff;}
+.lockDots.shake{animation:lockShake .35s;}
+@keyframes lockShake{0%,100%{transform:none}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.lockPad{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; padding:0 16px;}
+.lockPad button{height:64px; border-radius:50%; border:none; background:rgba(255,255,255,.18); color:#fff; font-size:26px; font-weight:700; cursor:pointer;}
+.lockPad button:active{background:rgba(255,255,255,.35);}
+.lockPad button.hideBtn{visibility:hidden;}
+.lockPad button:disabled{opacity:.4;}
+.lockForgot{margin-top:18px; background:none; border:none; color:#fff; text-decoration:underline; font-size:15px; cursor:pointer;}
 .popNote{color:var(--ink-soft); font-size:14px; margin:4px 0 2px; line-height:1.4;}
 #photoPop{position:fixed; inset:0; z-index:100; background:rgba(20,24,36,.55); display:flex; align-items:flex-end; justify-content:center; padding:16px;}
 #photoPop .greetCard{width:100%; max-width:480px;}
@@ -674,6 +693,34 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
     </div>
   </div>
 
+  <div id="pinSetPop" class="hide">
+    <div class="greetCard">
+      <h2 id="pinSetHead">Set PIN</h2>
+      <div class="field" id="pinOldRow"><label>Current PIN</label><input type="password" id="pinOld" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+      <div class="field" id="pinNewRow"><label>New 4-digit PIN</label><input type="password" id="pinNew" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+      <div class="field" id="pinNew2Row"><label>Type it again</label><input type="password" id="pinNew2" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+      <div class="popNote" id="pinSetErr" style="color:#E53935"></div>
+      <button class="btn" onclick="savePinSet()">Save</button>
+      <button class="btn light" onclick="closePop('pinSetPop')">Cancel</button>
+    </div>
+  </div>
+
+  <div id="lockScreen" class="hide">
+    <div class="lockBox">
+      <div class="lockDp" id="lockDp"></div>
+      <div class="lockName" id="lockName"></div>
+      <div class="lockMsg" id="lockMsg">Enter your PIN</div>
+      <div class="lockDots" id="lockDots"><i></i><i></i><i></i><i></i></div>
+      <div class="lockPad">
+        <button onclick="pinKey('1')">1</button><button onclick="pinKey('2')">2</button><button onclick="pinKey('3')">3</button>
+        <button onclick="pinKey('4')">4</button><button onclick="pinKey('5')">5</button><button onclick="pinKey('6')">6</button>
+        <button onclick="pinKey('7')">7</button><button onclick="pinKey('8')">8</button><button onclick="pinKey('9')">9</button>
+        <button class="hideBtn" id="lockBio" onclick="bioUnlock()" aria-label="Fingerprint">👆</button><button onclick="pinKey('0')">0</button><button onclick="pinKey('del')" aria-label="Delete">⌫</button>
+      </div>
+      <button class="lockForgot" onclick="forgotPin()">Forgot PIN?</button>
+    </div>
+  </div>
+
   <div id="restorePop" class="hide" onclick="if(event.target===this)this.classList.add('hide')">
     <div class="greetCard">
       <h2>Restore backup</h2>
@@ -718,6 +765,14 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
           <button class="dpChange hide" id="toneRemove_reminder" onclick="setPendingTone('reminder','')">Remove</button></div>
         <input type="file" id="toneInput_reminder" accept="audio/*" class="hide" onchange="pickTone('reminder', this)">
         <div class="fieldHint">Plays when a reminder pops up. Use a short sound, under 1 MB. No tone = silent popup.</div>
+      </div>
+      <div class="field"><label>PIN lock</label>
+        <div class="toneRow"><span id="pinInfo" class="toneInfo">Off</span>
+          <button class="dpChange" id="pinSetBtn" onclick="openPinSet('set')">Set PIN</button>
+          <button class="dpChange hide" id="pinChangeBtn" onclick="openPinSet('change')">Change</button>
+          <button class="dpChange hide" id="pinOffBtn" onclick="openPinSet('off')">Turn off</button></div>
+        <label class="bkTick hide" id="bioRow" style="margin-top:8px"><input type="checkbox" id="bioChk" onchange="toggleBio(this)"><span>Also unlock with fingerprint / face</span></label>
+        <div class="fieldHint">Asks for a 4-digit PIN when the diary opens, and when you come back after 1 minute.</div>
       </div>
       <div class="field"><label>Theme</label>
         <select id="pfTheme" onchange="applyTheme(this.value)"><option value="light">Light</option><option value="dark">Dark</option><option value="system">System default</option></select>
@@ -873,6 +928,7 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
         <li>Tap your photo at the top left, or ⋮ › “Edit my profile”, to change your photo, name, mobile number, alternate number, email and address. Tap Save.</li>
         <li>Startup tone and Reminder tone: in My profile tap “🎵 Choose” and pick your own short sound (under 1 MB) for each. The startup tone plays when the diary opens (some phones play it at your first touch); the reminder tone plays with the reminder popup. ▶ plays it, Remove takes it off. No tone chosen = no sound.</li>
         <li>Theme: in My profile pick Light, Dark or System default (follows your phone's light/dark setting), then tap Save.</li>
+        <li>PIN lock: in My profile tap “Set PIN” and type a 4-digit PIN twice. The diary then asks for it when it opens, and when you come back after 1 minute. You can also tick “Also unlock with fingerprint / face”. After 5 wrong tries it waits 30 seconds. Change or Turn off needs the current PIN. Forgot it? “Forgot PIN?” erases the data on this phone — then restore your latest backup.</li>
       </ul></div>
 
       <div class="helpSec"><h4>💾 Backup &amp; restore</h4><ul>
@@ -904,7 +960,7 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-2.30';
+const APP_VERSION = 'V-2.31';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('helpVer').textContent = 'My Smart Diary · Version '+APP_VERSION;
@@ -1006,6 +1062,7 @@ function applyTheme(t){
 }
 if(window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ()=>applyTheme(dbGet('theme','system')));
 function openProfile(){
+  refreshPinRow();
   document.getElementById('pfTheme').value = dbGet('theme','system');
   Object.keys(TONE_KEYS).forEach(k=>setPendingTone(k, dbGet(TONE_KEYS[k],'')));
   pendingDp = USER.dp || '';
@@ -2900,6 +2957,124 @@ function applyRestore(mode){
   location.reload();
 }
 
+/* ---------------- PIN lock ---------------- */
+let pinBuf = '', pinFails = 0, pinWaitUntil = 0, hiddenAt = 0, pinMode = 'set';
+const pinOn = () => !!dbGet('pinHash','');
+async function pinHashOf(pin, salt){
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt+'|'+pin));
+  return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function pinMatches(pin){ return (await pinHashOf(pin, dbGet('pinSalt',''))) === dbGet('pinHash',''); }
+function showLock(){
+  if(!pinOn()) return;
+  pinBuf = ''; drawDots();
+  const dp = document.getElementById('lockDp');
+  if(USER && USER.dp){ dp.style.backgroundImage = 'url('+USER.dp+')'; dp.textContent = ''; } else { dp.style.backgroundImage = ''; dp.textContent = '👤'; }
+  document.getElementById('lockName').textContent = (USER && USER.name) || '';
+  document.getElementById('lockMsg').textContent = 'Enter your PIN';
+  document.getElementById('lockBio').classList.toggle('hideBtn', !dbGet('bioId',''));
+  document.getElementById('lockScreen').classList.remove('hide');
+  if(dbGet('bioId','')) setTimeout(bioUnlock, 300);
+}
+function drawDots(){ document.querySelectorAll('#lockDots i').forEach((d,i)=>d.classList.toggle('on', i < pinBuf.length)); }
+let afterUnlock = null;
+function unlocked(){
+  document.getElementById('lockScreen').classList.add('hide'); pinFails = 0; pinBuf = '';
+  if(afterUnlock){ const f = afterUnlock; afterUnlock = null; f(); }
+}
+async function pinKey(k){
+  if(Date.now() < pinWaitUntil) return;
+  if(k==='del'){ pinBuf = pinBuf.slice(0,-1); drawDots(); return; }
+  if(pinBuf.length >= 4) return;
+  pinBuf += k; drawDots();
+  if(pinBuf.length < 4) return;
+  if(await pinMatches(pinBuf)) return unlocked();
+  pinFails++; pinBuf = '';
+  const dots = document.getElementById('lockDots'); dots.classList.remove('shake'); void dots.offsetWidth; dots.classList.add('shake');
+  setTimeout(drawDots, 350);
+  const msg = document.getElementById('lockMsg');
+  if(pinFails >= 5){
+    pinFails = 0; pinWaitUntil = Date.now()+30000;
+    const btns = document.querySelectorAll('.lockPad button'); btns.forEach(b=>b.disabled = true);
+    const tick = ()=>{ const left = Math.ceil((pinWaitUntil-Date.now())/1000);
+      if(left > 0){ msg.textContent = 'Too many wrong tries. Wait '+left+' s'; setTimeout(tick, 500); }
+      else { btns.forEach(b=>b.disabled = false); msg.textContent = 'Enter your PIN'; } };
+    tick();
+  } else msg.textContent = 'Wrong PIN. '+(5-pinFails)+' tries left';
+}
+function forgotPin(){
+  if(!confirm('Forgot your PIN?\n\nThe only way in is to ERASE all diary data on this phone. You can then restore your latest backup.\n\nErase now?')) return;
+  if(!confirm('Are you sure? Everything on this phone (diary, payments, reminders, notes, profile) will be deleted.')) return;
+  Object.keys(localStorage).filter(k=>k.startsWith(DB_PREFIX)).forEach(k=>localStorage.removeItem(k));
+  alert('Erased. Tap "Restore from backup" on the next screen to bring your data back.');
+  location.reload();
+}
+document.addEventListener('visibilitychange', ()=>{
+  if(document.hidden){ hiddenAt = Date.now(); return; }
+  if(pinOn() && hiddenAt && Date.now()-hiddenAt > 60000 && document.getElementById('lockScreen').classList.contains('hide')) showLock();
+  hiddenAt = 0;
+});
+// fingerprint / face (phone's own lock), PIN stays as backup
+const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64 = s => Uint8Array.from(atob(s), c=>c.charCodeAt(0));
+async function bioAvailable(){
+  try{ return !!(window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); }catch(e){ return false; }
+}
+async function toggleBio(box){
+  if(!box.checked){ localStorage.removeItem(DB_PREFIX+'bioId'); return; }
+  try{
+    const cred = await navigator.credentials.create({ publicKey:{
+      challenge: crypto.getRandomValues(new Uint8Array(32)), rp:{ name:'My Smart Diary' },
+      user:{ id: crypto.getRandomValues(new Uint8Array(16)), name:(USER&&USER.name)||'diary', displayName:(USER&&USER.name)||'Diary' },
+      pubKeyCredParams:[{type:'public-key', alg:-7},{type:'public-key', alg:-257}],
+      authenticatorSelection:{ authenticatorAttachment:'platform', userVerification:'required', residentKey:'discouraged' }, timeout:60000 }});
+    dbSet('bioId', b64(cred.rawId));
+  }catch(e){ box.checked = false; alert('Fingerprint could not be set up on this phone. The PIN still works.'); }
+}
+async function bioUnlock(){
+  const id = dbGet('bioId',''); if(!id) return;
+  try{
+    await navigator.credentials.get({ publicKey:{ challenge: crypto.getRandomValues(new Uint8Array(32)),
+      allowCredentials:[{ type:'public-key', id: unb64(id) }], userVerification:'required', timeout:60000 }});
+    unlocked();
+  }catch(e){ /* cancelled: use the PIN */ }
+}
+// set / change / turn off (from My profile)
+function refreshPinRow(){
+  const on = pinOn();
+  document.getElementById('pinInfo').textContent = on ? 'On' : 'Off';
+  document.getElementById('pinSetBtn').classList.toggle('hide', on);
+  document.getElementById('pinChangeBtn').classList.toggle('hide', !on);
+  document.getElementById('pinOffBtn').classList.toggle('hide', !on);
+  const row = document.getElementById('bioRow');
+  row.classList.add('hide');
+  if(on) bioAvailable().then(ok=>{ row.classList.toggle('hide', !ok); document.getElementById('bioChk').checked = !!dbGet('bioId',''); });
+}
+function openPinSet(mode){
+  pinMode = mode;
+  document.getElementById('pinSetHead').textContent = {set:'Set PIN', change:'Change PIN', off:'Turn off PIN'}[mode];
+  document.getElementById('pinOldRow').classList.toggle('hide', mode==='set');
+  document.getElementById('pinNewRow').classList.toggle('hide', mode==='off');
+  document.getElementById('pinNew2Row').classList.toggle('hide', mode==='off');
+  ['pinOld','pinNew','pinNew2'].forEach(i=>document.getElementById(i).value = '');
+  document.getElementById('pinSetErr').textContent = '';
+  document.getElementById('pinSetPop').classList.remove('hide');
+}
+async function savePinSet(){
+  const err = document.getElementById('pinSetErr'), v = id => document.getElementById(id).value.trim();
+  if(pinMode!=='set' && !(await pinMatches(v('pinOld')))){ err.textContent = 'Current PIN is wrong.'; return; }
+  if(pinMode==='off'){
+    ['pinHash','pinSalt','bioId'].forEach(k=>localStorage.removeItem(DB_PREFIX+k));
+  } else {
+    if(!/^\d{4}$/.test(v('pinNew'))){ err.textContent = 'Please type 4 digits.'; return; }
+    if(v('pinNew') !== v('pinNew2')){ err.textContent = 'The two PINs are not the same.'; return; }
+    const salt = b64(crypto.getRandomValues(new Uint8Array(12)));
+    dbSet('pinSalt', salt); dbSet('pinHash', await pinHashOf(v('pinNew'), salt));
+  }
+  closePop('pinSetPop'); refreshPinRow();
+  toast(pinMode==='off' ? 'PIN lock turned off' : 'PIN saved ✓');
+}
+
 /* ---------------- start ---------------- */
 function startApp(){
   document.getElementById('registerScreen').classList.add('hide');
@@ -2907,10 +3082,8 @@ function startApp(){
   showUserTop();
   loadDiary(todayStr());
   showTab(cameWithSharedText ? 'diary' : 'calendar');      // home page = Calendar
-  showGreeting();
-  checkDueReminders();
-  setInterval(checkDueReminders, 30000);
-  playStartupTone();
+  const go = ()=>{ showGreeting(); checkDueReminders(); setInterval(checkDueReminders, 30000); playStartupTone(); };
+  if(pinOn()){ afterUnlock = go; showLock(); } else go();
 }
 
 const cameWithSharedText = takeSharedText();

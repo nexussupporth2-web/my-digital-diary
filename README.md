@@ -1,6 +1,6 @@
 # My Smart Diary — User manual
 
-**Version V-2.30**
+**Version V-2.31**
 
 A personal diary for your phone with a calendar, payments, reminders and notes. In the app, tap ⋮ › “Help – how to use” to open this manual at any time.
 
@@ -89,6 +89,7 @@ A personal diary for your phone with a calendar, payments, reminders and notes. 
 - Tap your photo at the top left, or ⋮ › “Edit my profile”, to change your photo, name, mobile number, alternate number, email and address. Tap Save.
 - Startup tone and Reminder tone: in My profile tap “🎵 Choose” and pick your own short sound (under 1 MB) for each. The startup tone plays when the diary opens (some phones play it at your first touch); the reminder tone plays with the reminder popup. ▶ plays it, Remove takes it off. No tone chosen = no sound.
 - Theme: in My profile pick Light, Dark or System default (follows your phone's light/dark setting), then tap Save.
+- PIN lock: in My profile tap “Set PIN” and type a 4-digit PIN twice. The diary then asks for it when it opens, and when you come back after 1 minute. You can also tick “Also unlock with fingerprint / face”. After 5 wrong tries it waits 30 seconds. Change or Turn off needs the current PIN. Forgot it? “Forgot PIN?” erases the data on this phone — then restore your latest backup.
 
 ### 💾 Backup & restore
 - Tap ⋮ › Backup & restore. Tick what to back up: Calendar, Diary, Payments, Reminders, Notes, or All. Calendar and Diary both mean what you wrote on dates.
