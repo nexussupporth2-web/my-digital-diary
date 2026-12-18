@@ -904,7 +904,7 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-2.29';
+const APP_VERSION = 'V-2.30';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('helpVer').textContent = 'My Smart Diary · Version '+APP_VERSION;
@@ -1118,7 +1118,7 @@ function paymentsShareData(){
   const phones = [...new Set(list.map(p=>phoneFor(p.mobile)).filter(Boolean))];
   return { text: head+'\n\n'+lines.join('\n')+'\n\n'+totLine+signature(), phone: (n && phones.length===1) ? phones[0] : '' };
 }
-const KITE_URL = 'https://kitechat-test.nexussupport-h2.workers.dev/';
+const KITE_URL = 'https://kitechat-test.nexussupport-h2.workers.dev/?theme=diary';
 function openKite(){ const w = window.open(KITE_URL, '_blank'); if(!w) location.href = KITE_URL; }
 function toast(msg){
   let t = document.getElementById('shareToast');
