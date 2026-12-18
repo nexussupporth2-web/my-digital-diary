@@ -85,7 +85,7 @@ input,select,textarea{font-family:inherit; font-size:16px;}
 /* Bottom tabs */
 nav.tabs{
   position:fixed; left:0; right:0; bottom:0; z-index:30; background:var(--paper2); border-top:1px solid var(--line);
-  display:grid; grid-template-columns:repeat(5,1fr); padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+  display:grid; grid-template-columns:repeat(6,1fr); padding:6px 6px calc(6px + env(safe-area-inset-bottom));
   box-shadow:0 -4px 16px rgba(0,0,0,.06);
 }
 .tabBtn{
@@ -207,6 +207,10 @@ nav.tabs{
 @keyframes swInL{from{transform:translateX(40px); opacity:.4} to{transform:none; opacity:1}}
 @keyframes swInR{from{transform:translateX(-40px); opacity:.4} to{transform:none; opacity:1}}
 .page.swL{animation:swInL .22s ease-out;} .page.swR{animation:swInR .22s ease-out;}
+.kiteCard{text-align:center;} .kiteBig{font-size:72px; line-height:1.1; margin:6px 0;}
+.kiteCard .btn{width:100%; margin-top:14px;}
+.sgIco.kiteIco{font-size:46px;}
+.tabBtn{font-size:11px;} .tabBtn .em{font-size:21px; height:24px; width:30px; display:flex; align-items:center; justify-content:center; overflow:hidden;}
 .popNote{color:var(--ink-soft); font-size:14px; margin:4px 0 2px; line-height:1.4;}
 #photoPop{position:fixed; inset:0; z-index:100; background:rgba(20,24,36,.55); display:flex; align-items:flex-end; justify-content:center; padding:16px;}
 #photoPop .greetCard{width:100%; max-width:480px;}
@@ -623,6 +627,16 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
     </div>
   </section>
 
+  <section class="page hide" id="tab-kite">
+    <div class="card kiteCard">
+      <div class="kiteBig">🪁</div>
+      <h3>KiteChat</h3>
+      <div class="popNote">Chat, calls and photos with your KiteChat friends.</div>
+      <button class="btn" onclick="openKite()">🪁 Open KiteChat</button>
+      <div class="popNote" style="font-size:13px">KiteChat opens in its own window with your usual sign-in. To send something from the diary, tap its share icon and pick Kite.</div>
+    </div>
+  </section>
+
   <footer class="credit"><div class="credVer" id="appVersion"></div>App created by -<br><b>Bakhsis Singh Dhaliwal</b><br>7888532858</footer>
 
   <div id="backupPop" class="hide" onclick="if(event.target===this)this.classList.add('hide')">
@@ -741,6 +755,7 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
         <button onclick="shareTo('telegram')" aria-label="Telegram" title="Telegram"><span class="sgIco a-telegram"></span></button>
         <button onclick="shareTo('gmail')" aria-label="Gmail / Email" title="Gmail / Email"><span class="sgIco g-email"></span></button>
         <button onclick="shareTo('facebook')" aria-label="Facebook" title="Facebook"><span class="sgIco a-facebook"></span></button>
+        <button onclick="shareTo('kite')" aria-label="Kite" title="Kite"><span class="sgIco kiteIco">🪁</span></button>
         <button onclick="shareTo('more')" aria-label="More apps" title="More apps"><span class="sgIco g-more"></span></button>
       </div>
       <button class="btn light" onclick="closePop('sharePop')">Cancel</button>
@@ -782,7 +797,7 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
       <div class="helpSec"><h4>🔝 Top bar</h4><ul>
         <li>Your photo (top left): tap it to open My profile.</li>
         <li>⋮ (top right) opens the menu: Edit my profile, Backup &amp; restore, and Help – how to use (this manual).</li>
-        <li>5 tabs at the bottom: Calendar, Diary, Payments, Reminders, Notes.</li>
+        <li>6 tabs at the bottom: Calendar, Diary, Payments, Reminders, Notes, Kite.</li>
         <li>Swipe left or right on a page to go to the next or previous tab (start a little inside the screen edge; swiping inside a text box doesn't change the page).</li>
       </ul></div>
 
@@ -856,6 +871,11 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
         <li>Each note has icons for Share, Edit (pencil) and Delete (red bin).</li>
       </ul></div>
 
+      <div class="helpSec"><h4>🪁 Kite</h4><ul>
+        <li>The Kite page has an “Open KiteChat” button. KiteChat opens in its own window with your usual sign-in.</li>
+        <li>To send a diary page, payment, statement, reminder or note to KiteChat: tap its share icon and pick 🪁 Kite. The text is copied and KiteChat opens — open the chat, long-press the message box and tap Paste.</li>
+      </ul></div>
+
       <div class="helpSec"><h4>📤 Sharing</h4><ul>
         <li>Tap the share icon (three connected dots) to pick Copy, SMS, WhatsApp, WhatsApp Business, Messenger, Instagram, Snapchat, Telegram, Gmail, Facebook or More apps. The message is filled in for you (for Messenger, Instagram, Snapchat and Facebook it is copied — just paste).</li>
         <li>Every message ends with “— Sent by - your name (mobile)”.</li>
@@ -890,12 +910,13 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
     <button class="tabBtn" data-tab="payments"><span class="em">💰</span>Payments</button>
     <button class="tabBtn" data-tab="reminders"><span class="em">⏰</span>Reminders</button>
     <button class="tabBtn" data-tab="notes"><span class="em">🗒️</span>Notes</button>
+    <button class="tabBtn" data-tab="kite"><span class="em">🪁</span>Kite</button>
   </nav>
 </div>
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-2.27';
+const APP_VERSION = 'V-2.28';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('helpVer').textContent = 'My Smart Diary · Version '+APP_VERSION;
@@ -1109,6 +1130,8 @@ function paymentsShareData(){
   const phones = [...new Set(list.map(p=>phoneFor(p.mobile)).filter(Boolean))];
   return { text: head+'\n\n'+lines.join('\n')+'\n\n'+totLine+signature(), phone: (n && phones.length===1) ? phones[0] : '' };
 }
+const KITE_URL = 'https://kitechat-test.nexussupport-h2.workers.dev/';
+function openKite(){ const w = window.open(KITE_URL, '_blank'); if(!w) location.href = KITE_URL; }
 function toast(msg){
   let t = document.getElementById('shareToast');
   if(!t){ t = document.createElement('div'); t.id = 'shareToast'; document.body.appendChild(t); }
@@ -1142,6 +1165,11 @@ async function shareTo(app){
     const pkg = app==='wa' ? 'com.whatsapp' : 'com.whatsapp.w4b';
     const q = (ph ? 'phone='+ph+'&' : '') + 'text='+enc;
     return openApp('whatsapp://send/?'+q, pkg, 'https://wa.me/'+(ph||'')+'?text='+enc);
+  }
+  if(app==='kite'){
+    await copyText(t);
+    toast('Text copied ✓ — opening KiteChat. Open the chat, long-press the message box and tap Paste.');
+    setTimeout(openKite, 700); return;
   }
   if(app==='telegram') return openApp('tg://msg?text='+enc, 'org.telegram.messenger', 'https://t.me/share/url?url='+enc);
   // apps that don't accept ready-made text from a link: copy it, then open the app so you can paste
@@ -1177,7 +1205,7 @@ document.getElementById('tabs').addEventListener('click', e=>{
   const b = e.target.closest('.tabBtn'); if(b) showTab(b.dataset.tab);
 });
 /* swipe left / right on the page to move between the bottom-menu pages */
-const TAB_ORDER = ['calendar','diary','payments','reminders','notes'];
+const TAB_ORDER = ['calendar','diary','payments','reminders','notes','kite'];
 (function(){
   let sx=0, sy=0, st=0, ok=false;
   const app = document.getElementById('app');
