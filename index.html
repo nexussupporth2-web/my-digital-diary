@@ -799,6 +799,7 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
         <li>Under the box are 3 icons: camera (take a photo or choose from the gallery), share (send the day) and mic (record a voice note; tap the red ⏹ to stop). Each photo and voice note has a red bin to delete it.</li>
         <li>On a festival or bank-holiday date, the diary starts with that day's details.</li>
         <li>Sharing a day sends the text with all its photos and voice notes. Each photo shows the time it was added.</li>
+        <li>Expenses: write a line “Expenses”, then one expense per line (e.g. Petrol - 500, Tea 40). When you leave the box, the app adds “Total expenses: ₹…” two lines below the list and keeps it up to date. Only lines under “Expenses” are counted, up to the first empty line; anything above it is never counted.</li>
       </ul></div>
 
       <div class="helpSec"><h4>💰 Payments – adding a bill</h4><ul>
@@ -894,7 +895,7 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-2.24';
+const APP_VERSION = 'V-2.25';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('helpVer').textContent = 'My Smart Diary · Version '+APP_VERSION;
@@ -1222,7 +1223,32 @@ function loadDiary(ds){
   document.getElementById('savedState').textContent = '';
   renderMedia();
 }
+/* lines under "Expenses" (until an empty line) are added up; the total goes two lines below them */
+const EXP_PLAIN = l => l.replace(/[*_~`]/g,'').trim();
+const EXP_HEAD = /^expenses?\s*:?$/i, EXP_TOTAL = /^total expenses\s*:/i;
+function withExpenseTotals(text){
+  const L = String(text||'').split('\n'), out = [];
+  let i = 0;
+  while(i < L.length){
+    const line = L[i]; out.push(line); i++;
+    if(!EXP_HEAD.test(EXP_PLAIN(line))) continue;
+    let sum = 0, found = false;
+    while(i < L.length && EXP_PLAIN(L[i]) !== '' && !EXP_TOTAL.test(EXP_PLAIN(L[i])) && !EXP_HEAD.test(EXP_PLAIN(L[i]))){
+      const nums = EXP_PLAIN(L[i]).match(/\d[\d,]*(?:\.\d+)?/g);
+      if(nums){ sum += parseFloat(nums[nums.length-1].replace(/,/g,''))||0; found = true; }
+      out.push(L[i]); i++;
+    }
+    let j = i; while(j < L.length && EXP_PLAIN(L[j])==='') j++;          // drop the old total line
+    if(j < L.length && EXP_TOTAL.test(EXP_PLAIN(L[j]))) i = j+1;
+    if(found){
+      out.push('', '*Total expenses: ₹'+(Math.round(sum*100)/100).toLocaleString('en-IN', sum%1 ? {minimumFractionDigits:2, maximumFractionDigits:2} : {})+'*');
+      if(i < L.length && EXP_PLAIN(L[i])!=='' ) out.push('');
+    }
+  }
+  return out.join('\n');
+}
 function saveDiary(){
+  entry.notes = withExpenseTotals(entry.notes);
   entry.updatedAt = new Date().toISOString();
   const ok = dbSet('diary:'+currentDate, entry);
   document.getElementById('savedState').textContent = ok ? 'Saved ✓' : 'Not saved';
@@ -1487,7 +1513,11 @@ ED.addEventListener('paste', e=>{
   document.execCommand('insertText', false, t);
 });
 // when you leave the box, text typed by hand like *word* is shown in bold too
-ED.addEventListener('blur', ()=>{ setEditorText(edToMarkup()); selPop.classList.add('hide'); });
+ED.addEventListener('blur', ()=>{
+  const t = withExpenseTotals(edToMarkup());
+  if(t !== entry.notes){ entry.notes = t; clearTimeout(saveTimer); saveDiary(); }
+  setEditorText(t); selPop.classList.add('hide');
+});
 
 function onEditorChange(){
   updateEmpty();

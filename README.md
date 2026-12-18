@@ -1,6 +1,6 @@
 # My Smart Diary — User manual
 
-**Version V-2.24**
+**Version V-2.25**
 
 A personal diary for your phone with a calendar, payments, reminders and notes. In the app, tap ⋮ › “Help – how to use” to open this manual at any time.
 
@@ -28,6 +28,7 @@ A personal diary for your phone with a calendar, payments, reminders and notes. 
 - Under the box are 3 icons: camera (take a photo or choose from the gallery), share (send the day) and mic (record a voice note; tap the red ⏹ to stop). Each photo and voice note has a red bin to delete it.
 - On a festival or bank-holiday date, the diary starts with that day's details.
 - Sharing a day sends the text with all its photos and voice notes. Each photo shows the time it was added.
+- Expenses: write a line “Expenses”, then one expense per line (e.g. Petrol - 500, Tea 40). When you leave the box, the app adds “Total expenses: ₹…” two lines below the list and keeps it up to date. Only lines under “Expenses” are counted, up to the first empty line; anything above it is never counted.
 
 ### 💰 Payments – adding a bill
 - Tap the “➕ Add payment” bar to open the form, fill Title (e.g. Fabric purchase, Rent), Name, Mobile, Amount, Bill date and Notes, then tap Add Payment. The form closes again by itself.
