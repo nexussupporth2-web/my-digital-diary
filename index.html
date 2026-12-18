@@ -895,7 +895,7 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-2.26';
+const APP_VERSION = 'V-2.27';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('helpVer').textContent = 'My Smart Diary · Version '+APP_VERSION;
@@ -1219,12 +1219,13 @@ function loadDiary(ds){
   document.getElementById('todayLink').classList.toggle('hide', ds===todayStr());
   // festival / bank holiday day with nothing written yet: start the diary with that day's details
   if(!(entry.notes||'').trim()){ const line = dayInfoLine(ds); if(line) entry.notes = line+'\n'; }
+  else { const t = withExpenseTotals(entry.notes); if(t!==entry.notes){ entry.notes = t; dbSet('diary:'+ds, entry); } }   // older days get their total too
   setEditorText(entry.notes || '');
   document.getElementById('savedState').textContent = '';
   renderMedia();
 }
 /* lines under "Expenses" (until an empty line) are added up; the total goes two lines below them */
-const EXP_PLAIN = l => l.replace(/[*_~`]/g,'').trim();
+const EXP_PLAIN = l => l.replace(/[*_~`\u200B-\u200D\uFEFF]/g,'').replace(/\u00A0/g,' ').trim();
 const EXP_HEAD = /^expenses?\s*:?$/i, EXP_TOTAL = /^total expenses\s*:/i;
 function withExpenseTotals(text){
   const L = String(text||'').split('\n'), out = [];
