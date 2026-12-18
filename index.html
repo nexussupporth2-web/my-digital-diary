@@ -799,7 +799,7 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
         <li>Under the box are 3 icons: camera (take a photo or choose from the gallery), share (send the day) and mic (record a voice note; tap the red ⏹ to stop). Each photo and voice note has a red bin to delete it.</li>
         <li>On a festival or bank-holiday date, the diary starts with that day's details.</li>
         <li>Sharing a day sends the text with all its photos and voice notes. Each photo shows the time it was added.</li>
-        <li>Expenses: write a line “Expenses”, then one expense per line (e.g. Petrol - 500, Tea 40). When you leave the box, the app adds “Total expenses: ₹…” two lines below the list and keeps it up to date. Only lines under “Expenses” are counted, up to the first empty line; anything above it is never counted.</li>
+        <li>Expenses: write a line “Expenses”, then one expense per line (e.g. Petrol - 500, Tea 40). A moment after you stop typing, the app adds “Total expenses: ₹…” two lines below the list and keeps it up to date. Only lines under “Expenses” are counted, up to the first empty line; anything above it is never counted.</li>
       </ul></div>
 
       <div class="helpSec"><h4>💰 Payments – adding a bill</h4><ul>
@@ -895,7 +895,7 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-2.25';
+const APP_VERSION = 'V-2.26';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('helpVer').textContent = 'My Smart Diary · Version '+APP_VERSION;
@@ -1247,7 +1247,27 @@ function withExpenseTotals(text){
   }
   return out.join('\n');
 }
+// while typing: put the Expenses total in the box and keep the cursor where it was
+function liveExpenseRefresh(){
+  if(document.activeElement!==ED) return;
+  const md = edToMarkup(), t = withExpenseTotals(md); if(t===md) return;
+  const sel = getSelection(); if(!sel.rangeCount || !sel.isCollapsed) return;
+  const r = sel.getRangeAt(0); if(!ED.contains(r.startContainer)) return;
+  const blk = topOf(r.startContainer, r.startOffset); if(!blk) return;
+  const kids = [...ED.childNodes], idx = kids.indexOf(blk);
+  const pre = document.createRange(); pre.setStart(blk, 0); pre.setEnd(r.startContainer, r.startOffset);
+  const off = pre.toString().length, lineText = blk.textContent;
+  setEditorText(t); entry.notes = t;
+  const now = [...ED.childNodes];
+  let j = (now[idx] && now[idx].textContent===lineText) ? idx : -1;
+  if(j<0){ for(let d=1; d<6 && j<0; d++){ [idx+d, idx-d].forEach(k=>{ if(j<0 && now[k] && now[k].textContent===lineText) j = k; }); } }
+  const target = now[j<0 ? Math.min(idx, now.length-1) : j]; if(!target) return;
+  const w = document.createTreeWalker(target, NodeFilter.SHOW_TEXT); let left = off, n;
+  while((n = w.nextNode())){ if(left <= n.length){ caretAt(n, left); return; } left -= n.length; }
+  caretAt(target, target.childNodes.length);
+}
 function saveDiary(){
+  try{ liveExpenseRefresh(); }catch(e){}
   entry.notes = withExpenseTotals(entry.notes);
   entry.updatedAt = new Date().toISOString();
   const ok = dbSet('diary:'+currentDate, entry);
