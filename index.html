@@ -207,10 +207,8 @@ nav.tabs{
 @keyframes swInL{from{transform:translateX(40px); opacity:.4} to{transform:none; opacity:1}}
 @keyframes swInR{from{transform:translateX(-40px); opacity:.4} to{transform:none; opacity:1}}
 .page.swL{animation:swInL .22s ease-out;} .page.swR{animation:swInR .22s ease-out;}
-.kiteCard{text-align:center;} .kiteBig{font-size:72px; line-height:1.1; margin:6px 0;}
-.kiteCard .btn{width:100%; margin-top:14px;}
 .sgIco.kiteIco{font-size:46px;}
-.tabBtn{font-size:11px;} .tabBtn .em{font-size:21px; height:24px; width:30px; display:flex; align-items:center; justify-content:center; overflow:hidden;}
+.tabBtn{font-size:11px;} .tabBtn .em{font-size:21px;} .kiteTab{color:#F2994A !important;} .kiteTab .em{height:22px; display:flex; align-items:center; justify-content:center;} .kiteTab .lbl{display:block; line-height:1.2;}
 .popNote{color:var(--ink-soft); font-size:14px; margin:4px 0 2px; line-height:1.4;}
 #photoPop{position:fixed; inset:0; z-index:100; background:rgba(20,24,36,.55); display:flex; align-items:flex-end; justify-content:center; padding:16px;}
 #photoPop .greetCard{width:100%; max-width:480px;}
@@ -627,16 +625,6 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
     </div>
   </section>
 
-  <section class="page hide" id="tab-kite">
-    <div class="card kiteCard">
-      <div class="kiteBig">🪁</div>
-      <h3>KiteChat</h3>
-      <div class="popNote">Chat, calls and photos with your KiteChat friends.</div>
-      <button class="btn" onclick="openKite()">🪁 Open KiteChat</button>
-      <div class="popNote" style="font-size:13px">KiteChat opens in its own window with your usual sign-in. To send something from the diary, tap its share icon and pick Kite.</div>
-    </div>
-  </section>
-
   <footer class="credit"><div class="credVer" id="appVersion"></div>App created by -<br><b>Bakhsis Singh Dhaliwal</b><br>7888532858</footer>
 
   <div id="backupPop" class="hide" onclick="if(event.target===this)this.classList.add('hide')">
@@ -872,7 +860,7 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
       </ul></div>
 
       <div class="helpSec"><h4>🪁 Kite</h4><ul>
-        <li>The Kite page has an “Open KiteChat” button. KiteChat opens in its own window with your usual sign-in.</li>
+        <li>Tap 🪁 Kite in the bottom menu to open KiteChat straight away, in its own window with your usual sign-in. Tap ✕ at its top left to come back to the diary.</li>
         <li>To send a diary page, payment, statement, reminder or note to KiteChat: tap its share icon and pick 🪁 Kite. The text is copied and KiteChat opens — open the chat, long-press the message box and tap Paste.</li>
       </ul></div>
 
@@ -910,13 +898,13 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
     <button class="tabBtn" data-tab="payments"><span class="em">💰</span>Payments</button>
     <button class="tabBtn" data-tab="reminders"><span class="em">⏰</span>Reminders</button>
     <button class="tabBtn" data-tab="notes"><span class="em">🗒️</span>Notes</button>
-    <button class="tabBtn" data-tab="kite"><span class="em">🪁</span>Kite</button>
+    <button class="tabBtn kiteTab" data-tab="kite" onclick="openKite()"><span class="em"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 1.5 20 9 12 17.5 4 9Z" fill="#FF8A00"/><path d="M12 1.5 4 9 12 17.5Z" fill="#8C6BFF"/><path d="M12 1.5V17.5M4 9H20" stroke="#fff" stroke-width="1" opacity=".7"/><path d="M12 17.5c-2 1.4 1.8 2.6-.3 4.6" stroke="#2F80ED" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></span><span class="lbl">Kite</span></button>
   </nav>
 </div>
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-2.28';
+const APP_VERSION = 'V-2.29';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('helpVer').textContent = 'My Smart Diary · Version '+APP_VERSION;
@@ -1202,10 +1190,10 @@ function showTab(name){
   if(name==='notes') renderNotes();
 }
 document.getElementById('tabs').addEventListener('click', e=>{
-  const b = e.target.closest('.tabBtn'); if(b) showTab(b.dataset.tab);
+  const b = e.target.closest('.tabBtn'); if(b && b.dataset.tab!=='kite') showTab(b.dataset.tab);
 });
 /* swipe left / right on the page to move between the bottom-menu pages */
-const TAB_ORDER = ['calendar','diary','payments','reminders','notes','kite'];
+const TAB_ORDER = ['calendar','diary','payments','reminders','notes'];
 (function(){
   let sx=0, sy=0, st=0, ok=false;
   const app = document.getElementById('app');
