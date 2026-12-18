@@ -1,6 +1,6 @@
 # My Smart Diary — User manual
 
-**Version V-2.23**
+**Version V-2.24**
 
 A personal diary for your phone with a calendar, payments, reminders and notes. In the app, tap ⋮ › “Help – how to use” to open this manual at any time.
 
@@ -14,6 +14,7 @@ A personal diary for your phone with a calendar, payments, reminders and notes. 
 - Your photo (top left): tap it to open My profile.
 - ⋮ (top right) opens the menu: Edit my profile, Backup & restore, and Help – how to use (this manual).
 - 5 tabs at the bottom: Calendar, Diary, Payments, Reminders, Notes.
+- Swipe left or right on a page to go to the next or previous tab (start a little inside the screen edge; swiping inside a text box doesn't change the page).
 
 ### 📅 Calendar (home page)
 - Tap ‹ › to change the month. Tap any date to open that day's diary.

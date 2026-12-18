@@ -204,6 +204,9 @@ nav.tabs{
 .bkTick input{width:20px; height:20px; accent-color:var(--accent); flex-shrink:0;}
 .bkTick:has(input:checked){border-color:var(--accent);}
 .bkTick:has(input:disabled){opacity:.4;}
+@keyframes swInL{from{transform:translateX(40px); opacity:.4} to{transform:none; opacity:1}}
+@keyframes swInR{from{transform:translateX(-40px); opacity:.4} to{transform:none; opacity:1}}
+.page.swL{animation:swInL .22s ease-out;} .page.swR{animation:swInR .22s ease-out;}
 .popNote{color:var(--ink-soft); font-size:14px; margin:4px 0 2px; line-height:1.4;}
 #photoPop{position:fixed; inset:0; z-index:100; background:rgba(20,24,36,.55); display:flex; align-items:flex-end; justify-content:center; padding:16px;}
 #photoPop .greetCard{width:100%; max-width:480px;}
@@ -780,6 +783,7 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
         <li>Your photo (top left): tap it to open My profile.</li>
         <li>⋮ (top right) opens the menu: Edit my profile, Backup &amp; restore, and Help – how to use (this manual).</li>
         <li>5 tabs at the bottom: Calendar, Diary, Payments, Reminders, Notes.</li>
+        <li>Swipe left or right on a page to go to the next or previous tab (start a little inside the screen edge; swiping inside a text box doesn't change the page).</li>
       </ul></div>
 
       <div class="helpSec"><h4>📅 Calendar (home page)</h4><ul>
@@ -890,7 +894,7 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-2.23';
+const APP_VERSION = 'V-2.24';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('helpVer').textContent = 'My Smart Diary · Version '+APP_VERSION;
@@ -1171,6 +1175,33 @@ function showTab(name){
 document.getElementById('tabs').addEventListener('click', e=>{
   const b = e.target.closest('.tabBtn'); if(b) showTab(b.dataset.tab);
 });
+/* swipe left / right on the page to move between the bottom-menu pages */
+const TAB_ORDER = ['calendar','diary','payments','reminders','notes'];
+(function(){
+  let sx=0, sy=0, st=0, ok=false;
+  const app = document.getElementById('app');
+  document.addEventListener('touchstart', e=>{
+    ok = false; if(e.touches.length!==1 || app.classList.contains('hide')) return;
+    const t = e.touches[0], el = e.target;
+    if(t.clientX < 24 || t.clientX > window.innerWidth-24) return;                    // phone's own back gesture
+    if(el.closest('input, textarea, select, .fmtBar, #tabs')) return;
+    const ce = el.closest('[contenteditable="true"]'); if(ce && document.activeElement===ce) return;   // typing in the diary
+    if(document.querySelector('[id$="Pop"]:not(.hide), .menuDrop:not(.hide)')) return;
+    sx = t.clientX; sy = t.clientY; st = Date.now(); ok = true;
+  }, {passive:true});
+  document.addEventListener('touchend', e=>{
+    if(!ok) return; ok = false;
+    const t = e.changedTouches[0], dx = t.clientX-sx, dy = t.clientY-sy;
+    if(Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx)*0.6 || Date.now()-st > 800) return;
+    const sel = window.getSelection && String(window.getSelection()); if(sel) return;
+    const cur = (document.querySelector('.tabBtn.active')||{}).dataset?.tab || 'calendar';
+    const i = TAB_ORDER.indexOf(cur), next = TAB_ORDER[i + (dx<0 ? 1 : -1)];
+    if(!next) return;
+    showTab(next);
+    const pg = document.getElementById('tab-'+next);
+    pg.classList.remove('swL','swR'); void pg.offsetWidth; pg.classList.add(dx<0 ? 'swL' : 'swR');
+  }, {passive:true});
+})();
 
 /* ---------------- diary ---------------- */
 let currentDate = todayStr();
