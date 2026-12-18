@@ -1,6 +1,6 @@
 # My Smart Diary — User manual
 
-**Version V-2.32**
+**Version V-2.33**
 
 A personal diary for your phone with a calendar, payments, reminders and notes. In the app, tap ⋮ › “Help – how to use” to open this manual at any time.
 
@@ -78,7 +78,9 @@ A personal diary for your phone with a calendar, payments, reminders and notes. 
 - Each note has icons for Share, Edit (pencil) and Delete (red bin).
 
 ### 🪁 Kite
-- Tap 🪁 Kite in the bottom menu to open KiteChat straight away, in its own window with your usual sign-in. Tap ✕ at its top left to come back to the diary.
+- Tap 🪁 Kite in the bottom menu to open KiteChat, in its own window with your usual sign-in. Tap ✕ at its top left to come back to the diary.
+- Hidden access: set a Kite PIN in My profile (under PIN lock). The Kite page then only shows a “Coming soon” picture. Tap your 4-digit Kite PIN on the picture where the keys of a phone keypad would be (1 2 3 on top … 0 in the bottom middle) — nothing shows while you tap, and the right PIN opens KiteChat.
+- My profile asks for your Diary PIN before it opens, so nobody else can change your PINs.
 - To send a diary page, payment, statement, reminder or note to KiteChat: tap its share icon and pick 🪁 Kite. The text is copied and KiteChat opens — open the chat, long-press the message box and tap Paste.
 
 ### 📤 Sharing
