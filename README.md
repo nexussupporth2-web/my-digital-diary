@@ -1,6 +1,6 @@
 # My Smart Diary — User manual
 
-**Version V-2.34**
+**Version V-2.35**
 
 A personal diary for your phone with a calendar, payments, reminders and notes. In the app, tap ⋮ › “Help – how to use” to open this manual at any time.
 
@@ -20,6 +20,8 @@ A personal diary for your phone with a calendar, payments, reminders and notes. 
 - Tap ‹ › to change the month. Tap any date to open that day's diary.
 - Orange box = festival / holiday. Small blue square = bank holiday (also every 2nd and 4th Saturday). Red = Sunday.
 - A small dot under a date means you wrote something that day.
+- Monthly summary: in the diary write spending as “To” + key word + amount (To Milk 60, To Ration 1450, To Car petrol 2000, To Home 5000) and money coming in as “Salary 45000” or “Income rent 8000”.
+- Tap “📊 Summary” at the bottom of the Calendar: for the month shown you get Salary, Income and Total in, each key word's total, Total spent and Left (Total in − Total spent). Tap a line to see every entry with its date. Share sends it.
 
 ### 📝 Diary
 - Just type. It saves by itself (“Saved ✓”).

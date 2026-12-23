@@ -237,6 +237,16 @@ nav.tabs{
 .soonPad span{display:block; -webkit-tap-highlight-color:transparent;}
 #partPop select{width:100%; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--paper); color:var(--ink); font-size:16px; margin-top:4px;}
 .sNote{font-size:11px; color:var(--ink-soft); font-weight:400;}
+.sumBtn{width:100%; margin-top:12px;}
+#sumPop{position:fixed; inset:0; z-index:100; background:rgba(20,24,36,.55); display:flex; align-items:flex-end; justify-content:center; padding:16px;}
+#sumPop .greetCard{width:100%; max-width:480px; max-height:88vh; overflow:auto;} #sumPop .btn{width:100%; margin-top:10px;}
+.sumRow{display:flex; justify-content:space-between; align-items:center; gap:10px; padding:9px 4px; border-bottom:1px solid var(--line); font-size:16px; color:var(--ink);}
+.sumRow.tap{cursor:pointer;} .sumRow.tap b::after{content:' ›'; color:var(--ink-soft); font-weight:400;}
+.sumRow b{white-space:nowrap;} .sumRow small{display:block; color:var(--ink-soft); font-size:13px;}
+.sumHead2{margin:14px 0 2px; font-weight:800; color:var(--accent); font-size:14px; text-transform:uppercase; letter-spacing:.5px;}
+.sumTot{display:flex; justify-content:space-between; padding:9px 4px; font-weight:800; font-size:16px; border-top:1.5px solid var(--ink); color:var(--ink);}
+.sumLeft{display:flex; justify-content:space-between; padding:11px 12px; margin-top:12px; border-radius:12px; border:1.5px solid #1E9E57; color:#1E9E57; font-weight:800; font-size:18px;}
+.sumLeft.neg{border-color:#E53935; color:#E53935;}
 .popNote{color:var(--ink-soft); font-size:14px; margin:4px 0 2px; line-height:1.4;}
 #photoPop{position:fixed; inset:0; z-index:100; background:rgba(20,24,36,.55); display:flex; align-items:flex-end; justify-content:center; padding:16px;}
 #photoPop .greetCard{width:100%; max-width:480px;}
@@ -570,6 +580,7 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
       </div>
       <div class="calGrid" id="calGrid"></div>
       <div class="hint">Tap a date to open that day's diary.</div>
+      <button class="btn sumBtn" onclick="openSummary()">📊 Summary</button>
     </div>
   </section>
 
@@ -746,6 +757,16 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
     </div>
   </div>
 
+  <div id="sumPop" class="hide" onclick="if(event.target===this)this.classList.add('hide')">
+    <div class="greetCard">
+      <h2 id="sumHead">📊 Summary</h2>
+      <div id="sumBody"></div>
+      <button class="btn" onclick="shareFor('summary')">📤 Share</button>
+      <button class="btn light hide" id="sumBack" onclick="showSummary()">‹ Back to summary</button>
+      <button class="btn light" onclick="closePop('sumPop')">Close</button>
+    </div>
+  </div>
+
   <div id="restorePop" class="hide" onclick="if(event.target===this)this.classList.add('hide')">
     <div class="greetCard">
       <h2>Restore backup</h2>
@@ -882,6 +903,8 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
         <li>Tap ‹ › to change the month. Tap any date to open that day's diary.</li>
         <li>Orange box = festival / holiday. Small blue square = bank holiday (also every 2nd and 4th Saturday). Red = Sunday.</li>
         <li>A small dot under a date means you wrote something that day.</li>
+        <li>Monthly summary: in the diary write spending as “To” + key word + amount (To Milk 60, To Ration 1450, To Car petrol 2000, To Home 5000) and money coming in as “Salary 45000” or “Income rent 8000”.</li>
+        <li>Tap “📊 Summary” at the bottom of the Calendar: for the month shown you get Salary, Income and Total in, each key word's total, Total spent and Left (Total in − Total spent). Tap a line to see every entry with its date. Share sends it.</li>
       </ul></div>
 
       <div class="helpSec"><h4>📝 Diary</h4><ul>
@@ -999,7 +1022,7 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-2.34';
+const APP_VERSION = 'V-2.35';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('helpVer').textContent = 'My Smart Diary · Version '+APP_VERSION;
@@ -1179,6 +1202,7 @@ function shareFor(kind, id){
   let d = null;
   if(kind==='payment')  d = captureShare(()=>whatsappPayee(id));
   if(kind==='payments') d = paymentsShareData();
+  if(kind==='summary')  d = { text: summaryText()+signature(), phone:'' };
   if(kind==='group')    d = groupShareData(id);
   if(kind==='reminder') d = captureShare(()=>shareOneReminder(id));
   if(kind==='note')     d = captureShare(()=>shareOneNote(id));
@@ -3252,6 +3276,67 @@ async function savePinSet(){
   pad.addEventListener('touchend', e=>{ const c = e.target.closest('[data-k]'); if(!c) return; e.preventDefault(); lastTouch = Date.now(); press(c.dataset.k); }, {passive:false});
   pad.addEventListener('click', e=>{ if(Date.now()-lastTouch < 600) return; const c = e.target.closest('[data-k]'); if(c) press(c.dataset.k); });
 })();
+
+/* ---------------- monthly summary: "To <key word> amount", Salary, Income ---------------- */
+const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+let sumData = null, sumKey = '';
+function readMonth(y, m){
+  const pre = y+'-'+pad(m+1), out = { salary:[], income:[], spend:{} };
+  dbKeys('diary:').filter(k=>k.startsWith('diary:'+pre)).sort().forEach(k=>{
+    const day = k.slice(6), e = dbGet(k, null); if(!e || !e.notes) return;
+    e.notes.split('\n').forEach(raw=>{
+      const t = EXP_PLAIN(raw); let m2;
+      const amt = lastNum(t); if(amt===null || !amt) return;
+      const detail = x => x.replace(/₹|rs\.?\s|\/-/ig,' ').replace(/\d[\d,]*(?:\.\d+)?\s*$/,'').replace(/[\s\-–:=]+$/,'').trim();
+      if((m2 = t.match(/^salary\b[\s:\-–]*(.*)$/i))) out.salary.push({ day, amt, detail:detail(m2[1]) });
+      else if((m2 = t.match(/^income\b[\s:\-–]*(.*)$/i))) out.income.push({ day, amt, detail:detail(m2[1]) });
+      else if((m2 = t.match(/^to\s+([^\s\d₹:\-–]+)\s*[:\-–]?\s*(.*)$/i))){
+        const key = m2[1].toLowerCase(), name = m2[1][0].toUpperCase()+m2[1].slice(1);
+        (out.spend[key] = out.spend[key] || { name, items:[] }).items.push({ day, amt, detail:detail(m2[2]) });
+      }
+    });
+  });
+  return out;
+}
+const sumOf = a => a.reduce((x,i)=>x+i.amt,0);
+const dd = ds => +ds.slice(8)+' '+MONTH_NAMES[+ds.slice(5,7)-1].slice(0,3);
+function openSummary(){ sumData = { y:calDate.getFullYear(), m:calDate.getMonth(), ...readMonth(calDate.getFullYear(), calDate.getMonth()) }; showSummary(); document.getElementById('sumPop').classList.remove('hide'); }
+function showSummary(){
+  sumKey = ''; const d = sumData, sal = sumOf(d.salary), inc = sumOf(d.income);
+  const keys = Object.keys(d.spend).map(k=>({ k, name:d.spend[k].name, tot:sumOf(d.spend[k].items), n:d.spend[k].items.length })).sort((a,b)=>b.tot-a.tot);
+  const spent = keys.reduce((x,k)=>x+k.tot,0), inTot = sal+inc, left = inTot-spent;
+  document.getElementById('sumHead').textContent = '📊 '+MONTH_NAMES[d.m]+' '+d.y;
+  document.getElementById('sumBack').classList.add('hide');
+  const row = (label, amt, tap, sub) => `<div class="sumRow${tap?' tap':''}"${tap?` onclick="showKey('${tap}')"`:''}><span>${esc(label)}${sub?`<small>${esc(sub)}</small>`:''}</span><b>${inr0(amt)}</b></div>`;
+  let h = '<div class="sumHead2">Money in</div>';
+  h += row('Salary', sal, d.salary.length?'__salary':'', d.salary.length+' entr'+(d.salary.length===1?'y':'ies'));
+  h += row('Income', inc, d.income.length?'__income':'', d.income.length+' entr'+(d.income.length===1?'y':'ies'));
+  h += `<div class="sumTot"><span>Total in</span><span>${inr0(inTot)}</span></div>`;
+  h += '<div class="sumHead2">Spent</div>';
+  h += keys.length ? keys.map(k=>row(k.name, k.tot, k.k, k.n+' entr'+(k.n===1?'y':'ies'))).join('') : '<div class="popNote">No “To …” entries this month.</div>';
+  h += `<div class="sumTot"><span>Total spent</span><span>${inr0(spent)}</span></div>`;
+  h += `<div class="sumLeft${left<0?' neg':''}"><span>Left</span><span>${inr0(left)}</span></div>`;
+  h += '<div class="popNote" style="font-size:13px;margin-top:10px">Write in the diary: “To Milk 60”, “To Car petrol 2000”, “Salary 45000”, “Income rent 8000”. Tap a line to see its entries.</div>';
+  document.getElementById('sumBody').innerHTML = h;
+}
+function keyItems(k){ const d = sumData; return k==='__salary' ? { name:'Salary', items:d.salary } : k==='__income' ? { name:'Income', items:d.income } : d.spend[k]; }
+function showKey(k){
+  sumKey = k; const g = keyItems(k), d = sumData;
+  document.getElementById('sumHead').textContent = g.name+' — '+MONTH_NAMES[d.m]+' '+d.y;
+  document.getElementById('sumBack').classList.remove('hide');
+  document.getElementById('sumBody').innerHTML = g.items.map(i=>`<div class="sumRow"><span>${esc(dd(i.day))}<small>${esc(i.detail||g.name)}</small></span><b>${inr0(i.amt)}</b></div>`).join('')+
+    `<div class="sumTot"><span>Total (${g.items.length} entr${g.items.length===1?'y':'ies'})</span><span>${inr0(sumOf(g.items))}</span></div>`;
+}
+function summaryText(){
+  const d = sumData; if(!d) return '';
+  if(sumKey){ const g = keyItems(sumKey);
+    return '📊 *'+g.name+' — '+MONTH_NAMES[d.m]+' '+d.y+'*\n\n'+g.items.map(i=>dd(i.day)+'  '+(i.detail||g.name)+'  '+inr0(i.amt)).join('\n')+'\n\n*Total ('+g.items.length+'): '+inr0(sumOf(g.items))+'*'; }
+  const sal = sumOf(d.salary), inc = sumOf(d.income);
+  const keys = Object.keys(d.spend).map(k=>({ name:d.spend[k].name, tot:sumOf(d.spend[k].items) })).sort((a,b)=>b.tot-a.tot);
+  const spent = keys.reduce((x,k)=>x+k.tot,0);
+  return '📊 *'+MONTH_NAMES[d.m]+' '+d.y+'*\n\nSalary  '+inr0(sal)+'\nIncome  '+inr0(inc)+'\n*Total in  '+inr0(sal+inc)+'*\n\n'+
+    keys.map(k=>k.name+'  '+inr0(k.tot)).join('\n')+'\n*Total spent  '+inr0(spent)+'*\n\n*Left  '+inr0(sal+inc-spent)+'*';
+}
 
 /* ---------------- start ---------------- */
 function startApp(){
