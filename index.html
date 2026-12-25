@@ -903,7 +903,7 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
         <li>Tap ‹ › to change the month. Tap any date to open that day's diary.</li>
         <li>Orange box = festival / holiday. Small blue square = bank holiday (also every 2nd and 4th Saturday). Red = Sunday.</li>
         <li>A small dot under a date means you wrote something that day.</li>
-        <li>Monthly summary: in the diary write spending as “To” + key word + amount (To Milk 60, To Ration 1450, To Car petrol 2000, To Home 5000) and money coming in as “Salary 45000” or “Income rent 8000”.</li>
+        <li>Monthly summary: in the diary write spending as “For” + key word + amount (For Ration 1450, For Car petrol 2000, For Lunch 350, For Milk 60) and money coming in as “Salary 45000” or “Income rent 8000”.</li>
         <li>Tap “📊 Summary” at the bottom of the Calendar: for the month shown you get Salary, Income and Total in, each key word's total, Total spent and Left (Total in − Total spent). Tap a line to see every entry with its date. Share sends it.</li>
       </ul></div>
 
@@ -1022,7 +1022,7 @@ html.dark .item, html.dark .card{box-shadow:0 6px 18px rgba(0,0,0,.35);}
 
 <script>
 /* ---------------- storage (same keys as v1.0, so old data still shows) ---------------- */
-const APP_VERSION = 'V-2.35';
+const APP_VERSION = 'V-2.36';
 document.getElementById('regVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('appVersion').textContent = 'Version '+APP_VERSION;
 document.getElementById('helpVer').textContent = 'My Smart Diary · Version '+APP_VERSION;
@@ -3290,7 +3290,7 @@ function readMonth(y, m){
       const detail = x => x.replace(/₹|rs\.?\s|\/-/ig,' ').replace(/\d[\d,]*(?:\.\d+)?\s*$/,'').replace(/[\s\-–:=]+$/,'').trim();
       if((m2 = t.match(/^salary\b[\s:\-–]*(.*)$/i))) out.salary.push({ day, amt, detail:detail(m2[1]) });
       else if((m2 = t.match(/^income\b[\s:\-–]*(.*)$/i))) out.income.push({ day, amt, detail:detail(m2[1]) });
-      else if((m2 = t.match(/^to\s+([^\s\d₹:\-–]+)\s*[:\-–]?\s*(.*)$/i))){
+      else if((m2 = t.match(/^(?:for|to)\s+([^\s\d₹:\-–]+)\s*[:\-–]?\s*(.*)$/i))){
         const key = m2[1].toLowerCase(), name = m2[1][0].toUpperCase()+m2[1].slice(1);
         (out.spend[key] = out.spend[key] || { name, items:[] }).items.push({ day, amt, detail:detail(m2[2]) });
       }
@@ -3313,10 +3313,10 @@ function showSummary(){
   h += row('Income', inc, d.income.length?'__income':'', d.income.length+' entr'+(d.income.length===1?'y':'ies'));
   h += `<div class="sumTot"><span>Total in</span><span>${inr0(inTot)}</span></div>`;
   h += '<div class="sumHead2">Spent</div>';
-  h += keys.length ? keys.map(k=>row(k.name, k.tot, k.k, k.n+' entr'+(k.n===1?'y':'ies'))).join('') : '<div class="popNote">No “To …” entries this month.</div>';
+  h += keys.length ? keys.map(k=>row(k.name, k.tot, k.k, k.n+' entr'+(k.n===1?'y':'ies'))).join('') : '<div class="popNote">No “For …” entries this month.</div>';
   h += `<div class="sumTot"><span>Total spent</span><span>${inr0(spent)}</span></div>`;
   h += `<div class="sumLeft${left<0?' neg':''}"><span>Left</span><span>${inr0(left)}</span></div>`;
-  h += '<div class="popNote" style="font-size:13px;margin-top:10px">Write in the diary: “To Milk 60”, “To Car petrol 2000”, “Salary 45000”, “Income rent 8000”. Tap a line to see its entries.</div>';
+  h += '<div class="popNote" style="font-size:13px;margin-top:10px">Write in the diary: “For Milk 60”, “For Car petrol 2000”, “Salary 45000”, “Income rent 8000”. Tap a line to see its entries.</div>';
   document.getElementById('sumBody').innerHTML = h;
 }
 function keyItems(k){ const d = sumData; return k==='__salary' ? { name:'Salary', items:d.salary } : k==='__income' ? { name:'Income', items:d.income } : d.spend[k]; }
